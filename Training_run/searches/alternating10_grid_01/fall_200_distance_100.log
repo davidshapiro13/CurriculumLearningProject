@@ -1,0 +1,9 @@
+Run: Training_run/searches/alternating10_grid_01/fall_200_distance_100
+Training for exactly 10000 completed episodes.
+Evaluation at episode 0: falls 100%, length 22.8 actions, distance -0.03 m, return -164.8
+Evaluation at episode 105: falls 100%, length 49.6 actions, distance -0.07 m, return -146.4
+Evaluation at episode 208: falls 100%, length 62.8 actions, distance 0.03 m, return -113.6
+Evaluation at episode 313: falls 100%, length 60.0 actions, distance 0.24 m, return -61.9
+Episodes 411/10000 | steps 18,936 | ETA 5.8 min (approximate)
+Evaluation at episode 422: falls 100%, length 59.2 actions, distance 0.05 m, return -89.6
+Evaluation at episode 523: falls 100%, length 67.4 actions, distance 0.23 m, return -40.2

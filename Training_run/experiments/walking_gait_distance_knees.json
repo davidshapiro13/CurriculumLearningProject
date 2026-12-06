@@ -1,0 +1,67 @@
+{
+  "environment": {
+    "max_episode_steps": 1500,
+    "frame_skip": 5,
+    "reset_noise": 0.01,
+    "gait_frequency_hz": 1.4,
+    "observation_mode": "stock",
+    "control_mode": "native",
+    "reset_style": "original",
+    "foot_shape": "sphere",
+    "terminate_at_finish": false
+  },
+  "rewards": {
+    "distance_weight": 500.0,
+    "fall_penalty": 200.0,
+    "upright_weight": 0.5,
+    "standing_height": 1.4,
+    "height_tolerance": 0.3,
+    "torso_heading_weight": 0.1,
+    "pelvis_heading_weight": 0.1,
+    "foot_heading_weight": 0.1,
+    "step_size_target": 0.6,
+    "step_size_weight": 1.0,
+    "step_size_min_speed": 0.3,
+    "alternating_footfall_weight": 30.0,
+    "footfall_min_air_time": 0.05,
+    "footfall_min_forward_travel": 0.1,
+    "mode": "homework3",
+    "knee_weight": 1.0,
+    "knee_speed_gate": 0.5,
+    "knee_straight_degrees": -10.0,
+    "knee_bent_degrees": -55.0,
+    "knee_tolerance_degrees": 25.0,
+    "straight_knee_threshold_degrees": 15.0,
+    "straight_knees_penalty": 1.0,
+    "knee_reward_mode": "contact"
+  },
+  "ppo": {
+    "learning_rate": 3.56987e-05,
+    "n_steps": 512,
+    "batch_size": 256,
+    "n_epochs": 5,
+    "gamma": 1,
+    "gae_lambda": 0.9,
+    "clip_range": 0.3,
+    "ent_coef": 0.00238306,
+    "vf_coef": 0.431892,
+    "max_grad_norm": 2.0,
+    "hidden_layers": [
+      256,
+      256
+    ],
+    "log_std_init": -2.0,
+    "activation": "relu",
+    "ortho_init": false
+  },
+  "training": {
+    "seed": 0,
+    "torch_threads": 1,
+    "evaluate_every_episodes": 100,
+    "evaluation_episodes": 5,
+    "evaluation_seed": 10000,
+    "episodes": 10000,
+    "video_seed": 20000,
+    "checkpoint_metric": "reward"
+  }
+}

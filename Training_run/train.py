@@ -6,9 +6,10 @@ from pathlib import Path
 import shutil
 import time
 
-from .environment import RunningEnv, stock_model_path
+from .environment import RunningEnv, configured_model_path
 from .evaluation import evaluate, summarize, policy_score, saved_reward
 from .settings import load_config, DEFAULT_CONFIG
+from .schedules import EpisodeCosineWarmup
 
 
 def train(episodes=None, config_path=DEFAULT_CONFIG, run=None):
@@ -29,8 +30,9 @@ def train(episodes=None, config_path=DEFAULT_CONFIG, run=None):
     (run / 'config.json').write_text(json.dumps(config, indent=2))
     if Path(config_path).suffix == '.py':
         shutil.copyfile(config_path, run / 'config.py')
-    shutil.copyfile(stock_model_path(), run / 'model.xml')
-    shutil.copyfile(Path(__file__).with_name('rewards.py'), run / 'rewards.py')
+    shutil.copyfile(configured_model_path(config), run / 'model.xml')
+    for name in ('rewards.py', 'rewards_experiments.py', 'rewards_velocity_tracking.py'):
+        shutil.copyfile(Path(__file__).with_name(name), run / name)
     source = run / 'source'
     source.mkdir()
     for path in Path(__file__).parent.glob('*.py'):
@@ -42,6 +44,13 @@ def train(episodes=None, config_path=DEFAULT_CONFIG, run=None):
     model_path = run / 'model.xml'
     torch.set_num_threads(config['training']['torch_threads'])
     ppo = dict(config['ppo'])
+    schedule_kind = ppo.pop('lr_schedule', 'constant')
+    warmup_fraction = ppo.pop('lr_warmup_fraction', 0.05)
+    min_ratio = ppo.pop('lr_min_ratio', 0.1)
+    lr_schedule = None
+    if schedule_kind == 'cosine_warmup':
+        lr_schedule = EpisodeCosineWarmup(ppo['learning_rate'], warmup_fraction, min_ratio)
+        ppo['learning_rate'] = lr_schedule
     hidden = ppo.pop('hidden_layers')
     initial_std = ppo.pop('log_std_init')
     activation = {'relu': torch.nn.ReLU, 'tanh': torch.nn.Tanh}[ppo.pop('activation', 'tanh')]
@@ -78,13 +87,18 @@ def train(episodes=None, config_path=DEFAULT_CONFIG, run=None):
                           metrics=metrics, episodes=records)
             with (run / 'evaluations.jsonl').open('a') as output:
                 output.write(json.dumps(record) + '\n')
-            score = policy_score(metrics)
+            score = policy_score(metrics, config['training'].get('checkpoint_metric'))
             if self.best_score is None or score > self.best_score:
                 self.best_score = score
                 self.save_pair('best')
                 (run / 'best_metrics.json').write_text(json.dumps(record, indent=2))
             self.save_pair('latest')
             self.last_eval_steps = self.num_timesteps
+            if not config['environment'].get('terminate_at_finish', True):
+                print(f"Evaluation at episode {self.completed}: falls {metrics['fall_rate']:.0%}, "
+                      f"length {metrics['steps']:.1f} actions, distance {metrics['distance']:.2f} m, "
+                      f"return {metrics['reward']:.1f}", flush=True)
+                return
             print(f"Evaluation at episode {self.completed}: success {metrics['success']:.0%}, "
                   f"distance {metrics['distance']:.2f} m, return {metrics['reward']:.1f}", flush=True)
 
@@ -98,6 +112,8 @@ def train(episodes=None, config_path=DEFAULT_CONFIG, run=None):
                 self.term_totals[key] = self.term_totals.get(key, 0.0) + value
             if self.locals['dones'][0]:
                 self.completed += 1
+                if lr_schedule is not None:
+                    lr_schedule.progress = self.completed / episodes
                 record = dict(episode=self.completed, steps=info['steps'], distance=info['distance'],
                               success=info['success'], end_reason=info['end_reason'], reward=self.episode_return)
                 path = run / 'episodes.csv'

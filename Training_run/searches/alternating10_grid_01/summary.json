@@ -1,0 +1,32 @@
+[
+  {
+    "fall_penalty": -100,
+    "distance_weight": 100,
+    "episodes": 715,
+    "training_steps": 45590,
+    "mean_training_distance": 0.2776553633660533,
+    "last100_distance": 0.42784867187914294,
+    "last1000_distance": 0.2776553633660533,
+    "last1000_fall_rate": 1.0,
+    "mean_episode_actions": 63.76223776223776,
+    "status": "running",
+    "evaluation_distance": null,
+    "evaluation_fall_rate": null,
+    "evaluation_actions": null
+  },
+  {
+    "fall_penalty": -100,
+    "distance_weight": 200,
+    "episodes": 716,
+    "training_steps": 44996,
+    "mean_training_distance": 0.3048574789659865,
+    "last100_distance": 0.483023252955469,
+    "last1000_distance": 0.3048574789659865,
+    "last1000_fall_rate": 1.0,
+    "mean_episode_actions": 62.84357541899441,
+    "status": "running",
+    "evaluation_distance": null,
+    "evaluation_fall_rate": null,
+    "evaluation_actions": null
+  }
+]

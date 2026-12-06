@@ -10,9 +10,30 @@ import mujoco
 import numpy as np
 from .environment import RunningEnv
 from .evaluation import episode_score, policy_score, saved_reward
-from .rewards import calculate_reward
+from .rewards_experiments import calculate_reward
 from .settings import load_config
 from .train import train
+from .schedules import EpisodeCosineWarmup
+
+
+class ScheduleTests(unittest.TestCase):
+    def test_warmup_cosine_and_clamped_endpoints(self):
+        schedule = EpisodeCosineWarmup(1.0, .05, .1)
+        for progress, expected in [(-1, .1), (0, .1), (.025, .55),
+                                   (.05, 1.), (.525, .55), (1, .1), (2, .1)]:
+            schedule.progress = progress
+            self.assertAlmostEqual(schedule(.99), expected)
+
+    def test_invalid_schedule_settings(self):
+        for key, value in [('lr_schedule', 'typo'), ('lr_warmup_fraction', 0),
+                           ('lr_warmup_fraction', 1), ('lr_min_ratio', -1)]:
+            with self.subTest(key=key, value=value), tempfile.TemporaryDirectory() as directory:
+                config = load_config()
+                config['ppo'][key] = value
+                path = Path(directory) / 'config.json'
+                path.write_text(json.dumps(config))
+                with self.assertRaises(ValueError):
+                    load_config(path)
 
 
 class EnvironmentTests(unittest.TestCase):
@@ -142,12 +163,18 @@ class TrainingTests(unittest.TestCase):
             self.assertTrue((run / 'best.zip').exists())
             self.assertTrue((run / 'best_normalization.pkl').exists())
             self.assertTrue(callable(saved_reward(run)))
+            from stable_baselines3 import PPO
+            restored = PPO.load(run / 'latest')
+            self.assertAlmostEqual(restored.lr_schedule(0),
+                                   config['ppo']['learning_rate'] * config['ppo']['lr_min_ratio'])
 
 
 class RestoredBaselineTests(unittest.TestCase):
     def test_matches_previous_dense_reward_and_dynamics(self):
         from David_trying_stuff.train_walking import WalkingEnv
         config = load_config()
+        config['environment']['control_mode'] = 'native'
+        config['environment']['foot_shape'] = 'sphere'
         config['rewards'].update(fall_penalty=0., finish_bonus=0., forward_reach_weight=0.)
         old = WalkingEnv()
         new = RunningEnv(config)
@@ -184,7 +211,7 @@ class RestoredBaselineTests(unittest.TestCase):
 
 class ForwardReachTests(unittest.TestCase):
     def test_reach_requires_upright_forward_motion_and_swing(self):
-        from .rewards import forward_reach_reward
+        from .rewards_experiments import forward_reach_reward
         weights = load_config()['rewards']
         foot = dict(ahead=.35, clearance=.1, relative_vx=1., contact=False)
         state = dict(fell=False, torso_up=1., height=1.4, vx=1., heading=1., swing_feet=[foot, foot])
@@ -196,7 +223,7 @@ class ForwardReachTests(unittest.TestCase):
             self.assertEqual(forward_reach_reward(dict(state, swing_feet=feet), weights), 0.)
 
     def test_reach_caps_and_treats_both_sides_equally(self):
-        from .rewards import forward_reach_reward
+        from .rewards_experiments import forward_reach_reward
         weights = load_config()['rewards']
         swing = dict(ahead=.35, clearance=.1, relative_vx=1., contact=False)
         support = dict(swing, contact=True)
@@ -209,3 +236,103 @@ class ForwardReachTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class DeltaPositionTests(unittest.TestCase):
+    def test_bounded_targets_hold_and_motor_limits(self):
+        env = RunningEnv(load_config())
+        try:
+            for value in (-10., 0., 10.):
+                env.reset(seed=42)
+                before = env.data.qpos[env.control_qpos].copy()
+                _, _, _, _, info = env.step(np.full(env.model.nu, value))
+                change = np.rad2deg(env.target_angles - before)
+                self.assertTrue(np.all(np.abs(change) <= env.task['max_action_degrees'] + 1e-10))
+                if value == 0:
+                    np.testing.assert_allclose(change, 0, atol=1e-10)
+                else:
+                    self.assertTrue(np.any(np.abs(change) > env.task['max_action_degrees'] - .01))
+                self.assertTrue(np.all(env.data.ctrl >= env.model.actuator_ctrlrange[:, 0]))
+                self.assertTrue(np.all(env.data.ctrl <= env.model.actuator_ctrlrange[:, 1]))
+                np.testing.assert_allclose(info['target_angles_degrees'], np.rad2deg(env.target_angles))
+            env.reset(seed=42)
+            env.step(np.ones(env.model.nu))
+            before = env.data.qpos[env.control_qpos].copy()
+            env.step(np.zeros(env.model.nu))
+            np.testing.assert_allclose(env.target_angles, before)
+            env.reset(seed=42)
+            np.testing.assert_allclose(env.target_angles, env.data.qpos[env.control_qpos])
+        finally:
+            env.close()
+
+
+class FlatFootTests(unittest.TestCase):
+    def test_geometry_clearance_contacts_and_legacy_mass(self):
+        from .environment import stock_model_path
+        config = load_config()
+        config['environment']['foot_shape'] = 'flat'
+        env = RunningEnv(config)
+        stock = mujoco.MjModel.from_xml_path(str(stock_model_path()))
+        try:
+            env.reset(seed=1)
+            self.assertEqual(env.model.nu, stock.nu)
+            self.assertEqual(env.observation().shape, (348,))
+            for side in ('left', 'right'):
+                geom = env.model.geom(f'{side}_foot').id
+                self.assertEqual(env.model.geom_type[geom], mujoco.mjtGeom.mjGEOM_BOX)
+                np.testing.assert_allclose(2 * env.model.geom_size[geom], [.26, .10, .06])
+                self.assertAlmostEqual(env.model.body_mass[env.model.body(f'{side}_foot').id],
+                                       stock.body_mass[stock.body(f'{side}_foot').id])
+                # Check clearance against all eight transformed box corners.
+                rotation = env.data.geom_xmat[geom].reshape(3, 3)
+                corners = np.array([[x, y, z] for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)])
+                world = (corners * env.model.geom_size[geom]) @ rotation.T + env.data.geom_xpos[geom]
+                self.assertAlmostEqual(env.foot_clearance(geom), world[:, 2].min())
+                contact = SimpleNamespace(geom1=env.floor, geom2=geom, dist=-.001)
+                with patch.object(env, 'data', SimpleNamespace(ncon=1, contact=[contact])):
+                    self.assertIsNone(env.fallen_body())
+        finally:
+            env.close()
+
+
+class AnkleTests(unittest.TestCase):
+    def test_ankle_controls_and_observations(self):
+        config = load_config(Path(__file__).parent / 'experiments/ankles_only.json')
+        config['environment']['reset_noise'] = 0
+        env = RunningEnv(config)
+        try:
+            obs, _ = env.reset(seed=0)
+            self.assertEqual(env.action_space.shape, (21,))
+            self.assertEqual(obs.shape, (360,))
+            self.assertTrue(env.observation_space.contains(obs))
+            for side in ('right', 'left'):
+                for axis in ('pitch', 'roll'):
+                    name = f'{side}_ankle_{axis}'
+                    outcomes = []
+                    for sign in (-1, 1):
+                        env.reset(seed=0)
+                        action = np.zeros(21)
+                        action[env.model.actuator(name).id] = sign * .4
+                        obs, reward, _, _, _ = env.step(action)
+                        self.assertTrue(np.isfinite(obs).all())
+                        self.assertTrue(np.isfinite(reward))
+                        outcomes.append(float(env.data.joint(name).qpos[0]))
+                    self.assertGreater(outcomes[1], outcomes[0])
+        finally:
+            env.close()
+
+    def test_training_and_saved_ankle_model(self):
+        from stable_baselines3 import PPO
+        with tempfile.TemporaryDirectory() as directory:
+            config = load_config(Path(__file__).parent / 'experiments/ankles_only.json')
+            config['environment']['max_episode_steps'] = 20
+            config['ppo'].update(n_steps=16, batch_size=8, n_epochs=1, hidden_layers=[16, 16])
+            config['training'].update(evaluation_episodes=1, evaluate_every_episodes=2)
+            path = Path(directory) / 'config.json'
+            path.write_text(json.dumps(config))
+            run = train(3, path, Path(directory) / 'run')
+            model = mujoco.MjModel.from_xml_path(str(run / 'model.xml'))
+            self.assertEqual(model.nu, 21)
+            policy = PPO.load(run / 'latest')
+            self.assertEqual(policy.action_space.shape, (21,))
+            self.assertGreater(policy._n_updates, 0)

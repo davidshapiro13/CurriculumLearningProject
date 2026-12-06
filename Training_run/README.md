@@ -232,16 +232,84 @@ are incompatible. The forward-reach bonus does not change observation size.
 
 ## Policy and learning settings
 
+### Flat feet with controlled ankles
+
+To train from scratch with restored_01's settings and flat feet with ankles:
+
+```bash
+python -m Training_run train --config Training_run/experiments/ankles_only.json --run Training_run/runs/ankles_only_01 --video
+```
+
+This experiment uses `foot_shape = 'ankled'` and
+`assets/humanoid_ankle_feet.xml`. Each foot has two motorized hinge joints
+with a shared pivot at the base of the shin: pitch (local Y, -30 to +45
+degrees) and roll (local X, -20 to +20 degrees). These are initial simulation
+limits, not a calibrated anatomical model. Motor gears are 100 for pitch
+and 60 for roll, with commands bounded by ±0.4. Joint damping is 2 and
+armature is 0.01; these settings are editable in the XML.
+
+There are 21 torque actions and 360 observations. The existing 17 motors
+keep their order; the appended controls are right pitch, right roll, left
+pitch, left roll. Foot dimensions and mass match the rigid flat-foot model.
+The experiment retains restored_01's rewards, constant learning rate, seeds,
+and 10,000-episode budget. Relative to restored_01 it changes both foot shape
+and ankle articulation; compare with feet_only_01 to isolate articulation.
+It requires a fresh policy. Older 17-action checkpoints are incompatible.
+These mechanics have smoke-test coverage, but walking performance needs a
+full training run.
+
+
+New runs use `ENV_FOOT_SHAPE = 'sphere'`, the original ball-shaped feet.
+Optionally select `ENV_FOOT_SHAPE = 'flat'` for elongated, flat-soled box feet,
+26 cm long, 10 cm wide, and 6 cm thick. Each extends 19 cm forward and
+7 cm backward from the foot body's origin. The model is in
+`assets/humanoid_flat_feet.xml`; MuJoCo box sizes are half dimensions.
+This is a simple rigid foot approximation, without articulated ankles or toes.
+Foot mass and the nominal sole height match the original spherical feet;
+the contact surface and rotational inertia change. Clearance rewards account
+for the lowest corner of a rotated foot, and foot-floor contacts remain allowed.
+Set `ENV_FOOT_SHAPE = 'sphere'` for the stock model. Start fresh training after
+changing the feet. Each run saves its selected geometry in `model.xml`, so
+evaluation and videos of existing runs keep their original model.
+
 The default policy sees 348 simulator measurements including joint/root state,
 body inertia and velocity, actuator forces, and external forces. It does not
-use images. Its 17 outputs are motor commands in `[-0.4, 0.4]`; actuator gearing
-converts them into torque. They are not desired joint angles.
+use images. With the default `ENV_CONTROL_MODE = 'delta_position'`, its 17
+outputs are in `[-1, 1]`. Each requests an offset from that joint's measured
+angle at the start of the action: `-1` requests -10 degrees, `0` holds the current
+angle, and `+1` requests +10 degrees. Intermediate values request smaller moves.
+Set `ENV_MAX_ACTION_DEGREES` in `config.py` to adjust the maximum offset.
+Targets respect joint limits; a joint already outside its limits may hold or
+move inward, but cannot request farther outward movement.
+
+A proportional/damping controller tracks the fixed target during each action,
+recomputing motor commands every physics step within the existing motor limits.
+Tune `ENV_POSITION_KP` and `ENV_POSITION_KD` for its stiffness and damping.
+These initial gains have not been validated in a long training run.
+The 10-degree bound limits requested targets, not actual physical displacement:
+momentum, gravity, and collisions can cause overshoot. Targets are recomputed
+from measured angles each action rather than accumulating unreachable targets.
+
+Start a fresh training run after changing control mode: old policies learned
+different action meanings. `ENV_CONTROL_MODE = 'native'` restores the original
+torque commands in `[-0.4, 0.4]`. Existing run snapshots retain their saved mode.
 
 PPO uses separate actor and critic networks with two 256-unit ReLU layers.
 Defaults include 512-step rollouts, batches of 256, five optimization epochs,
-learning rate `3.56987e-5`, discount `0.95`, and GAE lambda `0.9`. Configuration
+peak learning rate `3.56987e-5`, discount `0.95`, and GAE lambda `0.9`. Configuration
 also exposes exploration, gradient clipping and loss weights. `PPO_N_STEPS`
 must be divisible by `PPO_BATCH_SIZE`, and both must be at least 2.
+
+The default `PPO_LR_SCHEDULE = 'cosine_warmup'` increases the learning rate
+linearly from 10% of the peak to the peak over the first 5% of completed
+episodes, then follows a half cosine down to 10% by the episode budget.
+Tune `PPO_LR_WARMUP_FRACTION`, `PPO_LR_MIN_RATIO`, and `PPO_LEARNING_RATE`
+in `config.py`, or select `'constant'` to disable scheduling. Progress uses
+completed episodes because the timestep budget is only an upper bound.
+PPO samples the rate at each rollout update; short runs may skip the peak
+or end before an update at the final rate. Older configurations without
+`lr_schedule` retain their constant learning rate. Saved checkpoints retain
+the schedule and its episode progress.
 
 Observation and reward statistics are normalized during training. Evaluation
 uses frozen observation normalization and reports raw rewards. Always keep a
@@ -314,3 +382,146 @@ python -m unittest Training_run.test_running
 Tests check contact/finish precedence, exact episode counting, real PPO updates,
 control mapping, rewards, and forward-reach gates. Passing tests verifies the
 implementation—not that the agent has learned to run reliably.
+
+## Homework 3 gait reward experiment
+
+```bash
+python -m Training_run train --config Training_run/experiments/walking_gait.json --run Training_run/runs/walking_gait_01 --video
+```
+
+This starts a fresh 10,000-episode run with original spherical feet, 17 torque
+controls, and restored_01 PPO settings (constant learning rate, gamma 0.95).
+Episodes end on non-foot ground contact or truncate at 1,500 policy actions
+(about 22.5 simulated seconds). There is no distance finish condition or bonus.
+The experiment is selected explicitly with `--config`; older configs retain
+their episode rules and reward formulas.
+
+The reward matches Homework 3 reward_3: 200 times forward displacement, -200
+on falling, the existing Gaussian height reward (maximum 5 at 1.4 m), and
+heading weights 0.5 for torso/pelvis and 0.25 for each foot. It adds a step-size
+bonus of `clip(abs(left_foot_x - right_foot_x) / 0.6, 0, 1)` per action and
+2 per alternating qualifying footfall. Both bonuses require forward speed
+strictly above 0.3 m/s and no fall. Step size measures separation, not a
+completed stride. Effort/contact penalties are absent.
+
+Footfalls are tracked every physics step. A landing qualifies after at least
+0.05 seconds airborne and 0.1 m forward foot travel. The first qualifying
+landing establishes the previous foot; subsequent opposite-foot landings earn
+bonuses. Simultaneous landings reset that sequence without a bonus. Nine
+tracker values (contacts, air times, travel, and previous-foot encoding) are
+added to observations, giving 357 inputs. Previous 348-input policies are
+incompatible; start fresh training.
+
+Evaluation reports mean distance, episode length in actions, fall rate, and
+return. Best checkpoints and video candidates are ranked by reward for this
+experiment. The legacy `success` field remains false for compatibility and
+is not used to rank this experiment. Saved older runs retain their ranking.
+
+## Gait experiment with knee bending
+
+```bash
+python -m Training_run train --config Training_run/experiments/walking_gait_knees.json --run Training_run/runs/walking_gait_knees_01 --video
+```
+
+This new configuration copies the current walking_gait settings, including
+height tolerance 0.30 and gamma 1, and adds knee shaping. The original gait
+configuration is unchanged. Episodes still end on falls or 1,500 actions.
+
+Each knee tracks a sinusoidal target between -10 and -65 degrees, with the
+other knee half a cycle out of phase. Frequency is `gait_frequency_hz` (1.4 Hz).
+The score is `exp(-mean(((angles - targets) / tolerance)^2))`, with tolerance
+25 degrees. It is multiplied by elapsed simulation time, `knee_weight = 30`,
+forward-speed scaling (full at 0.5 m/s), torso-up alignment, and the existing
+Gaussian height score. The knee bonus is zero on falls or at speeds <= 0.3 m/s.
+Its maximum is 0.45 for a normal 0.015-second action. It rewards alternating
+bends at a prescribed rhythm, not arbitrary knee velocity; it does not itself
+guarantee correct swing/support timing or natural walking.
+
+Enabling knees exposes gait phase and the existing extended state to the
+policy, increasing observations from 357 to 378 while retaining 17 torque
+actions. Start a fresh run. Tune `knee_weight`, `knee_straight_degrees`,
+`knee_bent_degrees`, `knee_tolerance_degrees`, and `knee_speed_gate` in the new
+JSON file. Reward logs include a separate `knees` term. Compare distance,
+survival, and videos with the original gait run; total rewards now include
+an extra bonus.
+
+## Distance-first gait with contact-based knees
+
+```bash
+python -m Training_run train --config Training_run/experiments/walking_gait_distance_knees.json --run Training_run/runs/walking_gait_distance_knees_01 --video
+```
+
+This experiment uses 300 reward per forward meter, 30 per qualifying alternating
+landing, and maximum per-action bonuses of 1 each for step size and contact-based
+knee positioning. A supported knee targets -10 degrees; an airborne knee targets
+-55 degrees. The knee bonus requires exactly one foot in contact, forward speed
+above 0.3 m/s, and no fall. Both nearly straight knees incur a smooth penalty
+up to 1 while moving. Height weight is 0.5; torso, pelvis, and each foot have
+heading weight 0.1. These initial weights do not guarantee a natural gait.
+
+Other v2 settings remain: 10,000 episodes, 1,500-action timeout, spherical feet,
+17 torque actions, height tolerance 0.3, constant learning rate, gamma 1.
+`knee_reward_mode = 'contact'` selects the new knee formula. Existing configs
+with straight-knee penalty settings also use contact mode; older configs retain
+their rhythm formula. Compare distance, alternating landings, and knee angles,
+not just return, when judging the resulting policy.
+
+## Uploaded velocity-tracking reward experiment
+
+```bash
+python -m Training_run train --config Training_run/experiments/velocity_tracking.json --run Training_run/runs/velocity_tracking_01 --video
+```
+
+Formula file: `rewards_velocity_tracking.py`. This separate experiment uses the
+nine weights in the uploaded quadruped table, each multiplied by action dt:
+linear tracking 1, yaw tracking 0.5, vertical velocity 4, roll/pitch velocity
+0.05, joint motion 0.001, joint torque 0.00002, action rate 0.25, collisions
+0.001, feet air time 2. Tracking uses exp(-squared error / 0.25).
+
+Explicit adaptation choices (the image is not a complete implementation):
+- Two feet, original humanoid torque controls and spherical feet.
+- Fixed desired torso-local velocity [1, 0] m/s and yaw rate 0 rad/s.
+- Body velocities use torso-local axes; when tilted, local Z differs from
+  gravity-aligned world Z. This follows a body-velocity interpretation of v_b.
+- Joint acceleration is the finite difference of joint velocities over the
+  action; torque is generalized actuator torque at the action's end.
+- Action-rate cost uses squared consecutive torque-command differences,
+  without dividing by dt. The image instead denotes joint-position targets.
+- Air-time bonus sums (completed air time - 0.5 seconds) only on touchdown;
+  touchdown detection runs each physics step. No extra speed gate or clipping.
+- Collisions count penetrating/touching non-foot floor contact pairs at the
+  end of the action; foot-floor and self contacts do not count.
+
+There are no additional height, distance, heading, knee, or fixed fall rewards.
+Episodes still end on a fall or truncate at 1,500 actions. The 10,000-episode
+budget and PPO settings are copied from the weight-3 experiment. Observations
+include foot air times/contact flags and previous actions (369 values total).
+Train fresh. New run snapshots include the separate formula file. This is an
+adaptation for comparison, not an exact reproduction of the unknown source's
+controller, contact rules, or training pipeline.
+
+## Alternating-footfall weight 10: fall/distance grid
+
+`python -m Training_run.reward_search --output Training_run/searches/alternating10_grid_01 --workers 2`
+
+Runs all nine combinations of fall penalty magnitudes [100, 200, 1000]
+(subtracted from reward) and distance weights [100, 200, 500], with alternating
+footfall weight 10. Other settings come from walking_gait_knees_v2_weight3.json.
+The default budget is 10,000 episodes per trial, seed 0, two concurrent CPU
+processes. The output folder must be new. Each run has a separate log/config.
+
+After training, each final (`latest`) checkpoint is evaluated on the same 20
+fresh seeds 30000–30019. Checkpoint selection during training retains the
+experiment's own reward rule, but search evaluation uses latest to avoid
+comparing best checkpoints selected under different reward scales. This is
+one training seed per combination, not a multi-seed robustness estimate.
+
+Outputs: summary.csv / summary.json, distance_moving_average_100.png / .pdf,
+per-trial search_evaluation.json, and completion.json. Plots use trailing full
+100-episode windows and do not pad the initial 99 episodes. They show training
+episodes (stochastic actions), not deterministic evaluation trials. Panels
+share axes, grouping lines by negative fall penalty. Episode budgets imply
+different action-step totals; the summary includes training steps.
+
+To refresh a report while the search is running:
+`python -m Training_run.reward_search --output Training_run/searches/alternating10_grid_01 --report-only`

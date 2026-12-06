@@ -2106,3 +2106,1357 @@ Verified the documented command-line options.
 
 ----------
 
+Prompt:
+
+Where can I view the reward equation?
+
+Response:
+
+For the `Training_run` setup, view:
+
+- **Equation/code:** [Training_run/rewards.py](</Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Training_run/rewards.py:9>). `calculate_reward()` selects the formula; `old_baseline_reward()` starts at line 42.
+- **Readable explanation:** [README — Reward components](</Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Training_run/README.md:197>).
+- **Adjustable weights:** [Training_run/config.py](</Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Training_run/config.py>).
+
+The reward combines forward movement, standing height, heading, and foot reach bonuses, subtracts effort and contact costs, and adds any fall penalty or finish bonus.
+
+----------
+
+Prompt:
+
+Pleae change the learning rate to "cosine decay with warmup"
+
+Response:
+
+Changed `Training_run` to **cosine decay with linear warmup**:
+
+- First 5% of episodes: increase from `3.56987e-6` to `3.56987e-5`.
+- Remaining episodes: cosine decay back to `3.56987e-6`.
+
+Adjust these settings in `Training_run/config.py`. Applies to new training runs.
+
+All 17 tests passed, including a training smoke test and checkpoint reload.
+
+--------
+
+Prompt:
+
+Can you make it so that the actions are restricted to a fixed amount per move. Ex: instead of being able to move in 180 degrees  in one action, maybe 5 at a time, you know>
+
+Response:
+
+Implemented: each action now requests **at most a 5° change per joint**, with smaller movements allowed.
+
+Adjust `ENV_MAX_ACTION_DEGREES` in [Training_run/config.py](</Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Training_run/config.py>).
+
+This limits the requested angle change; momentum or collisions can still cause overshoot. **Start a fresh training run**, since actions now represent angle changes instead of torque.
+
+All 18 tests passed, including a short training run.
+
+-----------
+
+Prompt:
+
+Implemented: each action now requests **at most a 5° change per joint**, with smaller movements allowed.
+
+Adjust `ENV_MAX_ACTION_DEGREES` in [Training_run/config.py](</Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Training_run/config.py>).
+
+This limits the requested angle change; momentum or collisions can still cause overshoot. **Start a fresh training run**, since actions now represent angle changes instead of torque.
+
+All 18 tests passed, including a short training run.
+
+Response:
+
+Before, there was **no fixed degrees-per-action limit**. Each action applied motor torque—a push—so movement depended on joint speed, inertia, gravity, and contact with the ground. It wasn’t commanding a 180° rotation.
+
+Each action lasts about **0.015 seconds**. Your new 5° limit therefore permits requested movement equivalent to roughly **333° per second**, if the joint could track every request perfectly.
+
+**5° is a reasonable starting experiment**, but we haven’t established that it produces better walking. It limits the target change, not actual movement, and the motor may not reach that target within one action.
+
+Also, this change introduced an angle-tracking controller, so any difference in behavior comes from both the 5° limit and the new controller.
+
+------------
+
+Prompt:
+
+Ok, the other change we want is for the foot to be more like a human foot rather than a ball
+
+Response:
+
+Replaced the ball feet with **flat-soled, elongated feet** for new training runs:
+
+- 26 cm long × 10 cm wide × 6 cm thick.
+- Longer toe section and shorter heel.
+- Updated clearance calculations for tilted feet.
+
+These are simple rigid feet, without movable ankles or toes. Start a fresh training run to learn the changed balance and contact behavior.
+
+All 19 tests passed, including a short training run.
+
+--------------
+
+Prompt:
+
+how do I run this?
+
+Response:
+
+From a terminal in your **CurriculumLearningProject** folder, run:
+
+```bash
+source .venv/bin/activate
+python -m Training_run train --episodes 10000 --video
+```
+
+This starts fresh training with all three changes: **cosine learning-rate decay with warmup, 5° action targets, and flat feet**.
+
+Results go into a new timestamped folder under `Training_run/runs/`. When training finishes, `--video` generates `best_run.mp4` there.
+
+You can press **Ctrl-C** to stop and save a checkpoint, but resuming training is not currently supported.
+
+--------------
+
+Prompt:
+
+Increase the amount it can move per action and remove the feet
+
+Response:
+
+Done:
+
+- Increased the maximum requested movement from **5° to 10° per joint per action**.
+- Removed the flat feet and restored the **original ball-shaped feet**.
+
+All 19 tests passed. Start a fresh run to use these changes:
+
+```bash
+python -m Training_run train --episodes 10000 --video
+```
+
+--------
+
+Prompt:
+
+how many episodes was this?
+
+Response:
+
+The command was for **10,000 training episodes**. Each episode ends when the humanoid falls, reaches 20 meters, or hits 1,000 action steps.
+
+--------
+
+Prompt:
+
+So what is the diference betwene restored_01 and 185299?
+
+Response:
+
+Both completed **10,000 training episodes**, but **`restored_01` performed much better**.
+
+| Difference | `restored_01` | `185299` |
+|---|---|---|
+| Actions | Direct motor torque | Angle targets limited to ±10° per action |
+| Learning rate | Constant | Warmup followed by cosine decay |
+| Forward-foot-reach bonus | Disabled | Enabled |
+| Feet | Original spheres | Same original spheres |
+| Total training actions | 2,695,357 | 1,041,975 |
+
+Their **best checkpoints**, each evaluated on the same five seeds:
+
+| Result | `restored_01` | `185299` |
+|---|---:|---:|
+| Reached 20 meters | **4/5 episodes** | **0/5 episodes** |
+| Average distance | **19.56 m** | **0.91 m** |
+| Average episode length | 875 actions | 106 actions |
+
+So the newer changes produced a substantial regression in this run. Although both had 10,000 episodes, the newer agent fell much sooner and consequently collected fewer training actions.
+
+The angle controller, learning-rate schedule, and reward changed together, so these results **don’t isolate which change caused the regression**.
+
+---------
+
+Prompt:
+
+I'd like to run one with just the actions change, one with the just the learning rate change and one witih just the bonus. How would I do that?
+
+Response:
+
+I created three configurations based on **`restored_01`**, each changing only one feature. All use **10,000 episodes**, the same seeds, and original ball feet.
+
+From the project folder, activate your environment:
+
+```bash
+source .venv/bin/activate
+```
+
+**1. Actions only:** ±10° angle targets; constant learning rate; no bonus.
+
+```bash
+python -m Training_run train --config Training_run/experiments/actions_only.json --run Training_run/runs/actions_only_01 --video
+```
+
+**2. Learning rate only:** cosine decay with warmup; original torque actions; no bonus.
+
+```bash
+python -m Training_run train --config Training_run/experiments/learning_rate_only.json --run Training_run/runs/learning_rate_only_01 --video
+```
+
+**3. Bonus only:** forward-foot-reach bonus; original torque actions; constant learning rate.
+
+```bash
+python -m Training_run train --config Training_run/experiments/bonus_only.json --run Training_run/runs/bonus_only_01 --video
+```
+
+Run them one at a time. Each saves its results and video separately. I validated all three configurations with short environment checks; full training hasn’t started.
+
+Compare **finish rate and distance** against `restored_01`, rather than reward totals, since the bonus changes the reward scale.
+
+---------
+
+Prompt:
+
+I dont see the video for learning rate only
+
+Response:
+
+Generated it: [Watch the learning-rate-only video](</Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Training_run/runs/learning_rate_only_01/best_run.mp4>).
+
+It uses the saved best checkpoint. The selected episode successfully reached **20 meters**.
+
+----------
+
+Prompt:
+
+How can I compare the learning-rate-only to the
+
+Response:
+
+Which run would you like to compare **learning-rate-only** against—`restored_01`, actions-only, or bonus-only?
+
+----------
+
+Prompt:
+
+to restored_01
+
+Response:
+
+Compare **success rate and average distance across the same evaluation seeds**, rather than just the best-looking video.
+
+Your saved best checkpoints show:
+
+| Metric | `restored_01` | Learning-rate-only |
+|---|---:|---:|
+| Finished 20 m | **4/5 trials** | **0/5 trials** |
+| Average distance | **19.56 m** | **11.04 m** |
+| Best checkpoint at episode | 6,376 | 9,412 |
+| Training episodes recorded | 10,000 | 9,913 |
+
+**`restored_01` currently performs better on the shared evaluation trials.** The learning-rate-only run has no completion record, so it isn’t a fully completed comparison.
+
+The learning-rate-only video did reach 20 m, but video generation selects the best of five trials using **different seeds**. That shows it *can* finish, not that it finishes reliably.
+
+For a stronger comparison, evaluate both best checkpoints on the **same 50–100 fresh seeds**, reporting finish rate and average distance. These existing five trials were also used to select checkpoints, so fresh trials would give a fairer assessment.
+
+----------
+
+Prompt:
+
+I want to try restored_01 with having an actual foot instead of balled feet
+
+Response:
+
+Created `Training_run/experiments/feet_only.json`: identical to **`restored_01`**, except it uses the elongated, flat-soled feet.
+
+Run:
+
+```bash
+source .venv/bin/activate
+python -m Training_run train --config Training_run/experiments/feet_only.json --run Training_run/runs/feet_only_01 --video
+```
+
+This trains a **fresh policy for 10,000 episodes**, keeping the original torque actions, constant learning rate, and rewards. The feet are rigid, without articulated ankles or toes.
+
+Configuration validation and a short simulation check passed.
+
+---------
+
+Prompt:
+
+I think ankles are essential
+
+Response:
+
+That’s a fair concern. The current flat feet are rigidly attached to the shins, so the agent **cannot independently tilt a foot**.
+
+We can add two controlled joints per ankle:
+
+- **Pitch:** raise or lower the toes.
+- **Roll:** tilt the sole inward or outward.
+
+That would increase the policy from **17 to 21 actions**. We’d then train a fresh policy using `restored_01`’s learning settings, with flat feet and movable ankles as the model change.
+
+---------
+
+Prompt:
+
+Ok, do that and then tell me what to run
+
+Response:
+
+Added **pitch and roll controls to both ankles**, giving the flat-foot model **21 actions**. The experiment keeps `restored_01`’s learning settings and rewards.
+
+Run from the project folder:
+
+```bash
+source .venv/bin/activate
+python -m Training_run train --config Training_run/experiments/ankles_only.json --run Training_run/runs/ankles_only_01 --video
+```
+
+This starts fresh training for **10,000 episodes** and exports a video afterward.
+
+All **21 tests passed**, including ankle movement, training, and checkpoint loading. Full walking performance is still untested.
+
+--------
+
+Prompt:
+
+Ok, set it back to not having feet
+
+Response:
+
+Prepared a configuration with **original ball-shaped feet, no ankle joints, and `restored_01`’s settings**.
+
+Run:
+
+```bash
+python -m Training_run train --config Training_run/experiments/restored_no_feet.json --video
+```
+
+This starts a fresh **10,000-episode** run. Existing experiments remain saved.
+
+----------
+
+Prompt:
+
+Explain the terms in the reward here
+
+Response:
+
+For **`restored_no_feet.json`**, the reward per action is:
+
+\[
+r =
+1.25v_x
++ r_{\text{height}}
++ r_{\text{heading}}
+- 0.2\sum_i u_i^2
+- \min\left(5\times10^{-7}\sum_j F_j^2,\;10\right)
+-200\,I_{\text{fall}}
++500\,I_{\text{finish}}
+\]
+
+Here’s what each term means:
+
+| Term | What it encourages |
+|---|---|
+| **Forward movement: \(1.25v_x\)** | Rewards whole-body center-of-mass velocity in the forward direction. At 1 m/s, this gives **+1.25**. Moving backward produces a negative reward. |
+| **Standing height** | Gives up to **+5** when the root is near **1.4 m** high. It decreases smoothly when the humanoid crouches or rises above that height. Zero on a fall. |
+| **Heading** | Rewards the torso, pelvis, and feet for facing forward. Maximum total: **+1.5**. |
+| **Motor effort** | Subtracts **\(0.2\sum u_i^2\)**, where \(u_i\) are motor commands. Larger commands cost more. This is a command penalty, not a direct measurement of energy consumption. |
+| **Contact forces** | Penalizes the sum of squared external force and torque components, capped at **−10 per action**. |
+| **Fall** | Applies **−200 once**, then ends the episode. A fall means any non-foot body touches the floor. |
+| **Finish** | Gives **+500 once** for reaching 20 m forward displacement, then ends the episode. |
+
+The **height reward** is:
+
+\[
+r_{\text{height}}
+=5\exp\left[-\left(\frac{h-1.4}{0.15}\right)^2\right]
+\]
+
+For example, it gives **+5 at 1.4 m**, approximately **+1.84 at 1.25 m**, and only **+0.09 at 1.1 m**. Despite being called “upright” in the code, this term checks height, not torso tilt.
+
+The **heading reward** is:
+
+\[
+r_{\text{heading}}
+=0.5H_{\text{torso}}+0.5H_{\text{pelvis}}
++0.25H_{\text{left foot}}+0.25H_{\text{right foot}}
+\]
+
+Each \(H\) measures horizontal forward alignment: **+1 facing forward, 0 sideways, −1 backward**. The ball feet still have body orientations even though their shape is spherical.
+
+At **1 m/s**, ideal height, and all bodies facing forward, the reward is **7.75 per action before costs**. These terms are awarded per action, without multiplying by elapsed time.
+
+**Currently disabled:** target-speed tracking, sideways penalties, knee alternation, action-smoothness penalties, and the forward-foot-reach bonus. So this reward encourages forward movement, standing height, and alignment, but does not explicitly require a natural alternating gait.
+
+---------
+
+Prompt:
+
+What is progress?
+
+Response:
+
+**Progress** is the forward distance gained during one action:
+
+\[
+r_{\text{progress}} = w_{\text{progress}}(x_{\text{after}}-x_{\text{before}})
+\]
+
+For example, moving forward **0.02 m** with a weight of **10** gives **+0.2 reward**. Moving backward gives a negative reward.
+
+In your current configuration, **`progress_weight = 0`**, so this term is disabled. Forward movement is instead rewarded through **velocity**: \(1.25v_x\).
+
+The distinction is **distance gained per action** versus **distance gained per second**. With a fixed action duration, they’re proportional, so enabling both largely rewards the same behavior twice.
+
+Response:
+
+Removed the unused reward settings from `restored_no_feet.json`, including their associated targets and tolerances.
+
+Only these terms remain: **forward velocity, standing height, heading, motor effort, contact cost, fall penalty, and finish bonus**.
+
+Disabled optional terms are also omitted from reward logs. Reward totals remain unchanged; all 21 tests passed.
+
+----------
+
+Prompt:
+
+Ok - I want to change things! Episodes end if agent falls or gets to 1500 timesteps. Reward function should be like:     baseline, terms = reward_2(state, weights)\
+&#x20;   target = weights['step_size_target']\
+&#x20;   if target <= 0:\
+&#x20;       raise ValueError('step_size_target must be positive')\
+&#x20;   separation = abs(state['foot_positions_x'][0] - state['foot_positions_x'][1])\
+&#x20;   score = float(np.clip(separation / target, 0.0, 1.0))\
+&#x20;   bonus = (weights['step_size_weight'] \* score\
+&#x20;            if not state['fell'] and state['vx'] > weights['step_size_min_speed']\
+&#x20;            else 0.0)\
+&#x20;   terms['step_size'] = float(bonus)\
+&#x20;   alternating_bonus = (weights['alternating_footfall_weight'] \* state['alternating_footfalls']\
+&#x20;                        if not state['fell'] and state['vx'] > weights['step_size_min_speed']\
+&#x20;                        else 0.0)\
+&#x20;   terms['alternating_footfall'] = float(alternating_bonus)\
+&#x20;   return float(baseline + bonus + alternating_bonus), terms - basically make it like it is in the Homework 3 folder. Tell me your plans
+
+Response:
+
+I checked Homework 3. Your snippet is its **`reward_3`**, which adds step-size and alternating-footfall bonuses to `reward_2`.
+
+My plan:
+
+1. **Change episode endings**
+   - End immediately when a non-foot body touches the ground.
+   - Otherwise stop at **1,500 policy actions**.
+   - Remove the 20-meter finish condition and finish bonus.
+
+2. **Use Homework 3’s reward formula**
+
+   | Term | Planned behavior |
+   |---|---|
+   | Forward progress | **200 × forward distance gained per action**, replacing the current velocity reward |
+   | Fall | **−200** when falling |
+   | Standing height | Up to **+5**, centered at 1.4 m |
+   | Heading | Keep torso, pelvis, and foot alignment rewards |
+   | Step size | Up to **+1 per action**, reaching its cap at **0.6 m forward separation between feet** |
+   | Alternating footfall | **+2 per qualifying alternating landing** |
+
+   Both new bonuses require forward speed **above 0.3 m/s** and no fall. Matching Homework 3 also means removing the **motor-effort and contact-force penalties**.
+
+3. **Track actual foot landings**
+   - Check contacts every physics step.
+   - Require at least **0.05 seconds airborne** and **0.1 m forward foot travel** for a qualifying landing.
+   - Reward switching between feet; simultaneous landings don’t count as alternation.
+   - Include the tracker’s history in observations, as Homework 3 does.
+
+4. **Keep the current model and learning settings**
+   - Original ball feet, no ankles, and 17 torque actions.
+   - Keep `restored_01`’s PPO settings, including constant learning rate and `gamma = 0.95`. Homework 3 uses `gamma = 1`, but I wouldn’t change that as part of this reward update.
+
+5. **Update evaluation and test**
+   - Report distance, survival length, and falls instead of 20-meter completion rate.
+   - Rank checkpoints by average episode reward.
+   - Test termination, bonus thresholds, landing detection, and a short training run.
+   - Create a new experiment configuration with only the settings this reward uses.
+
+One distinction: **“step size” here measures current foot separation**, not the distance traveled during a completed step. I’ll preserve that behavior to match your snippet.
+
+No files changed yet.
+
+---------
+
+Prompt:
+
+okay go ahead and make those changes
+
+Response:
+
+Implemented the new experiment:
+
+- Episodes end on a **fall or 1,500 actions**.
+- Homework 3 reward: progress, height, heading, step-size bonus, alternating-footfall bonus, and fall penalty.
+- No finish bonus, effort penalty, or contact penalty.
+- Original ball feet and `restored_01` learning settings.
+
+**All 27 tests passed**, including training and checkpoint reload.
+
+Start a fresh 10,000-episode run:
+
+```bash
+source .venv/bin/activate
+python -m Training_run train --config Training_run/experiments/walking_gait.json --run Training_run/runs/walking_gait_01 --video
+```
+
+Use this configuration explicitly; older experiment configurations retain their previous behavior.
+
+----------
+
+Prompt:
+
+Explain height tolerance
+
+Response:
+
+**Height tolerance controls how quickly the standing-height reward decreases as the humanoid moves away from its target height.**
+
+Your settings are:
+
+- Target height: **1.4 m**
+- Height tolerance: **0.15 m**
+- Maximum height reward: **5**
+
+The formula is:
+
+\[
+r_{\text{height}} = 5e^{-((h-1.4)/0.15)^2}
+\]
+
+| Distance from target height | Height reward |
+|---|---:|
+| 0 cm | 5.00 |
+| 7.5 cm | 3.89 |
+| 15 cm | 1.84 |
+| 30 cm | 0.09 |
+
+It decreases equally above and below the target. **Tolerance is not a hard cutoff**: being within 15 cm doesn’t guarantee full reward, and being outside it doesn’t immediately give zero.
+
+A **smaller tolerance** demands a more precise height. A **larger tolerance** allows more crouching and vertical movement while retaining reward.
+
+Here, height means the humanoid’s **root height**, not its head height. On a fall, this reward is set to zero.
+
+---------
+
+Prompt:
+
+Is there a way to run on my laptops GPU to be faster?
+
+Response:
+
+**Yes—your laptop’s Apple GPU is available.** I verified that PyTorch can run a calculation on it using **MPS**, Apple’s GPU backend.
+
+However, **GPU training may not make this project faster**:
+
+- Your code currently forces `device='cpu'`.
+- Switching to `device='mps'` would move the neural network to the GPU, but the current MuJoCo physics simulation would still run on the CPU.
+- Your PPO network is small. Stable-Baselines3 recommends CPU training for this kind of `MlpPolicy`; GPU overhead can outweigh the benefit. [PPO documentation](https://stable-baselines3.readthedocs.io/en/master/modules/ppo.html)
+
+The more promising option is **running several simulation environments in parallel across CPU cores**. Your current setup runs only one.
+
+I’d benchmark CPU versus MPS first, then try parallel environments. That would tell us what actually speeds up your laptop rather than assuming GPU is faster.
+
+-----------
+
+Prompt:
+
+does makes tolerance bigger make the guy be able to dip his head mroe?
+
+Response:
+
+**Yes—if you mean lowering his whole body by crouching.** Increasing `height_tolerance` lets him drop farther below the target height while keeping more of the height reward.
+
+For example, at a root height of **1.2 m** (20 cm below the target):
+
+- Tolerance **0.15 m** → about **0.85 reward**
+- Tolerance **0.30 m** → about **3.21 reward**
+
+It doesn’t change what movements are physically allowed—just how strongly they’re discouraged.
+
+Also, this measures **root height, not head height**. Leaning forward or lowering the head without lowering the root may barely affect this term. A larger tolerance also allows more movement **above** the target height.
+
+----------
+
+Prompt:
+
+Ok, I want a new version that encourages knee movement too.
+
+Response:
+
+Created a new version that rewards **alternating knee bends while moving forward**, with up to **0.45 extra reward per action**. The original gait experiment remains unchanged.
+
+Run:
+
+```bash
+source .venv/bin/activate
+python -m Training_run train --config Training_run/experiments/walking_gait_knees.json --run Training_run/runs/walking_gait_knees_01 --video
+```
+
+It trains for **10,000 episodes**, ending each on a fall or after **1,500 actions**. Your height tolerance of **0.30** and `gamma = 1` are preserved.
+
+All **29 tests passed**, including a short training run and checkpoint reload. The knee reward encourages a prescribed alternating rhythm; improved walking still needs testing.
+
+----------
+
+Prompt:
+
+There was no knee bending here
+
+Response:
+
+You’re right. I replayed the checkpoint used for your video and measured the joints: **both knees stayed within about 1° of straight throughout the episode.**
+
+Its reward totals explain why:
+
+| Term | Total reward |
+|---|---:|
+| Standing height | 6,504 |
+| Forward progress | 2,524 |
+| Heading | 1,996 |
+| Step size | 145 |
+| Knee bending | **36** |
+| Alternating footfalls | **0** |
+
+The agent earned substantial reward by staying upright and moving with straight legs. **The knee bonus was too weak to make that strategy unattractive.** My implementation passed its functional tests, but it did not produce the intended behavior.
+
+The next version should reward **bending the airborne leg while keeping the supporting leg straighter**, using actual foot contact rather than a fixed rhythm. I’d also add a penalty for moving with both knees nearly straight and log knee angles so we can verify the behavior directly.
+
+I haven’t changed anything yet.
+
+-----------
+
+Prompt:
+
+Tell me how to do that. Also, standing height should have less significance. Make no changes yourself
+
+Response:
+
+You can make this a separate experiment by copying `Training_run/experiments/walking_gait_knees.json` to `walking_gait_knees_v2.json`.
+
+**1. Reduce the standing-height reward**
+
+In the new JSON, change:
+
+```json
+"upright_weight": 1.0
+```
+
+Keep `"height_tolerance": 0.30` initially. This reduces the maximum height reward from **5 to 1** without changing which heights it favors.
+
+**2. Replace the fixed-rhythm knee bonus with contact-based targets**
+
+The intended behavior is:
+
+- Foot on the ground → knee target around **−10°**.
+- Foot airborne → knee target around **−55°**.
+- Reward only while moving forward above **0.3 m/s** and not falling.
+
+In `Training_run/environment.py`, add foot contacts to the reward state alongside `foot_positions_x`:
+
+```python
+state.update(
+    foot_positions_x=self.foot_positions(),
+    foot_contacts=self.foot_contacts(),
+    alternating_footfalls=alternating_footfalls,
+)
+```
+
+Both the contacts and knee angles use **left, right** ordering.
+
+Then, in `Training_run/rewards.py`, replace the knee-bonus block at the end of `reward_3()` with:
+
+```python
+knee_bonus = 0.0
+straight_penalty = 0.0
+
+if not state['fell'] and state['vx'] > weights['step_size_min_speed']:
+    contacts = np.asarray(state['foot_contacts'], dtype=bool)
+    knees = np.rad2deg(np.asarray(state['knees']))
+
+    # Only reward a clear support/swing pattern.
+    if np.count_nonzero(contacts) == 1:
+        targets = np.where(
+            contacts,
+            weights['knee_straight_degrees'],
+            weights['knee_bent_degrees'],
+        )
+        errors = (knees - targets) / weights['knee_tolerance_degrees']
+        knee_bonus = weights['knee_weight'] * np.exp(-np.mean(errors**2))
+
+    # Smooth penalty, strongest when both knees are nearly straight.
+    straightness = np.clip(
+        (knees + weights['straight_knee_threshold_degrees'])
+        / weights['straight_knee_threshold_degrees'],
+        0.0,
+        1.0,
+    )
+    straight_penalty = (
+        weights['straight_knees_penalty'] * np.min(straightness)
+    )
+
+terms['knees'] = float(knee_bonus)
+terms['straight_knees'] = -float(straight_penalty)
+
+return float(
+    baseline + bonus + alternating_bonus
+    + knee_bonus - straight_penalty
+), terms
+```
+
+**3. Use these initial weights**
+
+Update or add these entries in the new configuration:
+
+```json
+"knee_weight": 2.0,
+"knee_straight_degrees": -10.0,
+"knee_bent_degrees": -55.0,
+"knee_tolerance_degrees": 25.0,
+"straight_knee_threshold_degrees": 15.0,
+"straight_knees_penalty": 1.0
+```
+
+Here, `knee_weight` means **maximum reward per action**; the previous formula multiplied it by elapsed time. **Do not retain the old value of 30 with this replacement.**
+
+Keep `knee_speed_gate` for now because the current configuration validator expects it when knees are enabled, although this replacement uses `step_size_min_speed` instead.
+
+These are starting values, not validated settings. The penalty discourages straight-legged movement, but the agent could still discover a crouched shuffle. The existing alternating-footfall reward remains useful for distinguishing actual steps.
+
+**4. Train a fresh policy**
+
+```bash
+python -m Training_run train \
+  --config Training_run/experiments/walking_gait_knees_v2.json \
+  --run Training_run/runs/walking_gait_knees_v2_01 \
+  --video
+```
+
+Check knee angles, alternating footfalls, distance, and survival—not just total reward. Also note that editing `reward_3()` changes future runs using that function; saved runs retain their reward snapshots.
+
+**I have made no changes.**
+
+------------
+
+Prompt:
+
+Check my work
+
+Response:
+
+Your height-weight reduction and `foot_contacts` addition are correct, but **the new version won’t run yet**. I found four issues:
+
+1. **Missing configuration setting.**  
+   `walking_gait_knees_v2.json` needs `"knee_speed_gate": 0.5` because the current validator still requires it. Loading the file currently raises `KeyError: 'knee_speed_gate'`.
+
+2. **Two misspelled keys in `rewards.py`:**
+   - Line 149: `knee_bent_degress` → `knee_bent_degrees`
+   - Line 152: `knee_weights` → `knee_weight`
+
+3. **The return statement is indented inside the movement condition.**  
+   When stationary, moving slowly, or falling, `reward_3()` returns `None`, which crashes the environment. Initialize both values before the condition:
+   ```python
+   knee_bonus = 0.0
+   straight_penalty = 0.0
+   ```
+   Then move the `terms[...]` assignments and final `return` **outside** that condition.
+
+4. **The replacement also affects older gait configurations.**  
+   They lack the new penalty settings and will fail once the agent moves forward. Select this logic with a separate reward mode or configuration flag so the original experiments retain their behavior. My earlier example didn’t adequately handle that compatibility.
+
+I ran the relevant tests: **3 passed, 5 errored**, primarily because of the missing return.
+
+**No files changed.**
+
+--------
+
+Prompt:
+
+Check it now
+
+Response:
+
+**Your v2 fixes now work in the checks I ran:** configuration loading, a short simulation, knee-target scoring, and zero bonuses when stationary or falling.
+
+You fixed the misspellings, initialization, return indentation, and missing `knee_speed_gate`.
+
+**One issue remains:** the new logic still applies to every `homework3` configuration. Older gait configurations lack `straight_knee_threshold_degrees` and `straight_knees_penalty`, causing crashes. The existing test suite reports **4 passed, 4 errors**.
+
+To preserve older experiments, add a selector such as:
+
+```json
+"knee_reward_mode": "contact"
+```
+
+Then use the new block only when that setting is `"contact"`; otherwise retain the previous knee logic.
+
+**V2 passed basic checks, but backward compatibility isn’t fixed yet. No files changed.**
+
+-----------
+
+Prompt:
+
+Create a new experiement for gait knees. This time I want the most reward weight given to distance, then alternating footfall, stepsize and knees equal weight and then less but equal weight for heading stuff. Tell me your thoghts
+
+Response:
+
+That priority makes sense for an experiment: **distance drives movement, gait bonuses shape how it moves, and heading provides a smaller incentive to face forward.**
+
+However, **equal coefficients won’t produce equal influence**:
+
+- Distance earns reward per meter.
+- Alternating footfall earns reward per qualifying landing.
+- Step size and knees earn reward every action.
+- Heading has four separate contributions.
+
+I’d start with these settings:
+
+| Component | Proposed weight | Meaning |
+|---|---:|---|
+| Distance | **300** | +300 per meter forward |
+| Alternating footfall | **20** | +20 per qualifying alternating landing |
+| Step size | **0.5** | Up to +0.5 per action |
+| Knee positioning | **0.5** | Up to +0.5 per action |
+| Torso heading | **0.1** | Up to +0.1 per action |
+| Pelvis heading | **0.1** | Up to +0.1 per action |
+| Each foot’s heading | **0.1** | Up to +0.1 per action each |
+
+The alternating-footfall coefficient is larger because landings occur much less often than actions. These values aim for roughly comparable gait incentives, but we’d need measured reward totals to check that.
+
+For context, at **1 m/s**, distance would earn about **4.5 per normal action**, versus a combined maximum of **1.0 for step size and knees** and **0.4 for heading**. Distance’s contribution still depends on actual speed—it won’t dominate while stationary.
+
+I’d keep height at **1.0**, the fall penalty at **−200**, and the straight-knee penalty at **1.0** for this comparison. That preserves your recent settings, though height would remain stronger than either individual gait bonus.
+
+One concern: a stronger distance incentive could encourage fast straight-legged movement again. We should judge the experiment by **distance, alternating landings, and measured knee bending**, rather than total reward alone.
+
+Do you mean **equal numerical weights** for the three gait terms, or **roughly equal reward contributions**? I recommend the latter.
+
+------------
+
+Prompt:
+
+I want it to go far distance but also have alternating feet and knee bending like a human would
+
+Response:
+
+Created a new experiment aimed at **distance with alternating steps and bent swing-leg knees**:
+
+| Reward | Weight |
+|---|---:|
+| Forward distance | +300 per meter |
+| Alternating landing | +30 per qualifying landing |
+| Step size | Up to +1 per action |
+| Knee positioning | Up to +1 per action |
+| Standing height | Up to +0.5 per action |
+| Each heading component | Up to +0.1 per action |
+
+The knee reward targets **−55° for the airborne leg and −10° for the supporting leg**. Moving with both knees nearly straight incurs a penalty.
+
+Run:
+
+```bash
+python -m Training_run train --config Training_run/experiments/walking_gait_distance_knees.json --run Training_run/runs/walking_gait_distance_knees_01 --video
+```
+
+It uses **10,000 episodes**, ending on a fall or after **1,500 actions**.
+
+All 29 existing tests and the new experiment’s smoke checks passed. These weights encourage your goal; we still need to verify actual knee bending and alternating landings after training.
+
+
+------------
+
+Prompt:
+
+The humanoid did even worse this time
+
+Response:
+
+You’re right—the latest run regressed substantially. I checked the saved evaluations:
+
+| Best checkpoint | Knee v2 | Distance-first |
+|---|---:|---:|
+| Average distance | **14.58 m** | **3.00 m** |
+| Average episode length | **1,500 actions** | **138 actions** |
+| Falls across five evaluation trials | **0/5** | **5/5** |
+
+The distance-first agent is moving faster briefly, then falling.
+
+**The earlier v2 actually showed progress toward your goal.** In its selected video episode, it had **55 qualifying alternating landings**, and the knees reached approximately **38° and 25° of bending**. The new run had only **two qualifying alternating landings**. Its large knee-angle excursions don’t establish useful walking—they include the fall.
+
+My last adjustment changed too much simultaneously: increased distance and landing rewards while reducing height, heading, and knee rewards. That made the experiment harder to interpret and may have favored short forward bursts over sustained walking. The results alone cannot identify the exact cause.
+
+**I’d return to v2 and strengthen only its contact-based knee reward from 2 to 3**, keeping its other settings unchanged. That builds on a policy setup that already supported longer travel and alternating landings. It’s a controlled next experiment, not a guaranteed fix.
+
+No files changed.
+
+------------
+
+Prompt:
+
+Ok, set it up
+
+Response:
+
+Ready. The new configuration copies the completed **v2 run**, changing only **`knee_weight` from 2 to 3**. Validation and simulation checks passed.
+
+Run:
+
+```bash
+source .venv/bin/activate
+python -m Training_run train --config Training_run/experiments/walking_gait_knees_v2_weight3.json --run Training_run/runs/walking_gait_knees_v2_weight3_01 --video
+```
+
+This trains a **fresh policy for 10,000 episodes**. Each episode ends on a fall or after **1,500 actions**. Training hasn’t started.
+
+----------
+
+Prompt:
+
+Compare this reward set up to ours in a table I can look at [image of rewards from the Learning to Walk in Minutes Using Massively
+Parallel Deep Reinforcement Learning paper]
+
+Response:
+
+I’m comparing the image with **our latest v2 experiment with knee weight 3**.
+
+**The main difference:** their setup rewards following a requested velocity while penalizing unstable or abrupt motion. Ours rewards forward distance and explicitly encourages particular stepping and knee behavior.
+
+| Component | Setup in your image | Our latest setup |
+|---|---|---|
+| **Forward movement** | Rewards matching a commanded horizontal velocity. Weight: **1 × dt**. Moving too fast or too slowly reduces the reward. | **200 × forward distance gained**. More forward movement earns more reward; no target speed. |
+| **Turning** | Rewards matching a commanded yaw rate. Weight: **0.5 × dt**. | No turning-rate target. We reward facing forward instead. |
+| **Vertical movement** | Penalizes squared vertical body velocity. Weight: **4 × dt**. Discourages bouncing. | No vertical-velocity penalty. We reward being near a target height. |
+| **Body wobble** | Penalizes squared roll/pitch angular velocities. Weight: **0.05 × dt**. | No direct body-wobble penalty. |
+| **Joint motion** | Penalizes squared joint accelerations and velocities. Weight: **0.001 × dt**. | No general joint-motion penalty. |
+| **Motor effort** | Penalizes squared joint torques. Weight: **0.00002 × dt**. | No torque or effort penalty in this experiment. |
+| **Action smoothness** | Penalizes changes in commanded joint targets. Weight: **0.25 × dt**. | No action-change penalty. Our actions command torque rather than joint-angle targets. |
+| **Collisions** | Penalizes collision count. Weight: **0.001 × dt**. The image doesn’t specify which contacts count. | Non-foot ground contact causes a **−200 penalty and ends the episode**. |
+| **Feet air time** | Uses each foot’s airborne duration minus **0.5 seconds**, summed with weight **2 × dt**. Timing details aren’t shown. | No direct air-time reward. A landing must follow at least **0.05 s airborne** and **0.1 m forward travel** to qualify for alternation. |
+| **Alternating feet** | No explicit alternation term shown. | **+2 per qualifying alternating landing**. |
+| **Step size** | No explicit foot-separation term shown. | Up to **+1 per action**, reaching its cap at **0.6 m** forward separation between feet. |
+| **Knee bending** | No explicit knee-angle target shown. | Up to **+3 per action** for matching **−10° on the supporting leg** and **−55° on the airborne leg**, with exactly one foot grounded. |
+| **Straight-legged movement** | No explicit penalty shown. | Up to **−1 per action** when moving with both knees nearly straight. |
+| **Standing height** | No explicit height target shown. | Up to **+1 per action** near **1.4 m**, with tolerance **0.3 m**. |
+| **Facing forward** | Velocity and turning targets address movement direction, but no separate heading term is shown. | Up to **+1.5 per action**: torso **0.5**, pelvis **0.5**, each foot **0.25**. |
+
+Our step-size, alternating-footfall, knee, and straight-knee terms apply only when **not falling and moving forward faster than 0.3 m/s**.
+
+**The weights aren’t directly comparable.** Every weight in the image includes `dt`, so its contribution scales with elapsed simulation time. Most of our posture and gait terms are awarded per action; distance scales with displacement, and alternation is awarded per landing.
+
+For your goal, the most notable gaps in our setup are **body-wobble and action-smoothness penalties**. Our rewards specify *what poses and steps to achieve*, but provide little direct incentive to transition between them smoothly. The image’s setup addresses that more explicitly, though the table alone doesn’t establish that it would produce a human-like gait.
+
+---------
+
+Prompt:
+
+For context, they had a quadroped
+
+Response:
+
+That matters: **their reward was designed for four-legged locomotion**, so it isn’t a direct template for our humanoid.
+
+| Part of their setup | Relevance to our biped |
+|---|---|
+| Velocity tracking | Still applicable: reward a controlled walking speed. |
+| Body-wobble penalties | Applicable, but some torso rotation is part of walking. |
+| Torque and action-smoothness penalties | Applicable, though excessive penalties could discourage knee bending. |
+| Feet air time | Needs adjustment for two feet and our intended gait. |
+| Foot coordination | Four legs allow different support patterns. Our alternating left/right landing reward addresses a different coordination problem. |
+| Knee targets | Their lack of an explicit knee reward doesn’t establish that ours is unnecessary. Morphology, control, and training also affect the learned gait. |
+
+A biped must transfer support between two legs; a quadruped has more possible supporting-foot combinations. That makes **balance during weight transfer** particularly relevant to our setup.
+
+I’d use their smoothness terms as ideas to test individually, while keeping our biped-specific contact and alternation logic. Simply copying their coefficients—or their air-time target—wouldn’t be a well-controlled comparison.
+
+----------
+
+Prompt:
+
+Refactor the reward file so it is clear what the terms are, it looks so confusing
+
+Response:
+
+Refactored [rewards.py](</Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Training_run/rewards.py>).
+
+- Added a plain-language guide to each reward term.
+- Split the current reward into clearly named functions.
+- Grouped older experiment formulas at the bottom.
+- Documented units, activation conditions, and penalties.
+
+Start with **`gait_reward()`** to see how the current terms combine.
+
+**Behavior is unchanged:** all 29 tests passed, and totals and individual terms matched the original across 1,300 states covering 13 configurations.
+
+-----------
+
+Prompt:
+
+Can you move the experiemnts to another file called rewards_experiments.py? So its just the reward_3 function we've been working on here?
+
+Response:
+
+Done:
+
+- **`rewards.py`** now contains the current `reward_3` and its term helpers.
+- **`rewards_experiments.py`** contains the older formulas and experiment selection.
+- Saved runs include both files; older snapshots still load.
+
+Reward behavior is unchanged: **29 tests passed**, and outputs matched across **650 comparison states**.
+
+-------
+
+Prompt:
+
+What does this do?    total += terms['knees']\
+&#x20;   total += terms['straight_knees']
+
+Response:
+
+Those lines add the two knee-related contributions to the total reward:
+
+```python
+total += terms['knees']
+```
+
+Adds the **knee-position bonus** for matching the supporting-leg and airborne-leg targets.
+
+```python
+total += terms['straight_knees']
+```
+
+Adds a **negative value**, so it subtracts the penalty for moving with both knees nearly straight.
+
+For example:
+
+```python
+total = 10.0
+terms['knees'] = 2.0
+terms['straight_knees'] = -0.5
+```
+
+The final total becomes **10 + 2 − 0.5 = 11.5**.
+
+`total += value` is shorthand for `total = total + value`.
+
+---------
+
+Prompt:
+
+but where is terms[straight_knees] defined?
+
+Response:
+
+It’s defined inside **`contact_knee_terms()`** in `Training_run/rewards.py`.
+
+First, it starts at zero:
+
+```python
+terms = {'knees': 0.0, 'straight_knees': 0.0}
+```
+
+When the agent is moving forward and hasn’t fallen, it’s assigned a negative penalty:
+
+```python
+terms['straight_knees'] = -float(
+    weights['straight_knees_penalty'] * np.min(straightness)
+)
+```
+
+Then `reward_3()` copies those entries into its own `terms` dictionary:
+
+```python
+terms.update(contact_knee_terms(state, weights))
+```
+
+That’s why `terms['straight_knees']` is available when calculating the total.
+
+--------
+
+Prompt:
+
+Just as an experiement, please make a new reward that matches the image I uploaded. SO we can see how that works. Have it as a seperate reward file
+
+Response:
+
+Created **`Training_run/rewards_velocity_tracking.py`** with the image’s nine reward terms and weights.
+
+It’s adapted for our biped:
+- Target speed: **1 m/s**, no turning.
+- Two feet; air-time reward paid on touchdown.
+- Action smoothness uses torque-command changes.
+- No additional height, knee, distance, or fixed fall rewards.
+
+Run:
+
+```bash
+source .venv/bin/activate
+python -m Training_run train --config Training_run/experiments/velocity_tracking.json --run Training_run/runs/velocity_tracking_01 --video
+```
+
+This starts **10,000 episodes**, ending on a fall or after **1,500 actions**. Your existing rewards remain available.
+
+**31 tests passed**, including a short training run and snapshot reload. This is an adaptation of the table, not an exact reproduction of their quadruped setup.
+
+-------
+
+Prompt:
+
+It isn't moving at all this is awful lol
+
+Response:
+
+Yeah—the reward balance is badly off for our humanoid. I checked the saved best policy: it moved **0.13 m and fell after 45 actions**, rather than learning to stand or walk.
+
+Its reward breakdown was:
+
+| Term | Episode total |
+|---|---:|
+| Forward-speed tracking | **+0.017** |
+| Turning-rate tracking | **+0.071** |
+| Joint-motion penalty | **−17.54** |
+| Vertical-motion penalty | **−2.08** |
+
+**The joint-motion penalty overwhelms the movement reward.** Also, because episodes end on falls and this experiment has no explicit fall penalty, ending early can avoid accumulating more negative reward.
+
+I copied the table’s coefficients, but those weren’t calibrated for our torque-controlled biped. Passing the tests verified the calculations—not that the reward was learnable. I should have highlighted that distinction more strongly.
+
+The cleanest next experiment is to **disable only the joint-motion penalty first**, then inspect the reward balance again. That tests the largest observed problem without changing everything simultaneously.
+
+No files changed.
+
+--------
+
+Prompt:
+
+make that change and I'll run it again
+
+Response:
+
+Done—only the **joint-motion penalty is disabled**. All other settings match the previous run. Validation and a short simulation passed.
+
+Run:
+
+```bash
+python -m Training_run train --config Training_run/experiments/velocity_tracking_no_joint_motion.json --run Training_run/runs/velocity_tracking_no_joint_motion_01 --video
+```
+
+This starts a fresh **10,000-episode** experiment.
+
+-------
+
+Prompt:
+
+make a list of components in our reward_3 function and their weights os I can think abpout how to improve
+
+Response:
+
+For **`reward_3` using `walking_gait_knees_v2_weight3.json`**, these are the active components:
+
+| Component | Weight | What it does |
+|---|---:|---|
+| **Forward distance** | **200** | +200 per meter gained forward; backward movement gives a negative reward. |
+| **Fall penalty** | **200** | −200 once when the humanoid falls. |
+| **Standing height** | **1.0** | Up to +1 per action near root height **1.4 m**, with tolerance **0.3 m**. Zero on a fall. |
+| **Torso heading** | **0.5** | Up to +0.5 per action for facing forward; negative when facing backward. |
+| **Pelvis heading** | **0.5** | Same, for the pelvis. |
+| **Left foot heading** | **0.25** | Same, for the left foot. |
+| **Right foot heading** | **0.25** | Same, for the right foot. |
+| **Step size** | **1.0** | Up to +1 per action as forward separation between feet approaches **0.6 m**. |
+| **Alternating footfall** | **2.0** | +2 per qualifying alternating landing. |
+| **Knee positioning** | **3.0** | Up to +3 per action for matching support/swing knee targets. |
+| **Both knees straight** | **1.0** | Up to −1 per action when both knees are nearly straight. |
+
+The gait terms have these conditions:
+
+- **Step size, alternation, and both knee terms:** only active above **0.3 m/s forward speed**, while not falling.
+- **Alternating landing:** requires at least **0.05 s airborne** and **0.1 m forward foot travel**. The first landing establishes the sequence.
+- **Knee positioning:** requires exactly one foot grounded. Targets are **−10° for the supporting knee** and **−55° for the airborne knee**, with **25° tolerance**.
+- **Straight-knee penalty:** strongest at 0°; zero if either knee is bent at least 15°.
+
+**For scale:** at 1 m/s, a normal 0.015-second action earns about **+3 for distance**. Height can add **+1**, all heading terms together **+1.5**, step size **+1**, and knees **+3**. Alternation adds **+2 only on a qualifying landing**, so its influence is much smaller than its coefficient might suggest.
+
+There are **no effort, action-smoothness, body-wobble, or finish-bonus terms** in this reward.
+
+-----------
+
+Prompt:
+
+If I wanted to do a search over reward weights in a reasonable amount of time, is there anyway to use my gpu to speed it up?
+
+Response:
+
+**Yes, but your laptop’s GPU probably isn’t the best way to accelerate this particular search.** We previously confirmed that Apple GPU/MPS works, but switching PPO to it would accelerate only the neural network—not our current MuJoCo simulation.
+
+For small networks like ours, Stable-Baselines3 recommends CPU training; GPU overhead can outweigh the benefit. [PPO documentation](https://stable-baselines3.readthedocs.io/en/master/modules/ppo.html)
+
+| Approach | Practical value for us |
+|---|---|
+| **Apple GPU/MPS** | Worth benchmarking, but no guaranteed speedup. |
+| **Several independent searches on CPU cores** | My preferred first option: test different weight combinations simultaneously. |
+| **Parallel environments within each run** | Can improve simulation throughput, but requires changes to our episode bookkeeping. |
+| **GPU physics simulation** | A larger migration. MuJoCo Warp targets NVIDIA GPUs, so it isn’t a direct Apple-GPU upgrade. [Documentation](https://mujoco.readthedocs.io/en/latest/mjwarp/) |
+
+For a manageable search, I’d use:
+
+1. **A small random search:** perhaps 12 weight combinations, changing only distance, alternation, and knee weights initially.
+2. **Equal action-step budgets**, rather than equal episode counts. Our falling agents finish episodes much sooner, making episode-based comparisons uneven.
+3. **Two concurrent CPU trials initially**, then benchmark whether more improves overall throughput.
+4. **A staged budget:** give every candidate an initial budget, then extend promising candidates. This requires adding training continuation; our CLI currently starts fresh.
+5. **Multiple training seeds for the finalists**, to distinguish a useful reward from a lucky run.
+
+**Crucially, don’t rank different reward setups by their own total reward.** Increasing a weight can increase the score without improving walking. Use the same evaluation criteria across trials: distance, falls, alternating landings, and measured knee bending.
+
+We should benchmark a short run before estimating hours. That would let us set a search budget that fits your available time.
+
+---------
+
+Prompt:
+
+I'm having trouble gauging the scales here cuz 200 is a lot but per meter not per action....
+
+Response:
+
+Exactly—**the coefficients use different units, so comparing 200 with 3 is misleading.** Convert everything to reward per second to see their relative influence.
+
+Using our latest `reward_3` settings and approximately **66.7 actions per second**:
+
+| Component | Configured weight | Approximate reward per second |
+|---|---:|---:|
+| Distance | 200 per meter | **100 at 0.5 m/s; 200 at 1 m/s; 400 at 2 m/s** |
+| Height | Up to 1 per action | Up to **66.7** |
+| All heading terms combined | Up to 1.5 per action | Up to **100** |
+| Step size | Up to 1 per action | Up to **66.7** |
+| Knee positioning | Up to 3 per action | Up to **200** |
+| Alternating landings | 2 per landing | **4**, assuming two qualifying landings per second |
+| Straight-knee penalty | Up to −1 per action | Down to **−66.7** |
+| Fall | −200 once | One-time cost, equivalent to **one meter of forward reward** |
+
+The maxima assume ideal conditions. Knee reward requires exactly one grounded foot, and the gait terms require forward speed above 0.3 m/s.
+
+**The surprising imbalance is alternation:** at two landings per second, it earns only **4 points/second**, while ideal heading earns **100**. So a coefficient of 2 for alternation is much weaker than a coefficient of 1 for a per-action reward.
+
+For tuning, it would be clearer to express continuous terms as:
+
+```python
+reward = weight_per_second * score * dt
+```
+
+Then you could think in comparable budgets:
+
+- “At 1 m/s, distance should earn 200 points/second.”
+- “Good knee positioning should earn at most 100 points/second.”
+- “Two alternating landings should earn 50 points/second”—meaning **25 per landing**.
+
+Changing the notation alone needn’t change behavior: our current knee weight of **3 per action** is equivalent to **200 per second × `dt`** for a normal action.
+
+The most useful comparison is still **actual accumulated reward divided by simulated episode duration**. That shows which terms the policy really earns, rather than their theoretical maxima.
+
+---------
+
+Prompt:
+
+i cant find the alternating landingsweights in config
+
+Response:
+
+It’s named **`alternating_footfall_weight`**, in the experiment JSON—not `config.py`.
+
+Open [walking_gait_knees_v2_weight3.json, line 25](</Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Training_run/experiments/walking_gait_knees_v2_weight3.json:25>):
+
+```json
+"alternating_footfall_weight": 2.0
+```
+
+That means **+2 per qualifying alternating landing**.
+
+When you run with `--config`, that file supplies the settings. The separate velocity-tracking experiment doesn’t include this reward.
+
+----------
+
+Prompt:
+
+Ok, change the alternating footfalls weight to 10, then do a hyper param search over fall penalty=[-100, -200, -1000] and Forward dsitance = 100, 200, 500. I want stats and a graph at the end (showing distance per episode for each) over a moving average of 100 episodes
+
+Response:
+
+I’ll run the nine combinations with alternating-footfall weight set to 10, using 10,000 episodes per run and the same seed. The code stores fall penalties as positive magnitudes and subtracts them, so your −100, −200, and −1000 correspond to config values 100, 200, and 1000.
+
+I’ll save each run separately, compare distance and falls, and plot training distance per episode with a 100-episode moving average. I’ll run two trials at a time to start.
+
+
+
+
+Read files, ran commands
+
+
+
+The grid is ready. I’ll also evaluate each final policy on the same 20 fresh seeds, so the stats compare behavior rather than reward totals with different scales. The graph will have three panels—one per fall penalty—with the three distance weights in each panel.
+
+
+
+
+Ran commands
+
+
+
+The first two trials are training normally. Their early estimates are about six minutes each, but that can rise as the agents survive longer. I’ll use the saved distances and fall rates to compare the runs; raw reward totals won’t be comparable across this grid.
+-----------
+
+Prompt:
+
+I was going to rtun it ! Not you. NEVER run my code
+
+Response:
+
+I’m sorry. **I stopped the search and verified that all its processes are gone.**
+
+I won’t run your code again—including training, tests, or evaluation. I’ll only prepare changes and provide commands for you to run.
+
+The search script and partial outputs remain; I haven’t deleted anything.
+
+---------
+
+Prompt:
+
+thanks. How do I run it?
+
+Response:
+
+From the project folder:
+
+```bash
+source .venv/bin/activate
+python -m Training_run.reward_search \
+  --output Training_run/searches/alternating10_grid_02 \
+  --workers 2
+```
+
+This runs **all nine combinations**, with:
+
+- Alternating-footfall weight **10**
+- Fall penalties **−100, −200, −1000**
+- Distance weights **100, 200, 500**
+- **10,000 episodes per combination**
+- Two trials running simultaneously
+
+Use the new `_02` folder because `_01` contains the partial search I started.
+
+When finished, that folder will contain:
+
+- **`distance_moving_average_100.png`** — distance curves with a trailing 100-episode moving average
+- **`summary.csv`** — training and evaluation statistics
+- Individual run folders and logs
+
+Use `--workers 1` instead if you want less load on your laptop.
+
+----------
+
+
+

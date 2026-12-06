@@ -1,0 +1,10 @@
+{
+  "episodes": 10000,
+  "workers": 2,
+  "alternating_footfall_weight": 10,
+  "seed": 0,
+  "evaluation_seed": 30000,
+  "evaluation_episodes": 20,
+  "evaluation_checkpoint": "latest",
+  "moving_average_window": 100
+}

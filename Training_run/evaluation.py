@@ -8,7 +8,24 @@ from .settings import load_config
 
 
 def saved_reward(run):
-    spec = importlib.util.spec_from_file_location('saved_running_reward', Path(run) / 'rewards.py')
+    """Load a run's own reward files, including pre-split single-file snapshots."""
+    import sys
+    import types
+    import uuid
+    run = Path(run).resolve()
+    if (run / 'rewards_experiments.py').exists():
+        # An isolated package lets relative imports resolve within this run,
+        # never against the current workspace or another run's reward files.
+        package_name = '_saved_rewards_' + uuid.uuid4().hex
+        package = types.ModuleType(package_name)
+        package.__path__ = [str(run)]
+        sys.modules[package_name] = package
+        module_name = package_name + '.rewards_experiments'
+        path = run / 'rewards_experiments.py'
+    else:
+        module_name = 'saved_running_reward'
+        path = run / 'rewards.py'
+    spec = importlib.util.spec_from_file_location(module_name, path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module.calculate_reward
@@ -35,10 +52,14 @@ def evaluate(policy, normalizer, config, model_path, reward_function, episodes, 
 
 
 def summarize(records):
-    return {key: float(np.mean([r[key] for r in records])) for key in ('success', 'distance', 'reward', 'steps')}
+    metrics = {key: float(np.mean([r[key] for r in records])) for key in ('success', 'distance', 'reward', 'steps')}
+    metrics['fall_rate'] = float(np.mean([r['end_reason'] == 'fall' for r in records]))
+    return metrics
 
 
-def policy_score(metrics):
+def policy_score(metrics, metric=None):
+    if metric == 'reward':
+        return (metrics['reward'],)
     # Finishing matters first; reward cannot outrank a higher success rate.
     return (metrics['success'], metrics['distance'], metrics['reward'])
 
@@ -66,7 +87,7 @@ def export_best_video(run, output=None, episodes=None, seed=None):
         policy = PPO.load(run / 'best.zip', device='cpu')
         records = evaluate(policy, normalizer, config, model_path, reward_fn,
                            episodes or config['training']['evaluation_episodes'], seed)
-        best = max(records, key=episode_score)
+        best = max(records, key=(lambda r: r['reward']) if config['training'].get('checkpoint_metric') == 'reward' else episode_score)
         output = Path(output or run / 'best_run.mp4')
         output.parent.mkdir(parents=True, exist_ok=True)
         env = RunningEnv(config, model_path, 'rgb_array', reward_fn)
@@ -78,7 +99,7 @@ def export_best_video(run, output=None, episodes=None, seed=None):
                 image = Image.fromarray(env.render())
                 draw = ImageDraw.Draw(image)
                 draw.rectangle((0, 0, 640, 35), fill='black')
-                draw.text((8, 10), f"Distance {info['distance']:.2f} / {env.task['finish_distance']:.1f} m | "
+                draw.text((8, 10), f"Distance {info['distance']:.2f} m | "
                           f"Step {info['steps']} | {info['end_reason'] or 'running'}", fill='white')
                 writer.append_data(np.asarray(image))
                 if terminated or truncated:

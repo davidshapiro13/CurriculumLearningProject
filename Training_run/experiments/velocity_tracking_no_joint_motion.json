@@ -1,0 +1,59 @@
+{
+  "environment": {
+    "max_episode_steps": 1500,
+    "frame_skip": 5,
+    "reset_noise": 0.01,
+    "gait_frequency_hz": 1.4,
+    "observation_mode": "stock",
+    "control_mode": "native",
+    "reset_style": "original",
+    "foot_shape": "sphere",
+    "terminate_at_finish": false
+  },
+  "rewards": {
+    "mode": "velocity_tracking",
+    "target_forward_speed": 1.0,
+    "target_lateral_speed": 0.0,
+    "target_yaw_rate": 0.0,
+    "tracking_sigma": 0.25,
+    "linear_tracking_weight": 1.0,
+    "angular_tracking_weight": 0.5,
+    "vertical_velocity_weight": 4.0,
+    "angular_velocity_weight": 0.05,
+    "joint_motion_weight": 0.0,
+    "torque_weight": 2e-05,
+    "action_rate_weight": 0.25,
+    "collision_weight": 0.001,
+    "air_time_weight": 2.0,
+    "air_time_target": 0.5
+  },
+  "ppo": {
+    "learning_rate": 3.56987e-05,
+    "n_steps": 512,
+    "batch_size": 256,
+    "n_epochs": 5,
+    "gamma": 1,
+    "gae_lambda": 0.9,
+    "clip_range": 0.3,
+    "ent_coef": 0.00238306,
+    "vf_coef": 0.431892,
+    "max_grad_norm": 2.0,
+    "hidden_layers": [
+      256,
+      256
+    ],
+    "log_std_init": -2.0,
+    "activation": "relu",
+    "ortho_init": false
+  },
+  "training": {
+    "seed": 0,
+    "torch_threads": 1,
+    "evaluate_every_episodes": 100,
+    "evaluation_episodes": 5,
+    "evaluation_seed": 10000,
+    "episodes": 10000,
+    "video_seed": 20000,
+    "checkpoint_metric": "reward"
+  }
+}

@@ -9,9 +9,13 @@ ENV_FINISH_DISTANCE = 20.0
 ENV_MAX_EPISODE_STEPS = 1000
 ENV_FRAME_SKIP = 5
 ENV_RESET_NOISE = 0.01
+ENV_FOOT_SHAPE = 'sphere'  # Flat sole with heel/toe extent; 'sphere' restores stock feet.
 ENV_GAIT_FREQUENCY_HZ = 1.4
 ENV_OBSERVATION_MODE = 'stock'
-ENV_CONTROL_MODE = 'native'
+ENV_CONTROL_MODE = 'delta_position'  # Bounded angle requests; 'native' restores torque actions.
+ENV_MAX_ACTION_DEGREES = 10.0  # Maximum target offset from current angle per action.
+ENV_POSITION_KP = 100.0  # Joint-space proportional gain (torque/radian).
+ENV_POSITION_KD = 10.0  # Joint-space damping gain (torque/(radian/second)).
 ENV_RESET_STYLE = 'state_noise'  # Perturb starting positions and velocities.
 
 # Reward weights and targets. A zero weight disables that component.
@@ -57,6 +61,9 @@ REWARD_FORWARD_REACH_MIN_UP = 0.8  # No bonus when the torso tilts too far.
 # PPO learning and neural-network settings.
 # N_STEPS is rollout length; N_EPOCHS is optimization passes per rollout.
 PPO_LEARNING_RATE = 3.56987e-05
+PPO_LR_SCHEDULE = 'cosine_warmup'  # Or 'constant'. Learning rate above is the peak.
+PPO_LR_WARMUP_FRACTION = 0.05  # Fraction of completed training episodes.
+PPO_LR_MIN_RATIO = 0.1  # Starting and final rate as a fraction of the peak.
 PPO_N_STEPS = 512
 PPO_BATCH_SIZE = 256
 PPO_N_EPOCHS = 5

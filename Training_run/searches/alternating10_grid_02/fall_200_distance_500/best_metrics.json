@@ -1,0 +1,53 @@
+{
+  "training_episodes": 9403,
+  "training_steps": 993792,
+  "metrics": {
+    "success": 0.0,
+    "distance": 3.026912913123767,
+    "reward": 1600.4188062480084,
+    "steps": 138.8,
+    "fall_rate": 1.0
+  },
+  "episodes": [
+    {
+      "seed": 10000,
+      "reward": 1641.8087979799502,
+      "steps": 136,
+      "distance": 3.12686002079732,
+      "success": false,
+      "end_reason": "fall"
+    },
+    {
+      "seed": 10001,
+      "reward": 1376.8485164832814,
+      "steps": 132,
+      "distance": 2.629251898734412,
+      "success": false,
+      "end_reason": "fall"
+    },
+    {
+      "seed": 10002,
+      "reward": 1725.3609845604158,
+      "steps": 145,
+      "distance": 3.256158776650692,
+      "success": false,
+      "end_reason": "fall"
+    },
+    {
+      "seed": 10003,
+      "reward": 1625.004599910047,
+      "steps": 146,
+      "distance": 3.041575586834957,
+      "success": false,
+      "end_reason": "fall"
+    },
+    {
+      "seed": 10004,
+      "reward": 1633.0711323063488,
+      "steps": 135,
+      "distance": 3.0807182826014556,
+      "success": false,
+      "end_reason": "fall"
+    }
+  ]
+}

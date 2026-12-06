@@ -1,0 +1,170 @@
+Run: Training_run/searches/alternating10_grid_02/fall_1000_distance_100
+Training for exactly 10000 completed episodes.
+Evaluation at episode 0: falls 100%, length 22.8 actions, distance -0.03 m, return -964.8
+Evaluation at episode 110: falls 100%, length 46.4 actions, distance -0.03 m, return -934.6
+Evaluation at episode 221: falls 100%, length 51.2 actions, distance -0.01 m, return -931.0
+Evaluation at episode 324: falls 100%, length 73.6 actions, distance 0.15 m, return -888.3
+Evaluation at episode 425: falls 100%, length 32.6 actions, distance -0.03 m, return -940.7
+Episodes 481/10000 | steps 19,150 | ETA 4.9 min (approximate)
+Evaluation at episode 527: falls 100%, length 27.0 actions, distance 0.04 m, return -944.1
+Evaluation at episode 644: falls 100%, length 31.2 actions, distance 0.02 m, return -940.6
+Evaluation at episode 759: falls 100%, length 28.0 actions, distance 0.04 m, return -943.9
+Evaluation at episode 862: falls 100%, length 43.0 actions, distance 0.04 m, return -916.0
+Evaluation at episode 965: falls 100%, length 40.2 actions, distance 0.09 m, return -910.1
+Evaluation at episode 1072: falls 100%, length 40.8 actions, distance 0.11 m, return -905.2
+Episodes 1113/10000 | steps 38,251 | ETA 4.0 min (approximate)
+Evaluation at episode 1175: falls 100%, length 41.8 actions, distance 0.12 m, return -902.2
+Evaluation at episode 1284: falls 100%, length 46.6 actions, distance -0.08 m, return -924.5
+Evaluation at episode 1390: falls 100%, length 57.0 actions, distance -0.18 m, return -917.6
+Evaluation at episode 1492: falls 100%, length 57.8 actions, distance -0.23 m, return -921.5
+Episodes 1537/10000 | steps 57,438 | ETA 4.1 min (approximate)
+Evaluation at episode 1598: falls 100%, length 85.6 actions, distance 0.08 m, return -820.8
+Evaluation at episode 1702: falls 100%, length 106.2 actions, distance 0.71 m, return -759.2
+Episodes 1789/10000 | steps 76,229 | ETA 4.6 min (approximate)
+Evaluation at episode 1807: falls 100%, length 102.2 actions, distance 0.71 m, return -771.9
+Evaluation at episode 1908: falls 100%, length 83.8 actions, distance 0.46 m, return -785.9
+Episodes 2005/10000 | steps 95,395 | ETA 5.0 min (approximate)
+Evaluation at episode 2008: falls 100%, length 97.2 actions, distance 0.80 m, return -750.5
+Evaluation at episode 2112: falls 100%, length 102.8 actions, distance 0.86 m, return -763.0
+Episodes 2202/10000 | steps 114,556 | ETA 5.3 min (approximate)
+Evaluation at episode 2214: falls 100%, length 101.4 actions, distance 0.71 m, return -729.6
+Evaluation at episode 2315: falls 100%, length 88.2 actions, distance 0.38 m, return -775.8
+Episodes 2398/10000 | steps 133,743 | ETA 5.5 min (approximate)
+Evaluation at episode 2418: falls 100%, length 96.8 actions, distance 0.90 m, return -707.1
+Evaluation at episode 2518: falls 100%, length 80.2 actions, distance 0.77 m, return -753.5
+Episodes 2618/10000 | steps 153,008 | ETA 5.6 min (approximate)
+Evaluation at episode 2619: falls 100%, length 97.8 actions, distance 0.73 m, return -790.9
+Evaluation at episode 2721: falls 100%, length 95.2 actions, distance 0.72 m, return -760.3
+Episodes 2815/10000 | steps 171,469 | ETA 5.7 min (approximate)
+Evaluation at episode 2821: falls 100%, length 93.4 actions, distance 0.81 m, return -808.5
+Evaluation at episode 2924: falls 100%, length 88.0 actions, distance 0.80 m, return -756.5
+Episodes 3022/10000 | steps 190,201 | ETA 5.8 min (approximate)
+Evaluation at episode 3024: falls 100%, length 99.0 actions, distance 0.84 m, return -720.3
+Evaluation at episode 3125: falls 100%, length 97.2 actions, distance -0.08 m, return -824.4
+Episodes 3212/10000 | steps 209,265 | ETA 5.8 min (approximate)
+Evaluation at episode 3228: falls 100%, length 99.8 actions, distance 0.20 m, return -784.9
+Evaluation at episode 3331: falls 100%, length 112.2 actions, distance 0.46 m, return -777.5
+Episodes 3394/10000 | steps 228,126 | ETA 5.8 min (approximate)
+Evaluation at episode 3434: falls 100%, length 89.6 actions, distance 0.89 m, return -735.1
+Evaluation at episode 3539: falls 100%, length 78.4 actions, distance 0.51 m, return -788.3
+Episodes 3604/10000 | steps 246,863 | ETA 5.8 min (approximate)
+Evaluation at episode 3640: falls 100%, length 85.8 actions, distance 0.69 m, return -812.3
+Evaluation at episode 3740: falls 100%, length 111.0 actions, distance 0.72 m, return -706.0
+Episodes 3794/10000 | steps 265,594 | ETA 5.7 min (approximate)
+Evaluation at episode 3843: falls 100%, length 108.6 actions, distance 0.54 m, return -740.6
+Evaluation at episode 3946: falls 100%, length 120.8 actions, distance 0.84 m, return -670.5
+Episodes 3973/10000 | steps 284,608 | ETA 5.7 min (approximate)
+Evaluation at episode 4046: falls 100%, length 107.2 actions, distance 0.07 m, return -773.4
+Episodes 4148/10000 | steps 304,109 | ETA 5.6 min (approximate)
+Evaluation at episode 4148: falls 100%, length 120.0 actions, distance 0.09 m, return -789.7
+Evaluation at episode 4252: falls 100%, length 127.6 actions, distance 0.69 m, return -648.4
+Episodes 4317/10000 | steps 322,674 | ETA 5.6 min (approximate)
+Evaluation at episode 4355: falls 100%, length 109.0 actions, distance 0.77 m, return -696.3
+Evaluation at episode 4457: falls 100%, length 116.8 actions, distance 0.80 m, return -677.5
+Episodes 4499/10000 | steps 341,881 | ETA 5.5 min (approximate)
+Evaluation at episode 4561: falls 100%, length 110.0 actions, distance 0.77 m, return -715.3
+Evaluation at episode 4665: falls 100%, length 112.6 actions, distance 0.66 m, return -701.4
+Episodes 4676/10000 | steps 360,531 | ETA 5.4 min (approximate)
+Evaluation at episode 4767: falls 100%, length 122.6 actions, distance 0.09 m, return -735.2
+Episodes 4847/10000 | steps 379,873 | ETA 5.3 min (approximate)
+Evaluation at episode 4870: falls 100%, length 122.2 actions, distance 0.88 m, return -663.1
+Evaluation at episode 4972: falls 100%, length 121.6 actions, distance 0.74 m, return -662.5
+Episodes 5019/10000 | steps 399,081 | ETA 5.2 min (approximate)
+Evaluation at episode 5072: falls 100%, length 106.2 actions, distance 0.66 m, return -719.5
+Evaluation at episode 5175: falls 100%, length 107.8 actions, distance 0.67 m, return -696.9
+Episodes 5198/10000 | steps 418,407 | ETA 5.1 min (approximate)
+Evaluation at episode 5276: falls 100%, length 117.0 actions, distance 0.73 m, return -661.5
+Episodes 5364/10000 | steps 438,114 | ETA 5.0 min (approximate)
+Evaluation at episode 5379: falls 100%, length 123.2 actions, distance 0.29 m, return -720.6
+Evaluation at episode 5481: falls 100%, length 147.2 actions, distance -0.12 m, return -706.2
+Episodes 5523/10000 | steps 456,986 | ETA 4.9 min (approximate)
+Evaluation at episode 5583: falls 100%, length 106.8 actions, distance 0.76 m, return -701.3
+Evaluation at episode 5683: falls 100%, length 123.2 actions, distance 0.72 m, return -654.3
+Episodes 5690/10000 | steps 475,651 | ETA 4.7 min (approximate)
+Evaluation at episode 5783: falls 100%, length 136.2 actions, distance 0.78 m, return -640.8
+Episodes 5850/10000 | steps 494,318 | ETA 4.6 min (approximate)
+Evaluation at episode 5885: falls 100%, length 107.0 actions, distance 0.79 m, return -689.7
+Evaluation at episode 5986: falls 100%, length 109.2 actions, distance 0.91 m, return -655.9
+Episodes 6011/10000 | steps 512,822 | ETA 4.5 min (approximate)
+Evaluation at episode 6089: falls 100%, length 124.0 actions, distance 0.91 m, return -635.1
+Episodes 6167/10000 | steps 532,186 | ETA 4.4 min (approximate)
+Evaluation at episode 6191: falls 100%, length 111.2 actions, distance 0.78 m, return -679.4
+Evaluation at episode 6294: falls 100%, length 99.0 actions, distance 0.54 m, return -728.0
+Episodes 6331/10000 | steps 551,047 | ETA 4.2 min (approximate)
+Evaluation at episode 6397: falls 100%, length 113.0 actions, distance 0.93 m, return -660.3
+Episodes 6491/10000 | steps 570,063 | ETA 4.1 min (approximate)
+Evaluation at episode 6497: falls 100%, length 131.2 actions, distance 0.86 m, return -630.9
+Evaluation at episode 6601: falls 100%, length 101.0 actions, distance 0.72 m, return -718.9
+Episodes 6648/10000 | steps 588,887 | ETA 3.9 min (approximate)
+Evaluation at episode 6704: falls 100%, length 93.2 actions, distance 0.62 m, return -738.7
+Evaluation at episode 6806: falls 100%, length 107.2 actions, distance 0.55 m, return -705.6
+Episodes 6821/10000 | steps 607,488 | ETA 3.7 min (approximate)
+Evaluation at episode 6906: falls 100%, length 116.6 actions, distance 0.99 m, return -632.0
+Episodes 6978/10000 | steps 626,094 | ETA 3.6 min (approximate)
+Evaluation at episode 7007: falls 100%, length 115.2 actions, distance 0.80 m, return -663.8
+Evaluation at episode 7109: falls 100%, length 145.2 actions, distance -0.15 m, return -714.7
+Episodes 7129/10000 | steps 644,450 | ETA 3.4 min (approximate)
+Evaluation at episode 7212: falls 100%, length 135.4 actions, distance 0.31 m, return -700.4
+Episodes 7286/10000 | steps 663,692 | ETA 3.3 min (approximate)
+Evaluation at episode 7316: falls 100%, length 128.6 actions, distance 0.91 m, return -639.6
+Evaluation at episode 7416: falls 100%, length 132.6 actions, distance 0.81 m, return -613.5
+Episodes 7437/10000 | steps 682,265 | ETA 3.1 min (approximate)
+Evaluation at episode 7520: falls 100%, length 141.6 actions, distance 0.90 m, return -562.4
+Episodes 7592/10000 | steps 701,406 | ETA 2.9 min (approximate)
+Evaluation at episode 7623: falls 100%, length 116.4 actions, distance 1.00 m, return -645.9
+Evaluation at episode 7723: falls 100%, length 123.8 actions, distance 0.92 m, return -617.0
+Episodes 7742/10000 | steps 720,254 | ETA 2.8 min (approximate)
+Evaluation at episode 7823: falls 100%, length 142.2 actions, distance 0.82 m, return -631.5
+Episodes 7890/10000 | steps 739,696 | ETA 2.6 min (approximate)
+Evaluation at episode 7926: falls 100%, length 127.8 actions, distance 0.54 m, return -659.7
+Evaluation at episode 8026: falls 100%, length 149.4 actions, distance 0.31 m, return -640.7
+Episodes 8035/10000 | steps 758,015 | ETA 2.4 min (approximate)
+Evaluation at episode 8126: falls 100%, length 127.4 actions, distance 0.79 m, return -623.7
+Episodes 8193/10000 | steps 777,202 | ETA 2.3 min (approximate)
+Evaluation at episode 8226: falls 100%, length 139.6 actions, distance 1.01 m, return -574.2
+Evaluation at episode 8328: falls 100%, length 122.4 actions, distance 0.86 m, return -650.5
+Episodes 8339/10000 | steps 795,956 | ETA 2.1 min (approximate)
+Evaluation at episode 8429: falls 100%, length 151.8 actions, distance 0.84 m, return -577.2
+Episodes 8468/10000 | steps 812,544 | ETA 1.9 min (approximate)
+Evaluation at episode 8529: falls 100%, length 146.6 actions, distance 0.83 m, return -582.8
+Episodes 8553/10000 | steps 824,196 | ETA 1.9 min (approximate)
+Episodes 8624/10000 | steps 833,783 | ETA 1.8 min (approximate)
+Evaluation at episode 8630: falls 100%, length 149.0 actions, distance 0.88 m, return -554.3
+Episodes 8692/10000 | steps 842,969 | ETA 1.7 min (approximate)
+Evaluation at episode 8732: falls 100%, length 144.0 actions, distance 0.90 m, return -578.0
+Episodes 8751/10000 | steps 850,990 | ETA 1.7 min (approximate)
+Episodes 8809/10000 | steps 858,708 | ETA 1.6 min (approximate)
+Evaluation at episode 8835: falls 100%, length 141.0 actions, distance 0.40 m, return -622.2
+Episodes 8861/10000 | steps 865,857 | ETA 1.6 min (approximate)
+Episodes 8929/10000 | steps 875,004 | ETA 1.5 min (approximate)
+Evaluation at episode 8937: falls 100%, length 127.2 actions, distance 1.07 m, return -558.4
+Episodes 8989/10000 | steps 882,410 | ETA 1.4 min (approximate)
+Evaluation at episode 9038: falls 100%, length 153.2 actions, distance 0.41 m, return -605.2
+Episodes 9042/10000 | steps 889,425 | ETA 1.4 min (approximate)
+Episodes 9108/10000 | steps 898,530 | ETA 1.3 min (approximate)
+Evaluation at episode 9141: falls 100%, length 142.6 actions, distance 0.61 m, return -587.1
+Episodes 9159/10000 | steps 905,700 | ETA 1.2 min (approximate)
+Episodes 9215/10000 | steps 913,393 | ETA 1.2 min (approximate)
+Evaluation at episode 9242: falls 100%, length 158.2 actions, distance 0.23 m, return -613.7
+Episodes 9277/10000 | steps 921,867 | ETA 1.1 min (approximate)
+Episodes 9334/10000 | steps 929,739 | ETA 1.0 min (approximate)
+Evaluation at episode 9342: falls 100%, length 175.4 actions, distance 0.94 m, return -509.0
+Episodes 9385/10000 | steps 936,742 | ETA 1.0 min (approximate)
+Evaluation at episode 9443: falls 100%, length 153.0 actions, distance 1.01 m, return -527.2
+Episodes 9445/10000 | steps 944,968 | ETA 0.9 min (approximate)
+Episodes 9506/10000 | steps 953,410 | ETA 0.8 min (approximate)
+Evaluation at episode 9543: falls 100%, length 204.8 actions, distance 1.11 m, return -368.3
+Episodes 9556/10000 | steps 960,196 | ETA 0.7 min (approximate)
+Episodes 9618/10000 | steps 969,047 | ETA 0.6 min (approximate)
+Evaluation at episode 9644: falls 100%, length 153.8 actions, distance 0.98 m, return -526.4
+Episodes 9668/10000 | steps 976,156 | ETA 0.5 min (approximate)
+Episodes 9729/10000 | steps 984,182 | ETA 0.4 min (approximate)
+Evaluation at episode 9745: falls 100%, length 162.8 actions, distance 0.98 m, return -498.5
+Episodes 9778/10000 | steps 991,751 | ETA 0.4 min (approximate)
+Episodes 9841/10000 | steps 1,000,845 | ETA 0.3 min (approximate)
+Evaluation at episode 9846: falls 100%, length 118.2 actions, distance 0.91 m, return -629.7
+Episodes 9899/10000 | steps 1,008,385 | ETA 0.2 min (approximate)
+Evaluation at episode 9947: falls 100%, length 118.8 actions, distance 0.89 m, return -615.5
+Episodes 9958/10000 | steps 1,016,265 | ETA 0.1 min (approximate)
+Evaluation at episode 10000: falls 100%, length 112.0 actions, distance 0.91 m, return -622.4
+Saved Training_run/searches/alternating10_grid_02/fall_1000_distance_100. Completed 10000 training episodes.

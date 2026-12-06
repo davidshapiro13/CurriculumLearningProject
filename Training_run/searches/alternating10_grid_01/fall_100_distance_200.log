@@ -1,0 +1,19 @@
+Run: Training_run/searches/alternating10_grid_01/fall_100_distance_200
+Training for exactly 10000 completed episodes.
+Evaluation at episode 0: falls 100%, length 22.8 actions, distance -0.03 m, return -67.9
+Evaluation at episode 103: falls 100%, length 53.0 actions, distance -0.06 m, return -46.4
+Evaluation at episode 210: falls 100%, length 61.6 actions, distance 0.16 m, return 20.7
+Evaluation at episode 314: falls 100%, length 64.0 actions, distance 0.55 m, return 129.8
+Episodes 380/10000 | steps 19,108 | ETA 6.3 min (approximate)
+Evaluation at episode 417: falls 100%, length 58.8 actions, distance 0.52 m, return 98.8
+Evaluation at episode 519: falls 100%, length 74.6 actions, distance 0.42 m, return 120.9
+Evaluation at episode 621: falls 100%, length 86.2 actions, distance 0.58 m, return 153.2
+Episodes 627/10000 | steps 37,480 | ETA 7.5 min (approximate)
+Evaluation at episode 722: falls 100%, length 89.6 actions, distance 0.76 m, return 183.5
+Evaluation at episode 824: falls 100%, length 81.0 actions, distance 0.86 m, return 204.6
+Episodes 859/10000 | steps 56,565 | ETA 8.0 min (approximate)
+Evaluation at episode 928: falls 100%, length 77.0 actions, distance 0.57 m, return 149.1
+Evaluation at episode 1031: falls 100%, length 91.4 actions, distance 0.78 m, return 205.2
+Episodes 1068/10000 | steps 75,013 | ETA 8.4 min (approximate)
+Interrupted; saving latest checkpoint.
+Saved Training_run/searches/alternating10_grid_01/fall_100_distance_200. Completed 1075 training episodes.
