@@ -1,0 +1,340 @@
+"""Physics and episode rules. Reward design lives in rewards.py; tracks live in track.py.
+
+Every measurement the reward sees (progress, speed, heading, height, foot reach) is
+taken relative to the current track, so rewards.py works unchanged on any track.
+"""
+from pathlib import Path
+from xml.etree import ElementTree
+import gymnasium as gym
+from gymnasium import spaces
+import mujoco
+import numpy as np
+from .rewards import calculate_reward
+from .track import Grid, Track, normal_of
+
+# Flat heightfield cells sit this far below the floor plane, so a flat track
+# produces no extra contacts and matches the stock physics exactly.
+TERRAIN_SINK = 0.02
+# Track observations, present on every track so the observation size never changes.
+LOOKAHEAD_METERS = (0.5, 1.0, 2.0, 3.0)  # Centerline points ahead, in the torso's frame.
+HEIGHT_SAMPLE_METERS = tuple(round(0.2 * i, 1) for i in range(-1, 11))  # Ground heights along the path.
+TRACK_OBSERVATION_SIZE = 4 + 2 * len(LOOKAHEAD_METERS) + len(HEIGHT_SAMPLE_METERS)
+
+
+def stock_model_path():
+    return Path(gym.__file__).parent / 'envs/mujoco/assets/humanoid.xml'
+
+
+def build_model_xml(config):
+    """Stock humanoid plus the run's terrain heightfield (all heights start at zero)."""
+    # Edited as XML: MjSpec would write every (zero) height into the file.
+    env = config['environment']
+    grid = Grid.from_config(env)
+    root = ElementTree.parse(stock_model_path()).getroot()
+    # Planes collide infinitely; their size only sets how far the floor is drawn.
+    floor = next(g for g in root.iter('geom') if g.get('name') == 'floor')
+    reach = max(abs(grid.cx) + grid.hx, abs(grid.cy) + grid.hy)
+    floor.set('size', f"{reach} {reach} {floor.get('size').split()[2]}")
+    ElementTree.SubElement(root.find('asset'), 'hfield', name='terrain', nrow=str(grid.nrow), ncol=str(grid.ncol),
+                           size=f"{grid.hx} {grid.hy} {env['terrain_max_height']} 0.1")
+    ElementTree.SubElement(root.find('worldbody'), 'geom', name='terrain', type='hfield', hfield='terrain',
+                           pos=f'{grid.cx} {grid.cy} {-TERRAIN_SINK}', condim='3', friction='1 .1 .1',
+                           rgba='0.62 0.55 0.47 1')
+    return ElementTree.tostring(root, encoding='unicode')
+
+
+class RunningEnv(gym.Env):
+    metadata = {'render_modes': ['rgb_array'], 'render_fps': 67}
+
+    def __init__(self, config, model_path=None, render_mode=None, reward_function=calculate_reward):
+        super().__init__()
+        if render_mode not in (None, 'rgb_array'):
+            raise ValueError('Only rgb_array rendering is supported')
+        self.config = config
+        self.task = config['environment']
+        self.curriculum = config['curriculum']
+        self.reward_function = reward_function
+        self.model = (mujoco.MjModel.from_xml_path(str(model_path)) if model_path
+                      else mujoco.MjModel.from_xml_string(build_model_xml(config)))
+        self.data = mujoco.MjData(self.model)
+        self.render_mode = render_mode
+        self.renderer = None
+        self.metadata = dict(self.metadata, render_fps=round(1 / (self.task['frame_skip'] * self.model.opt.timestep)))
+        self.floor = self.model.geom('floor').id
+        self.terrain = self.model.geom('terrain').id
+        self.ground = {self.floor, self.terrain}
+        self.grid = Grid.from_config(self.task)
+        hfield = self.model.hfield('terrain')
+        if (int(hfield.nrow[0]), int(hfield.ncol[0])) != (self.grid.nrow, self.grid.ncol):
+            raise ValueError('Model heightfield does not match the terrain settings in config')
+        self.feet = {self.model.body(f'{s}_foot').id for s in ('left', 'right')}
+        self.mass_fraction = self.model.body_mass / self.model.body_mass.sum()
+        self.native_controls = self.task.get('control_mode') == 'native'
+        self.extended = self.task.get('observation_mode', 'extended') == 'extended'
+        # Rhythm/smoothness objectives need their corresponding observable state.
+        if config['rewards']['knee_weight'] or config['rewards']['action_change_cost']:
+            self.extended = True
+        self.action_space = (spaces.Box(self.model.actuator_ctrlrange[:, 0].astype(np.float32),
+                                        self.model.actuator_ctrlrange[:, 1].astype(np.float32))
+                             if self.native_controls else spaces.Box(-1, 1, (self.model.nu,), dtype=np.float32))
+        base_size = self.model.nq - 2 + self.model.nv + 22 * (self.model.nbody - 1) + self.model.nv - 6
+        # Extended mode adds progress/lateral offset, gait phase, and previous action for Markov state.
+        size = base_size + (4 + self.model.nu if self.extended else 0) + TRACK_OBSERVATION_SIZE
+        self.observation_space = spaces.Box(-np.inf, np.inf, (size,), dtype=np.float32)
+        self.tracks = {}
+        self.stage = int(self.curriculum.get('start_stage', 0))
+        self.track_index = None
+        self.track = None
+        self.heights = None
+        self.previous_action = np.zeros(self.model.nu)
+        self.start = np.zeros(3)
+        self.start_progress = 0.0
+        self.start_lateral = 0.0
+        self.phase_offset = 0.0
+        self.steps = 0
+        self.done = True
+        self.use_track(self.stage)
+
+    # ----- Tracks and curriculum -------------------------------------------------
+
+    def set_stage(self, stage):
+        """Unlock curriculum stages up to `stage`; takes effect at the next reset."""
+        if not 0 <= stage < len(self.curriculum['stages']):
+            raise ValueError(f'Stage {stage} does not exist')
+        self.stage = int(stage)
+
+    def use_track(self, index):
+        if index == self.track_index:
+            return
+        if not 0 <= index < len(self.curriculum['stages']):
+            raise ValueError(f"Stage {index} does not exist; this config has {len(self.curriculum['stages'])}")
+        if index not in self.tracks:
+            track = Track(self.curriculum['stages'][index], self.task['finish_distance'], self.task['track_width'])
+            heights = track.heightfield(self.grid)
+            if heights.max() + TERRAIN_SINK > self.task['terrain_max_height']:
+                raise ValueError(f'Track {track.name} is taller than ENV_TERRAIN_MAX_HEIGHT allows')
+            self.tracks[index] = (track, heights)
+        self.track, self.heights = self.tracks[index]
+        self.flat = not self.heights.any()
+        self.track_index = index
+        hfield = self.model.hfield('terrain')
+        start, count = int(hfield.adr[0]), self.grid.nrow * self.grid.ncol
+        # The geom sits TERRAIN_SINK below the floor: flat cells stay hidden under it,
+        # raised cells are lifted back by the same amount to their true height.
+        lifted = np.where(self.heights > 0, self.heights + TERRAIN_SINK, 0.0)
+        self.model.hfield_data[start:start + count] = (lifted / self.task['terrain_max_height']).ravel()
+        if self.renderer is not None:  # The renderer caches terrain; rebuild it.
+            self.renderer.close()
+            self.renderer = None
+
+    def choose_stage(self):
+        """Mostly the newest unlocked stage, sometimes an earlier one to prevent forgetting."""
+        replay = self.curriculum.get('replay_fraction', 0.0)
+        if self.stage > 0 and replay > 0 and self.np_random.random() < replay:
+            return int(self.np_random.integers(0, self.stage))
+        return self.stage
+
+    def ground_height(self, xy):
+        if self.flat:
+            return np.zeros(np.shape(xy)[:-1])
+        return self.grid.sample(self.heights, xy)
+
+    # ----- Measurements ---------------------------------------------------------
+
+    def center(self):
+        return self.mass_fraction @ self.data.xipos
+
+    def progress(self):
+        return self.track.locate(self.center()[:2])[0] - self.start_progress
+
+    def foot_offsets(self, tangent):
+        pelvis = self.data.body('pelvis').xpos[:2]
+        return [float((self.data.geom(f'{side}_foot').xpos[:2] - pelvis) @ tangent)
+                for side in ('left', 'right')]
+
+    def ground_contacts(self):
+        """Bodies touching the floor or terrain."""
+        bodies = set()
+        for contact in self.data.contact[:self.data.ncon]:
+            if contact.dist > 0:
+                continue
+            a, b = int(contact.geom1), int(contact.geom2)
+            other = b if a in self.ground else a if b in self.ground else None
+            if other is not None:
+                bodies.add(int(self.model.geom_bodyid[other]))
+        return bodies
+
+    def swing_feet(self, before_offsets, tangent, dt):
+        contacts = self.ground_contacts()
+        offsets = self.foot_offsets(tangent)
+        feet = []
+        for index, side in enumerate(('left', 'right')):
+            geom_id = self.model.geom(f'{side}_foot').id
+            position = self.data.geom_xpos[geom_id]
+            # Stock humanoid feet are spheres; subtract radius for bottom height.
+            clearance = float(position[2] - self.model.geom_size[geom_id, 0] - self.ground_height(position[:2]))
+            feet.append(dict(ahead=offsets[index], clearance=clearance,
+                             contact=self.model.body(f'{side}_foot').id in contacts,
+                             relative_vx=(offsets[index] - before_offsets[index]) / dt if dt > 0 else 0.0))
+        return feet
+
+    def phase(self):
+        return self.phase_offset + 2 * np.pi * self.task['gait_frequency_hz'] * self.data.time
+
+    def track_observation(self):
+        com = self.center()[:2]
+        s, lateral, tangent = self.track.locate(com)
+        forward = self.data.body('torso').xmat.reshape(3, 3)[:2, 0]
+        forward = forward / max(np.linalg.norm(forward), 1e-6)
+        left = normal_of(forward)
+        heading_error = np.arctan2(tangent @ left, tangent @ forward)  # Path direction seen from the torso.
+        ahead, _ = self.track.pose_at(s + np.array(LOOKAHEAD_METERS))
+        relative = ahead - com
+        samples = np.array(HEIGHT_SAMPLE_METERS)
+        centers, tangents = self.track.pose_at(s + samples)
+        here = float(self.ground_height(com))
+        heights = self.ground_height(centers + lateral * normal_of(tangents)) - here
+        return np.concatenate(([lateral, np.sin(heading_error), np.cos(heading_error),
+                                self.data.qpos[2] - self.ground_height(self.data.qpos[:2])],
+                               np.stack((relative @ forward, relative @ left), axis=1).ravel(), heights))
+
+    def observation(self):
+        base = np.concatenate((self.data.qpos[2:], self.data.qvel,
+            self.data.cinert[1:].ravel(), self.data.cvel[1:].ravel(),
+            self.data.qfrc_actuator[6:], self.data.cfrc_ext[1:].ravel()))
+        parts = [base]
+        if self.extended:
+            s, lateral, _ = self.track.locate(self.center()[:2])
+            parts += [[(s - self.start_progress) / self.track.length, lateral - self.start_lateral,
+                       np.sin(self.phase()), np.cos(self.phase())], self.previous_action]
+        parts.append(self.track_observation())
+        return np.concatenate(parts).astype(np.float32)
+
+    def fallen_body(self):
+        for body in self.ground_contacts():
+            if body not in self.feet:
+                return self.model.body(body).name
+        return None
+
+    def outcome(self):
+        fallen = self.fallen_body()
+        # Falls take precedence over a simultaneous finish-line crossing.
+        success = fallen is None and self.progress() >= self.track.length
+        return fallen, bool(success)
+
+    # ----- Gym API --------------------------------------------------------------
+
+    def reset(self, *, seed=None, options=None):
+        super().reset(seed=seed)
+        mujoco.mj_resetData(self.model, self.data)
+        if self.task.get('reset_style') in ('state_noise', 'original'):
+            noise = self.task['reset_noise']
+            self.data.qpos[:] += self.np_random.uniform(-noise, noise, self.model.nq)
+            self.data.qpos[3:7] /= np.linalg.norm(self.data.qpos[3:7])
+            self.data.qvel[:] = self.np_random.uniform(-noise, noise, self.model.nv)
+        else:
+            joints = self.model.actuator_trnid[:, 0]
+            addresses = self.model.jnt_qposadr[joints]
+            noise = self.np_random.uniform(-self.task['reset_noise'], self.task['reset_noise'], self.model.nu)
+            self.data.qpos[addresses] = np.clip(self.data.qpos[addresses] + noise, *self.model.jnt_range[joints].T)
+        # Keep the root upright at its original start; randomize which leg leads.
+        self.phase_offset = float(self.np_random.uniform(0, 2 * np.pi))
+        # Stage is drawn last so seeded starting poses match the stock environment.
+        stage = (options or {}).get('stage')
+        self.use_track(self.choose_stage() if stage is None else int(stage))
+        self.previous_action[:] = 0
+        self.steps = 0
+        self.done = False
+        mujoco.mj_forward(self.model, self.data)
+        mujoco.mj_rnePostConstraint(self.model, self.data)
+        self.start = self.center().copy()
+        self.start_progress, self.start_lateral, _ = self.track.locate(self.start[:2])
+        return self.observation(), {'distance': 0.0, 'stage': self.track_index, 'track': self.track.name}
+
+    def step(self, action):
+        if self.done:
+            raise RuntimeError('Reset the environment before stepping')
+        action = np.asarray(action, dtype=np.float64)
+        if action.shape != self.action_space.shape or not np.isfinite(action).all():
+            raise ValueError('Expected 17 finite normalized motor commands')
+        action = np.clip(action, self.action_space.low, self.action_space.high)
+        low, high = self.model.actuator_ctrlrange.T
+        self.data.ctrl[:] = action if self.native_controls else low + (action + 1) * 0.5 * (high - low)
+        before, start_time = self.center().copy(), float(self.data.time)
+        before_progress, _, step_tangent = self.track.locate(before[:2])
+        before_feet = self.foot_offsets(step_tangent)
+        fallen, success = self.outcome()
+        for _ in range(self.task['frame_skip']):
+            if fallen is not None or success:
+                break
+            old_time = float(self.data.time)
+            mujoco.mj_step(self.model, self.data)
+            if self.data.time <= old_time or not np.isfinite(self.data.qpos).all() or not np.isfinite(self.data.qvel).all():
+                raise RuntimeError('Unstable MuJoCo simulation')
+            mujoco.mj_forward(self.model, self.data)
+            fallen, success = self.outcome()
+        mujoco.mj_rnePostConstraint(self.model, self.data)
+        self.steps += 1
+        after = self.center()
+        after_progress, after_lateral, tangent = self.track.locate(after[:2])
+        normal = normal_of(tangent)
+        dt = float(self.data.time) - start_time
+        velocity = (after - before) / dt if dt > 0 else np.zeros(3)
+        torso = self.data.body('torso').xmat.reshape(3, 3)
+        # Unnormalized horizontal projection also discourages pointing vertically.
+        heading = np.mean([self.data.body(name).xmat.reshape(3, 3)[:2, 0] @ tangent for name in ('torso', 'pelvis')])
+        state = dict(dt=dt, dx=after_progress - before_progress,
+                     vx=float(velocity[:2] @ tangent), vy=float(velocity[:2] @ normal),
+                     height=float(self.data.qpos[2] - self.ground_height(self.data.qpos[:2])),
+                     torso_up=float(torso[2, 2]), heading=float(heading),
+                     lateral_distance=after_lateral - self.start_lateral, phase=self.phase(),
+                     knees=[float(self.data.joint(f'{side}_knee').qpos[0]) for side in ('left', 'right')],
+                     action=action, previous_action=self.previous_action.copy(), fell=fallen is not None, success=success)
+        body_headings = {}
+        for name in ('torso', 'pelvis', 'left_foot', 'right_foot'):
+            xy = self.data.body(name).xmat.reshape(3, 3)[:2, 0]
+            length = np.linalg.norm(xy)
+            body_headings[name] = float(xy @ tangent / length) if length >= 1e-6 else 0.0
+        state.update(body_headings=body_headings, motor_controls=self.data.ctrl.copy(),
+                     swing_feet=self.swing_feet(before_feet, step_tangent, dt),
+                     contact_force_squared=float(np.sum(self.data.cfrc_ext ** 2)))
+        reward, terms = self.reward_function(state, self.config['rewards'])
+        terminated = fallen is not None or success
+        truncated = self.steps >= self.task['max_episode_steps'] and not terminated
+        self.done = terminated or truncated
+        self.previous_action[:] = action
+        info = dict(distance=after_progress - self.start_progress, steps=self.steps, success=success,
+                    fallen_body=fallen, end_reason='fall' if fallen is not None else 'finish' if success else 'timeout' if truncated else None,
+                    reward_terms=terms, stage=self.track_index, track=self.track.name)
+        return self.observation(), reward, bool(terminated), bool(truncated), info
+
+    def render(self):
+        if self.render_mode != 'rgb_array':
+            return None
+        if self.renderer is None:
+            self.renderer = mujoco.Renderer(self.model, width=640, height=480)
+        self.renderer.update_scene(self.data, camera='track')
+        self.draw_track_markers(self.renderer.scene)
+        return self.renderer.render()
+
+    def draw_track_markers(self, scene):
+        """Video-only centerline dots and finish line; they do not exist in the physics."""
+        marks = np.arange(0.0, self.track.length + 1e-9, 1.0) + self.start_progress
+        points, tangents = self.track.pose_at(marks)
+        for index, (point, tangent) in enumerate(zip(points, tangents)):
+            if scene.ngeom >= scene.maxgeom:
+                return
+            finish = index == len(marks) - 1
+            z = float(self.ground_height(point)) + 0.003
+            yaw = np.arctan2(tangent[1], tangent[0])
+            rotation = np.array([[np.cos(yaw), -np.sin(yaw), 0], [np.sin(yaw), np.cos(yaw), 0], [0, 0, 1]])
+            size = [0.06, self.track.width / 2, 0.004] if finish else [0.15, 0.15, 0.004]
+            rgba = [0.9, 0.15, 0.15, 1] if finish else [0.1, 0.35, 0.95, 1]
+            mujoco.mjv_initGeom(scene.geoms[scene.ngeom], mujoco.mjtGeom.mjGEOM_BOX, np.array(size),
+                                np.array([point[0], point[1], z]), rotation.ravel(), np.array(rgba, dtype=np.float32))
+            scene.ngeom += 1
+
+    def close(self):
+        if self.renderer is not None:
+            self.renderer.close()
+            self.renderer = None
