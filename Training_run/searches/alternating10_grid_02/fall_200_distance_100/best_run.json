@@ -1,0 +1,53 @@
+{
+  "selected": {
+    "seed": 20003,
+    "reward": 6850.981757361015,
+    "steps": 1500,
+    "distance": 20.256880371338696,
+    "success": false,
+    "end_reason": "timeout"
+  },
+  "candidates": [
+    {
+      "seed": 20000,
+      "reward": 6677.180019746895,
+      "steps": 1500,
+      "distance": 20.02639623290704,
+      "success": false,
+      "end_reason": "timeout"
+    },
+    {
+      "seed": 20001,
+      "reward": 6703.801211341313,
+      "steps": 1500,
+      "distance": 19.8535137219928,
+      "success": false,
+      "end_reason": "timeout"
+    },
+    {
+      "seed": 20002,
+      "reward": 6453.297813656465,
+      "steps": 1500,
+      "distance": 19.06880223875599,
+      "success": false,
+      "end_reason": "timeout"
+    },
+    {
+      "seed": 20003,
+      "reward": 6850.981757361015,
+      "steps": 1500,
+      "distance": 20.256880371338696,
+      "success": false,
+      "end_reason": "timeout"
+    },
+    {
+      "seed": 20004,
+      "reward": 6684.103049360089,
+      "steps": 1500,
+      "distance": 19.73499548690627,
+      "success": false,
+      "end_reason": "timeout"
+    }
+  ],
+  "checkpoint": "best.zip"
+}

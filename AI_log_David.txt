@@ -3458,5 +3458,343 @@ Use `--workers 1` instead if you want less load on your laptop.
 
 ----------
 
+Prompt:
+
+How do I see the results of which did best?
+
+Response:
+
+Open the search’s **`summary.csv`** in Excel or Numbers:
+
+```text
+Training_run/searches/alternating10_grid_02/summary.csv
+```
+
+Compare these columns:
+
+| Column | How to interpret it |
+|---|---|
+| **`evaluation_distance`** | Average distance over the same 20 fresh evaluation seeds. **Higher is better.** |
+| **`evaluation_fall_rate`** | Fraction of evaluation episodes ending in a fall. **Lower is better**; 0.2 means 20%. |
+| **`evaluation_actions`** | Average episode length. **1,500 means it consistently reached the time limit.** |
+| **`last100_distance`** | Mean training distance over the final 100 episodes. |
+| **`status`** | Check that the run says `completed`. |
+
+**Sort by `evaluation_distance` descending**, then check fall rate among the leaders. Don’t compare raw rewards across different weight settings.
+
+Open **`distance_moving_average_100.png`** in the same folder to compare learning curves.
+
+This identifies the best setup for **distance and survival**. The current summary doesn’t measure knee bending or alternating landings, so inspect the leading policies’ videos before deciding which walks best.
+
+-----------
+
+Prompt:
+
+Take the Grant trying stuff folder, and make a new folder called Curriculum_Training_David thats the same as Grants but without any extra stuff left over from old iterations.
+
+Response:
+
+Created **`Curriculum_Training_David`** with Grant’s current curriculum, training settings, evaluation, and video tools.
+
+Removed legacy configuration, unused reward variants/settings, and old iteration-specific tests. Grant’s folder is unchanged.
+
+Instructions are in [README.md](</Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Curriculum_Training_David/README.md>).
+
+**No training, tests, or project code were executed.**
+
+-----------
+
+Prompt:
+
+Add a file in here that I can run which geenrates an image of each curriculum environmnet so I can see it
+
+Response:
+
+Added **`Curriculum_Training_David/preview_curriculum.py`**.
+
+Run from the project root:
+
+```bash
+source .venv/bin/activate
+python -m Curriculum_Training_David.preview_curriculum
+```
+
+It saves:
+- A labeled image of each stage, with whole-track and close-up views.
+- **`overview.png`** showing all stages together.
+
+Images go into a timestamped folder under `Curriculum_Training_David/previews/`.
+
+**I haven’t run it.**
+
+---------
+
+Prompt:
+
+how does the agent know the path is curved if there is no walls?
+
+Response:
+
+It knows through its **observations**, not by seeing walls or the blue markers.
+
+Grant’s curriculum environment adds **24 track-related numbers** to the policy’s input, including:
+
+- **Upcoming path points:** four centerline points, 0.5–3 meters ahead, expressed relative to the torso. On a curve, these points shift left or right.
+- **Heading error:** how far its facing direction differs from the path’s direction.
+- **Lateral offset:** how far it is from the centerline.
+- **Ground information:** height above the terrain and upcoming terrain heights.
+
+The rewards also use the **local path direction**: forward speed and heading are measured along the track rather than always along world +X.
+
+So the path is a **numerically supplied route**, not a physical corridor. Without walls, nothing physically prevents it from leaving the path; the observations tell it where the route is, and the reward encourages following its direction. The blue markers are only for you to see in previews and videos.
+
+--------
+
+Promopt:
+
+Add walls on all of these. Negative reward for hitting the wall
+
+Response:
+
+Added **1.5-meter walls to all six curriculum stages**.
+
+Wall contact now:
+- Ends the episode, including contact by a foot.
+- Adds **−100 wall penalty** plus the existing **−200 fall penalty**.
+- Is logged separately as `wall_contact`.
+
+Adjust `REWARD_WALL_CONTACT_PENALTY` in `config.py`.
+
+Regenerate the previews to see them:
+
+```bash
+python -m Curriculum_Training_David.preview_curriculum
+```
+
+**I haven’t run the code or tests.**
+
+-----------
+
+Prompt:
+
+If I wanted to make a grid search, realistically how long would it take to run? How many cores can I use, etc
+
+Response:
+
+Your laptop has an **Apple M5 with 10 CPU cores: 4 performance cores, 6 efficiency cores, and 24 GB RAM**.
+
+We also have a real timing reference: your completed nine-run search, `alternating10_grid_02`, took **2 hours 27 minutes** with **two simultaneous workers**, each training for 10,000 episodes.
+
+| Concurrent trials | My assessment |
+|---|---|
+| **2** | Conservative; leaves more capacity for using your laptop. |
+| **4** | A reasonable starting point for a faster search. Keep one PyTorch thread per trial. |
+| **6** | Worth measuring, but individual runs may slow down. |
+| **10** | Technically possible, but unlikely to provide proportional speedup; little headroom remains. |
+
+Workers are separate training processes—not cores explicitly reserved for them. macOS decides where they run. CPU-bound parallelism generally shouldn’t exceed available logical cores. [SB3 documentation](https://stable-baselines3.readthedocs.io/en/master/guide/vec_envs.html)
+
+**For the new curriculum, I can’t yet give a measured runtime.** Terrain collisions, track calculations, and evaluation across earlier stages add work. Also, successful agents survive longer, so 10,000 episodes can require substantially more simulation than 10,000 short failures.
+
+A useful estimate is:
+
+\[
+\text{search time}\approx
+\left\lceil\frac{\text{combinations}\times\text{training seeds}}{\text{workers}}\right\rceil
+\times \text{typical run time at that concurrency}
+\]
+
+For example, **nine combinations on four workers** take approximately three batches:
+
+| Typical run time with four workers active | Approximate search time |
+|---|---:|
+| 30 minutes | 1.5 hours |
+| 1 hour | 3 hours |
+| 2 hours | 6 hours |
+
+These are planning examples, not measured curriculum estimates.
+
+**I’d start with four workers and a small grid**, then repeat the strongest settings with additional seeds. Keep `TRAIN_TORCH_THREADS = 1`; increasing threads per trial is different from running more trials and can cause CPU contention.
+
+One important detail: the existing search script targets **`Training_run`**, so it needs adapting before searching **`Curriculum_Training_David`**.
+
+I only inspected hardware and saved files—no training or benchmarks ran.
+
+---------
+
+Prompt:
+
+What is contact, and effort? How many options in the grid could I realistically run overnuight?
+
+Response:
+
+In **`Curriculum_Training_David`**, both are penalties:
+
+| Term | Formula | Meaning |
+|---|---|---|
+| **Effort** | `−0.2 × sum(motor_commands²)` | Discourages large motor commands. Squaring makes strong commands more expensive. It measures command magnitude—not actual energy consumption. |
+| **Contact** | `−min(0.0000005 × sum(external_force_and_torque²), 10)` | Penalizes large external forces and torques, including ground-contact forces. It is capped at **−10 per action**. |
+
+For effort, there are 17 motor commands, each limited to ±0.4. If all are at maximum magnitude, the penalty is:
+
+\[
+-0.2 \times 17 \times 0.4^2 = -0.544
+\]
+
+**Contact is separate from the wall penalty.** Normal foot-ground contact can contribute to the contact cost; hitting a wall also triggers the explicit **−100 wall penalty and −200 fall penalty**.
+
+For an **eight-hour overnight search with four workers**, the rough capacity is:
+
+| Average run duration with four workers active | Combinations completed |
+|---|---:|
+| 30 minutes | About 64 |
+| 1 hour | About 32 |
+| 2 hours | About 16 |
+| 3 hours | About 8 |
+
+Those assume one training seed per combination and roughly equal run durations. **We haven’t measured the new curriculum’s runtime**, so I’d initially budget **12–16 combinations**, leaving room for slower runs and evaluation.
+
+For example, searching only effort and contact:
+
+- **Effort:** `0, 0.05, 0.2, 0.5`
+- **Contact:** `0, 0.0000001, 0.0000005`
+
+That’s **4 × 3 = 12 combinations**. Including zero lets you see whether either penalty helps at all. Keep everything else fixed, then repeat the strongest combinations with additional seeds rather than treating one run as definitive.
+
+----------
+
+Prompt:
+
+How did you choose those numbers?
+
+Response:
+
+I chose them as **an exploratory range around the current defaults**, not because they’re proven optimal.
+
+| Parameter | Values | Reason |
+|---|---|---|
+| Effort | **0** | Tests whether the penalty is useful at all. |
+| | **0.05** | One-quarter of the current strength. |
+| | **0.2** | Current default—the reference point. |
+| | **0.5** | 2.5 times stronger, to test whether stronger control restraint helps. |
+| Contact | **0** | Removes the contact-force penalty. |
+| | **0.0000001** | One-fifth of the current strength. |
+| | **0.0000005** | Current default. |
+
+The contact range only tests removing or weakening it. That’s a limitation of my suggested grid, not evidence that stronger penalties are bad.
+
+**A better-informed range would come from the actual reward logs:** measure how much effort and contact subtract per action compared with forward movement and height rewards. If contact contributes almost nothing—or constantly hits its −10 cap—we should choose different values.
+
+So those numbers were practical starting points for a small search, not calibrated recommendations.
+
+----------
+
+Prompt:
+Ok, give the name of the eright constant in config, so I can decide what i want to try
+
+Response:
+
+In **`Curriculum_Training_David/config.py`**:
+
+```python
+REWARD_EFFORT_COST = 0.2
+REWARD_CONTACT_COST = 5e-07
+REWARD_CONTACT_COST_CAP = 10.0
+```
+
+- **`REWARD_EFFORT_COST`** — strength of the motor-command penalty.
+- **`REWARD_CONTACT_COST`** — strength of the external-force/torque penalty.
+- **`REWARD_CONTACT_COST_CAP`** — maximum contact penalty per action.
+
+Set either cost to **0** to disable that penalty.
+
+-----------
+
+Prompt:
+
+No I want it for forward, upright, heading, effort, contact, fall, wall contact, finish
+
+Response:
+
+In **`Curriculum_Training_David/config.py`**:
+
+| Reward component | Config constant | Current value |
+|---|---|---:|
+| Forward | `REWARD_FORWARD_VELOCITY_WEIGHT` | `1.25` |
+| Upright | `REWARD_UPRIGHT_WEIGHT` | `5.0` |
+| Torso heading | `REWARD_TORSO_HEADING_WEIGHT` | `0.5` |
+| Pelvis heading | `REWARD_PELVIS_HEADING_WEIGHT` | `0.5` |
+| Each foot’s heading | `REWARD_FOOT_HEADING_WEIGHT` | `0.25` |
+| Effort | `REWARD_EFFORT_COST` | `0.2` |
+| Contact | `REWARD_CONTACT_COST` | `5e-07` |
+| Contact penalty cap | `REWARD_CONTACT_COST_CAP` | `10.0` |
+| Fall | `REWARD_FALL_PENALTY` | `200.0` |
+| Wall contact | `REWARD_WALL_CONTACT_PENALTY` | `100.0` |
+| Finish | `REWARD_FINISH_BONUS` | `500.0` |
+
+**Enter penalties as positive numbers**—the reward code subtracts them. Heading uses three constants rather than one overall weight.
+
+---------
+
+Prompt:
+
+Ok, listen up: I want a new search split into 4 rounds so its only 16 per round... I want to start each round seperatrelyt and I want to run this on 4 workers to speed up... I want at the end a print out of the one that did the best in terms of speed and also in terms of distance. I only want to run these on the first level of the curriculum. Round 1:\
+REWARD_EFFORT_COST = [0, 0.1, 0.2, 0.5]\
+REWARD_CONTACT_COST = [0, 0.0000001, 0.0000005, 0.000001]\
+\
+Round 2:\
+REWARD_FALL_PENALTY = [100, 200, 500, 1000]\
+REWARD_FINISH_BONUS = [100, 200, 500, 1000]\
+\
+Round 3:\
+REWARD_WALL_CONTACT_PENALTY	= [0, 50, 100, 200]\
+REWARD_FORWARD_VELOCITY_WEIGHT = [0.5, 1.25, 2.5, 5]\
+\
+Round 4:\
+REWARD_UPRIGHT_WEIGHT = [0, 1, 2, 5, 10]\
+REWARD_TORSO_HEADING_WEIGHT, REWARD_PELVIS_HEADING_WEIGHT, REWARD_FOOT_HEADING_WEIGHT = [(0, 0, 0), (0.25, 0.25, 0.1), (0.5, 0.5, 0.25), (1, 1, 0.5)]\
+
+Response:
+
+I’ll prepare a four-round search runner for Curriculum_Training_David, with each round started separately, four workers, and only the first curriculum stage. I won’t run it.
+
+Round 4 has 20 combinations—five upright weights × four heading sets—so I’ll preserve your listed values rather than drop any. Each round will report separate winners for speed and distance using the same evaluation seeds.
+
+
+
+
+Should each round start from the same baseline config, or carry forward a previous round’s winner? I recommend the same baseline so speed and distance winners don’t create an ambiguous choice.
+
+[I answered baseline]
+
+Set up in `Curriculum_Training_David/search_rounds.py`. Every round uses the **same saved baseline**, trains only on **level 1**, and uses **4 workers**.
+
+From the project root, activate your environment:
+
+```bash
+source .venv/bin/activate
+```
+
+Start each round separately when you’re ready:
+
+```bash
+python -m Curriculum_Training_David.search_rounds --round 1
+```
+
+Change `1` to `2`, `3`, or `4` for later rounds. Default: **10,000 episodes per combination**.
+
+Rounds 1–3 have 16 combinations each. **Round 4 has 20** because you listed five upright weights and four heading combinations; I preserved all your values.
+
+Each round prints separate **speed and distance winners**, evaluated over 20 episodes, and saves `summary.csv` and `results.txt` under:
+
+```text
+Curriculum_Training_David/searches/reward_rounds_01/round_1/
+```
+
+I reviewed the files without running your code or tests.
+
+---------
+
+
 
 
