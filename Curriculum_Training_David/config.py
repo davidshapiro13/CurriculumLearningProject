@@ -56,8 +56,8 @@ CURRICULUM_EVALUATE_EARLIER = True  # Also evaluate earlier stages to spot forge
 # Active reward weights and targets. Continuous rewards are per action.
 # Fall penalties are subtracted; finish bonuses are added once per episode.
 REWARD_FALL_PENALTY = 200.0
-REWARD_WALL_CONTACT_PENALTY = 100.0  # Added once on a wall hit; also ends as a fall.
-REWARD_FINISH_BONUS = 500.0
+REWARD_WALL_CONTACT_PENALTY = 200.0  # Added once on a wall hit; also ends as a fall.
+REWARD_FINISH_BONUS = 100.0
 REWARD_UPRIGHT_WEIGHT = 5.0
 REWARD_STANDING_HEIGHT = 1.4
 REWARD_HEIGHT_TOLERANCE = 0.15
@@ -99,7 +99,7 @@ PPO_ORTHO_INIT = False
 TRAIN_SEED = 0
 TRAIN_TORCH_THREADS = 1
 TRAIN_EVALUATE_EVERY_EPISODES = 100
-TRAIN_EVALUATION_EPISODES = 5
+TRAIN_EVALUATION_EPISODES = 20
 TRAIN_EVALUATION_SEED = 10000
-TRAIN_EPISODES = 10000
+TRAIN_EPISODES = 20000
 TRAIN_VIDEO_SEED = 20000

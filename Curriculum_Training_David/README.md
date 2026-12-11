@@ -162,32 +162,41 @@ python -m Curriculum_Training_David.search_rounds --round 4 --workers 4
 ```
 
 Run only the line for the round you want to start. Defaults are 10,000 episodes
-per trial, four simultaneous independent CPU trials, and one PyTorch thread per
-trial. Launch rounds separately to avoid exceeding four total workers.
+per training seed, four independent training seeds per weight combination, four
+simultaneous CPU runs total, and one PyTorch thread per run. Launch rounds
+separately to avoid exceeding four total workers. Each round has 16 combinations
+and 64 training runs: roughly four times the previous single-seed workload.
 
 | Round | Search dimensions | Trials |
 | --- | --- | --- |
 | 1 | Effort [0, 0.1, 0.2, 0.5] × contact [0, 1e-7, 5e-7, 1e-6] | 16 |
 | 2 | Fall penalty [100, 200, 500, 1000] × finish bonus [100, 200, 500, 1000] | 16 |
 | 3 | Wall penalty [0, 50, 100, 200] × forward velocity weight [0.5, 1.25, 2.5, 5] | 16 |
-| 4 | Upright [0, 1, 2, 5, 10] × heading triplets below | 20 |
+| 4 | Upright [0, 2, 5, 10] × heading triplets below | 16 |
 
 Heading triplets are (torso, pelvis, each foot): (0,0,0), (0.25,0.25,0.1),
-(0.5,0.5,0.25), (1,1,0.5). Round 4 has 20, not 16, combinations because all
-five requested upright values are retained. Penalties are positive magnitudes
+(0.5,0.5,0.25), (1,1,0.5). Penalties are positive magnitudes
 that the reward function subtracts.
 
-The default output root is `Curriculum_Training_David/searches/reward_rounds_01`.
+The default output root is `Curriculum_Training_David/searches/reward_rounds_4seeds_01`.
+This new root keeps previous single-seed searches separate and unchanged.
 The first round you launch freezes the current config.py into `baseline.json`.
 All rounds use this exact baseline; winners are NOT carried forward. Only the
 searched weights change. The runner keeps only curriculum stage zero, with its
 walls and finish distance; no promotion/replay to later stages is possible.
-Training and evaluation seed settings are identical across combinations.
+The same four training seeds are used across combinations and rounds: the
+baseline training seed and its next three integers (0, 1, 2, 3 by default).
+Each seed trains a fresh policy, with separate checkpoints and logs.
 
 Each round writes `round_1/` (etc.) containing trial configs, logs, trained runs,
 `summary.csv`, `summary.json`, `results.txt`, and `winners.json`. Summaries update
 as trials finish; the final console output names separate speed and distance
 winners, their weights, their run folders, and finish/fall/wall-hit rates.
+`summary.csv` and winners average the four seed-level evaluation means with
+equal weight. Speed and distance sample standard deviations across training
+seeds are included. Only combinations with all four completed evaluations can
+win; incomplete combinations show their completed seed count and blank metrics.
+`seed_results.csv` and `seed_results.json` preserve individual seed results.
 
 For comparison, every final (`latest`) checkpoint gets 20 deterministic episodes
 on seeds 30000–30019, stage zero. Speed is the mean of each episode's forward
@@ -196,7 +205,7 @@ the mean forward displacement (m). Speed includes failed episodes, so a fast
 fall may win speed: inspect the printed failure rates. Distance saturates near
 the 20 m finish, so successful policies may be effectively tied; slight finish
 overshoot can affect ranking. Raw reward is not used to compare trials. These
-are one-training-seed results, not a robustness claim.
+four training seeds provide a better estimate of variability than a single run.
 
 To print the report again without training:
 
@@ -214,11 +223,183 @@ and `--evaluation-seed` must match the protocol saved for that root.
 Ctrl-C stops active child processes and prevents queued trials from starting.
 Partial rounds get an incomplete report; they are not resumable by this script.
 Failed trials remain listed, and winners are selected only from completed
-post-training evaluations. Inspect `trial_XX.log` for errors.
+post-training evaluations for all four seeds. Inspect `trial_XX_seed_N.log` for errors.
 
 The runner and its setup/report tests were written but not executed. To run the
 non-training search tests yourself:
 
 ```bash
 python -m unittest Curriculum_Training_David.test_search_rounds
+```
+
+### Videos of grid-search winners
+
+Every newly launched search round automatically exports `best_speed.mp4` and
+`best_distance.mp4` after all training runs finish. Videos use the `latest`
+checkpoint and normalization that were actually ranked by the search.
+For four-seed winners, the training seed closest to the winning mean is filmed,
+using its recorded evaluation episode closest to that seed's mean. This shows
+representative behavior; a single video cannot depict a four-seed average.
+Tied winners get additional `_tie_2`, etc. videos. JSON sidecars identify the
+configuration, policy run, and episode seed.
+
+Generate both videos for an existing Round 2 without retraining:
+
+```bash
+python -m Curriculum_Training_David.search_rounds --round 2 --videos-only
+open Curriculum_Training_David/searches/reward_rounds_4seeds_01/round_2/best_speed.mp4
+open Curriculum_Training_David/searches/reward_rounds_4seeds_01/round_2/best_distance.mp4
+```
+
+Use `--output` for a different search root. Video export requires local graphics
+access and the same imageio/Pillow/FFmpeg dependencies as ordinary video export.
+If export fails, training results remain saved; fix the rendering issue and retry
+with `--videos-only`. `--report-only` does not render videos. These changes have
+not been executed or tested by the assistant.
+
+Videos use an elevated following camera (65 degrees downward) to see over the
+side walls. This changes rendering only. Regenerate existing videos with
+`--videos-only` to apply the new view; existing MP4 files do not update themselves.
+
+## Round 4 chosen rewards: four-seed threshold experiment
+
+The prepared experiment in `experiments/round_4_threshold_01` freezes the current
+`config.py` rewards, trains seeds 0–3 for 10,000 episodes each, and keeps only
+stage 0 (`straight`). Start it from the repository root:
+
+```bash
+source .venv/bin/activate
+python -m Curriculum_Training_David.threshold_experiment run
+```
+
+Four CPU workers run concurrently, each with the configured single PyTorch
+thread. Each has its own config, checkpoints, evaluation history, and log.
+Existing run folders are rejected rather than overwritten. The experiment does
+not resume interrupted training. Training is not started by `prepare`.
+
+After all four runs complete, the runner automatically creates:
+
+- `learning_curves.png`: success, distance, and reward; four-seed mean ± sample
+  standard deviation. Evaluations are aligned by training episode using the last
+  observed evaluation, because rollout boundaries differ across seeds.
+- `time_to_threshold.png`: environment steps at each seed's first evaluation
+  with at least 80% success. Unreached runs are marked separately at their budget;
+  the mean among reached runs is explicitly labeled. No all-run mean is reported
+  unless all four reach the threshold. Crossings are measured per run, never
+  from the averaged curve.
+- `asymptotic_performance.png`: each seed's mean evaluation success, distance,
+  and reward over episodes 9,000–10,000, then the equally weighted four-seed mean
+  ± sample standard deviation. This is a finite-budget estimate, not proof of
+  convergence. The evaluation samples within each seed are equally weighted.
+- `seed_metrics.csv` and `summary.json`: the numerical results and protocol.
+
+The existing evaluation protocol is retained: five deterministic episodes every
+approximately 100 training episodes, using the same evaluation seeds. Success
+therefore changes in increments of 20%; a first crossing can be noisy and does
+not require sustained success. Standard-deviation bands describe variation
+across training seeds, not confidence intervals. Time here means environment
+steps (and episodes in the CSV), not wall-clock duration.
+
+Regenerate the plots without training:
+
+```bash
+python -m Curriculum_Training_David.threshold_experiment report
+```
+
+To freeze a later config or different threshold/budget, prepare a new directory,
+then supply that same `--output` to `run` and `report`:
+
+```bash
+python -m Curriculum_Training_David.threshold_experiment prepare --output Curriculum_Training_David/experiments/threshold_02 --threshold 0.8 --episodes 10000
+python -m Curriculum_Training_David.threshold_experiment run --output Curriculum_Training_David/experiments/threshold_02
+```
+
+Setup, crossing/censoring calculations, and synthetic four-seed plot generation
+are covered by `python -m unittest Curriculum_Training_David.test_threshold_experiment`.
+
+### Single-seed check
+
+A separate one-seed setup is prepared in `experiments/round_4_threshold_single_01`,
+using seed 0 and the same frozen rewards and 10,000-episode budget:
+
+```bash
+python -m Curriculum_Training_David.threshold_experiment run --output Curriculum_Training_David/experiments/round_4_threshold_single_01 --workers 1
+```
+
+All three plots are generated for a single seed. Across-seed standard deviation
+is unavailable (`null` in JSON); no variability band is plotted. For new setups,
+`prepare --seeds 1 --output <new-directory>` selects a single seed. `--workers 1`
+alone only controls concurrency; the prepared protocol controls the run count.
+
+## Sequential curriculum versus a fresh hardest-track policy
+
+Prepared setup: `experiments/curriculum_comparison_01`, one training seed (0),
+10,000 episodes **per level**, six levels, followed by 10,000 episodes training a
+new policy only on the hardest track (70,000 episodes overall). Start when ready:
+
+```bash
+source .venv/bin/activate
+python -m Curriculum_Training_David.curriculum_experiment run
+```
+
+Phases and seeds run sequentially, keeping resource usage to one training
+process. Each level trains for its full budget, even if the threshold is reached
+or never reached. After that budget, the next level loads the checkpoint with
+the highest evaluation mean distance, retaining its PPO parameters, optimizer,
+and matching observation/reward normalization statistics. Exact distance ties
+keep the earliest checkpoint. The initial evaluation is eligible for best
+selection. Counters and evaluation histories restart at zero for each level.
+No earlier-level replay occurs. The baseline (`hardest_fresh`) initializes a
+new policy and new normalization statistics; it loads nothing from curriculum
+training. Reward weights, PPO settings, hardest-track definition, episode budget,
+and evaluation seeds match between the final curriculum level and baseline.
+
+Each `level_0/` through `level_5/` and `hardest_fresh/` contains:
+
+- Per-seed configs, logs, checkpoints, and evaluation records.
+- `learning_curves.png`, `asymptotic_performance.png`, `time_to_threshold.png`.
+- `seed_metrics.csv` and `summary.json`.
+
+Local stage IDs are zero in each phase because its config contains just that
+track; the root `protocol.json` records original curriculum indices and names.
+The current success threshold is 80%, measured at the first evaluation crossing.
+Asymptotic performance is estimated from evaluations in the final 10% of that
+phase's episode budget; it does not establish convergence. Transfer selection
+uses distance, independently of the success threshold. With one seed, plots
+show that run only and no across-seed standard deviation.
+
+The root also contains `comparison_asymptotic_performance.png`,
+`comparison_time_to_threshold.png`, and `comparison.json`. The threshold
+comparison includes both hardest-level steps alone and total steps including
+all previous levels. A policy already meeting threshold on arrival has zero
+hardest-level steps to threshold. Unreached runs are labeled at their budgets;
+means exclude them and are labeled reached-only. Performance comparisons use
+final-window averages, not the best checkpoint's evaluation. The curriculum
+agent receives six times the training episodes of the fresh baseline, so this
+is a transfer comparison at equal hardest-track exposure, not an equal-total-
+compute comparison. Actual environment steps are included in the JSON.
+
+Regenerate every plot without training:
+
+```bash
+python -m Curriculum_Training_David.curriculum_experiment report
+```
+
+Prepare a new experiment with multiple independent seeds (or a smaller test
+budget), then use its output path for `run` and `report`:
+
+```bash
+python -m Curriculum_Training_David.curriculum_experiment prepare --seeds 4 --episodes 10000 --output Curriculum_Training_David/experiments/curriculum_comparison_4seeds
+python -m Curriculum_Training_David.curriculum_experiment run --output Curriculum_Training_David/experiments/curriculum_comparison_4seeds
+```
+
+`--seeds` and `--episodes` apply during preparation. Prepared configs are frozen;
+subsequent edits to `config.py` do not change them. Existing run directories are
+never overwritten; interrupted experiments require a new output directory.
+Multi-seed plots average seed-level results equally and show sample SD where
+available. Tests include a short real two-level training transfer followed by
+a fresh-policy baseline and plot generation:
+
+```bash
+python -m unittest Curriculum_Training_David.test_curriculum_experiment Curriculum_Training_David.test_threshold_experiment
 ```

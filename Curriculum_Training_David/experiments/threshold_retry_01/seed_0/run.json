@@ -1,0 +1,24 @@
+{
+  "requested_episodes": 10000,
+  "completed_episodes": 10000,
+  "training_steps": 1739147,
+  "versions": {
+    "gymnasium": "1.4.0",
+    "mujoco": "3.17.0",
+    "stable_baselines3": "2.9.2",
+    "torch": "2.14.1"
+  },
+  "initialize_from": null,
+  "checkpoint_selection": "curriculum_score",
+  "optimizer_epochs": 16980,
+  "status": "completed",
+  "curriculum_stage": 0,
+  "stage_history": [
+    {
+      "stage": 0,
+      "track": "straight",
+      "episode": 0,
+      "steps": 0
+    }
+  ]
+}

@@ -50,12 +50,15 @@ def episode_score(record):
     return (record['success'], -record['steps'] if record['success'] else record['distance'], record['reward'])
 
 
-def export_best_video(run, output=None, episodes=None, seed=None, stage=None):
+def export_best_video(run, output=None, episodes=None, seed=None, stage=None,
+                      checkpoint='best', selected_episode=None):
     import imageio.v2 as imageio
     from PIL import Image, ImageDraw
     from stable_baselines3 import PPO
     from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
     run = Path(run)
+    if checkpoint not in ('best', 'latest'):
+        raise ValueError('checkpoint must be best or latest')
     config = load_config(run / 'config.json')
     seed = config['training'].get('video_seed', 20000) if seed is None else seed
     if stage is None:  # Default: the stage the best checkpoint was chosen on.
@@ -63,15 +66,16 @@ def export_best_video(run, output=None, episodes=None, seed=None, stage=None):
         stage = json.loads(best_metrics.read_text()).get('stage', 0) if best_metrics.exists() else 0
     reward_fn = saved_reward(run)
     model_path = run / 'model.xml'
-    normalizer = VecNormalize.load(str(run / 'best_normalization.pkl'),
+    normalizer = VecNormalize.load(str(run / f'{checkpoint}_normalization.pkl'),
                                    DummyVecEnv([lambda: RunningEnv(config, model_path, reward_function=reward_fn)]))
     normalizer.training = False
     normalizer.norm_reward = False
     env = None
     try:
-        policy = PPO.load(run / 'best.zip', device='cpu')
-        records = evaluate(policy, normalizer, config, model_path, reward_fn,
-                           episodes or config['training']['evaluation_episodes'], seed, stage)
+        policy = PPO.load(run / f'{checkpoint}.zip', device='cpu')
+        records = ([selected_episode] if selected_episode is not None else
+                   evaluate(policy, normalizer, config, model_path, reward_fn,
+                            episodes or config['training']['evaluation_episodes'], seed, stage))
         best = max(records, key=episode_score)
         output = Path(output or run / 'best_run.mp4')
         output.parent.mkdir(parents=True, exist_ok=True)
@@ -90,7 +94,7 @@ def export_best_video(run, output=None, episodes=None, seed=None, stage=None):
                 writer.append_data(np.asarray(image))
                 if terminated or truncated:
                     break
-        report = dict(selected=best, candidates=records, checkpoint='best.zip')
+        report = dict(selected=best, candidates=records, checkpoint=f'{checkpoint}.zip')
         output.with_suffix('.json').write_text(json.dumps(report, indent=2))
         print(f'Saved {output}\nSelected episode: {best}', flush=True)
         return report

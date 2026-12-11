@@ -1,0 +1,55 @@
+{
+  "phases": [
+    {
+      "name": "level_0",
+      "stage_index": 0,
+      "track": "straight",
+      "transfer_from": null
+    },
+    {
+      "name": "level_1",
+      "stage_index": 1,
+      "track": "gentle_left",
+      "transfer_from": "level_0"
+    },
+    {
+      "name": "level_2",
+      "stage_index": 2,
+      "track": "s_curve",
+      "transfer_from": "level_1"
+    },
+    {
+      "name": "level_3",
+      "stage_index": 3,
+      "track": "low_steps",
+      "transfer_from": "level_2"
+    },
+    {
+      "name": "level_4",
+      "stage_index": 4,
+      "track": "steps",
+      "transfer_from": "level_3"
+    },
+    {
+      "name": "level_5",
+      "stage_index": 5,
+      "track": "curve_and_steps",
+      "transfer_from": "level_4"
+    },
+    {
+      "name": "hardest_fresh",
+      "stage_index": 5,
+      "track": "curve_and_steps",
+      "transfer_from": null
+    }
+  ],
+  "seeds": [
+    0
+  ],
+  "episodes_per_phase": 10000,
+  "threshold": 0.8,
+  "tail_fraction": 0.1,
+  "transfer": "best evaluation mean distance; earliest checkpoint wins ties; PPO and normalization retained",
+  "progression": "fixed episode budget per level, regardless of success",
+  "comparison": "equal hardest-stage episode budget; curriculum includes additional pretraining"
+}

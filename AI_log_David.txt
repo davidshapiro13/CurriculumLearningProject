@@ -3795,6 +3795,447 @@ I reviewed the files without running your code or tests.
 
 ---------
 
+Prompt:
 
+Can you change it so that there are 4 seeds per run averaged for more accurate results in the grid search?
 
+Response:
 
+Done. Each weight combination now:
+
+- Trains **4 independent seeds**.
+- Evaluates each policy over **20 episodes**.
+- Reports average speed/distance and standard deviation across seeds.
+- Requires all four seeds to finish before ranking.
+
+Still **4 workers total**. Each round now has **64 training runs**, so expect roughly **4× the previous runtime**.
+
+Run as before:
+```bash
+python -m Curriculum_Training_David.search_rounds --round 1
+```
+
+Results go into `Curriculum_Training_David/searches/reward_rounds_4seeds_01/`, keeping old results separate.
+
+I haven’t run your code or tests.
+
+----------
+
+Prompt:
+
+how can I view the best speed and best distance as a video for ROund 2? Also, I want it to always geneerate a video for best speed and best distance in the future
+
+Response:
+
+Added automatic videos for both winners after future rounds finish.
+
+To generate **Round 2’s videos without retraining**, run:
+
+```bash
+python -m Curriculum_Training_David.search_rounds --round 2 --videos-only
+```
+
+Then open them:
+
+```bash
+open Curriculum_Training_David/searches/reward_rounds_4seeds_01/round_2/best_speed.mp4
+open Curriculum_Training_David/searches/reward_rounds_4seeds_01/round_2/best_distance.mp4
+```
+
+Your Round 2 winners are:
+
+| Winner | Fall penalty | Finish bonus | Average |
+|---|---:|---:|---:|
+| Speed | 200 | 1000 | 1.112 m/s |
+| Distance | 200 | 100 | 8.063 m |
+
+Each video shows a representative seed and episode from the winning combination, using the checkpoint scored by the search.
+
+I haven’t run the code or generated the videos myself.
+
+----------
+
+Prompt:
+
+i cant see it from this angle due to the wall
+
+Response:
+
+Changed the camera to an **elevated following view** looking down over the walls. Physics and collisions stay unchanged.
+
+Regenerate Round 2’s videos with:
+
+```bash
+python -m Curriculum_Training_David.search_rounds --round 2 --videos-only
+```
+
+This replaces both winner videos with the new angle. Future videos use it automatically.
+
+I haven’t run or visually verified it.
+
+----------
+
+Prompt:
+
+if I want to calculate time to threshold, is that something I can graph? It seems like its just a number to me...
+
+Response:
+
+Yes—**time to threshold is a single number for each training run**, so your intuition is right. It’s the first point where performance reaches a target, such as a success rate of 80%. You can measure it in environment steps, episodes, or wall-clock time.
+
+You can graph it in two useful ways:
+
+- **On a learning curve:** Plot performance against training steps, draw a horizontal line at the threshold, and mark where each method first crosses it. This shows where the number comes from.
+- **Across methods and runs:** Plot one dot per run’s time to threshold, grouped by curriculum method. Add a median marker or use box plots if you have enough runs. Lower values mean faster learning.
+
+For your curriculum-learning project, I’d show learning curves alongside a small time-to-threshold comparison. The curves show the overall learning behavior; the threshold comparison makes learning speed easier to compare.
+
+Two details matter: define whether reaching the threshold once is enough or whether performance must stay above it for several evaluations, and label runs that never reach it as **“not reached”** rather than assigning them the training budget as if they succeeded.
+
+----------
+
+Prompt:
+
+I now have my reward values I want to use (in config for round_4). I want to try out the time to threshold and asymptoic performance graphs so please set up to run again with this config over 4 runs which will be averaged. Just for the first curriculum level.
+
+Response:
+
+Prepared **four independent runs (seeds 0–3)** using your current config’s rewards, **10,000 episodes each**, on **the first curriculum level only**.
+
+Start from the repository root:
+
+```bash
+source .venv/bin/activate
+python -m Curriculum_Training_David.threshold_experiment run
+```
+
+After training, it automatically generates:
+
+- Averaged learning curves with variability bands.
+- Time to first reach **80% success**, per run.
+- Asymptotic-performance estimates using the **final 10% of training**, averaged across runs.
+
+Outputs: `Curriculum_Training_David/experiments/round_4_threshold_01/`
+
+Two setup/analysis tests passed, including synthetic plot generation. **Training has not started.**
+
+---------
+
+Prompt:
+
+I want only 1 seed to just make sure it works
+
+Response:
+
+Prepared **one seed (seed 0)** with the same rewards, first curriculum level, and 10,000 episodes.
+
+Run:
+
+```bash
+source .venv/bin/activate
+python -m Curriculum_Training_David.threshold_experiment run --output Curriculum_Training_David/experiments/round_4_threshold_single_01 --workers 1
+```
+
+All three plots will generate, without across-seed variability bands. Three tests passed. Training hasn’t started.
+
+--------
+
+Prompt:
+
+Do you have an idea of how much longer it will be?
+
+Response:
+
+It’s at **1,555 / 10,000 episodes (about 16%)**. The latest logged estimate is **23 minutes remaining**; based on recent progress, I’d allow **around 30 minutes**.
+
+That may increase as the humanoid stays upright longer, making each episode take more time. The graphs will generate automatically afterward.
+
+-------
+
+Prompt:
+
+How about now?
+
+Response:
+
+Now at **3,788 / 10,000 episodes (38%)**. The logged ETA is **22 minutes**, but recent progress suggests closer to **30 minutes remaining** as episodes get longer.
+
+Latest evaluation: **0% success**, averaging **1.02 m** traveled.
+
+------
+
+Prompt:
+
+And now?
+
+Response:
+
+Now at **5,764 / 10,000 episodes (58%)**.
+
+The logged ETA is **19 minutes**, but the recent pace suggests **30–40 minutes remaining** because episodes are lasting longer.
+
+Latest evaluation: **9.43 m average distance**, up from 1.02 m previously; still **0% finishing success**.
+
+-------
+
+Prompt:
+
+Ok, while that runs, I want to set up the one that will run through each level of the curriculum, passing the best policy (based on distance) each time. I want a plot for every round of asymptoic performance and time to threshold. Then I want to train a new policy just on the hardest curriculum. I want a seperate graph of asymtpoc performance and time to threshold for that one to compare it with the original agent on that last curroculum (adter going through all the other levels of the curriculum). Have the ability for me to add multiple seeds later but for now, just 1 to keep it fast for testing
+
+Response:
+
+Set up with **one seed**, ready to run:
+
+```bash
+source .venv/bin/activate
+python -m Curriculum_Training_David.curriculum_experiment run
+```
+
+It will:
+
+- Train all **six levels**, for **10,000 episodes each**, transferring each level’s **best-distance checkpoint** and normalization statistics.
+- Generate asymptotic-performance and time-to-80%-success plots for every level.
+- Train a **fresh policy on the hardest level** for 10,000 episodes.
+- Generate separate baseline plots and direct comparisons against the curriculum agent, including total pretraining steps.
+
+For multiple seeds later, prepare a new experiment using `prepare --seeds 4 --output <new-folder>`.
+
+**Five tests passed**, including a tiny real training-and-transfer experiment. The full experiment hasn’t started; your current run is untouched.
+
+---------
+
+Prompt:
+
+What happens if the policy doesnt even get through level 2?
+
+Response:
+
+With the current setup, it **moves to level 3 after 10,000 episodes on level 2**, even if it never finishes level 2. It transfers whichever checkpoint achieved the greatest average distance.
+
+The level-2 threshold plot would show **“not reached”** if it never achieved 80% success. Later levels would still run, though they might struggle too.
+
+That’s because progression currently uses a **fixed training budget**, not a mastery requirement. We could instead require **80% success before advancing**, with a maximum episode budget that stops the curriculum if it cannot pass. That would test mastery-based curriculum learning, but might leave you without a final-level agent to compare against the fresh baseline.
+
+------------
+
+Prompt:
+
+Where we at now with the run?
+
+Response:
+
+At **7,195 / 10,000 episodes (72%)**.
+
+- **Remaining:** roughly **35–40 minutes at the recent pace**. The logged 17-minute ETA uses the faster early episodes and likely underestimates it.
+- **Performance:** averaged **16.07 m** at episode 7,013, then dropped to **4.72 m** at 7,113—still fluctuating, with **0% success** in both evaluations.
+- Plots will generate after training finishes.
+
+-----------
+
+Prompt:
+
+Where are we at now? I gotta head out
+
+Response:
+
+At **8,624 / 10,000 episodes (86%)**. Allow roughly **15–20 more minutes** at the recent pace.
+
+You can leave it running—keep the computer **awake, plugged in, and the terminal open**. It will save the results and generate the plots automatically. The full curriculum experiment won’t start automatically.
+
+----------
+
+Prompt:
+
+We aren't hitting the threshold even on the first round. Is it posslbe we need to increase the episodes or maybe the reward is faulty?
+
+Response:
+
+**Both are possible, but the results suggest unstable learning and potentially misaligned rewards—not an inability to finish.**
+
+The completed run is now in `experiments/best model run`. It finished 10,000 episodes:
+
+- Best evaluation success: **60%**, below your 80% threshold.
+- Best average distance: **19.58 m** on the 20 m track.
+- Final evaluation: **20% success**.
+- Late evaluations fluctuate sharply; most failures are falls, with some timeouts.
+
+Two settings deserve attention:
+
+**The reward strongly rewards staying upright.** Over the final 1,000 training episodes, average upright reward was about **880 per episode**, versus **388 for forward movement**. Finishing adds only **100 once**. That doesn’t prove a bug, but it can favor surviving and collecting rewards over finishing promptly.
+
+**The discount factor is only `gamma=0.95`.** Its effective discount horizon is roughly 20 actions, whereas successful episodes can take hundreds. Dense forward rewards still help, but the distant finish bonus has little direct influence early in an episode.
+
+I’d test these separately before launching the full curriculum:
+
+1. **Longer training with unchanged settings** to see whether success stabilizes.
+2. **A higher gamma, such as 0.99**, with the original budget.
+3. If needed, adjust the balance between progress, upright reward, and finishing.
+
+More episodes might help, but the late performance swings mean I wouldn’t assume that alone will solve it. Also, five evaluation episodes is noisy—use more evaluation episodes to verify whether an apparent improvement is reliable.
+
+------------------
+
+Prompt:
+
+whats the config file I would change?
+
+Response:
+
+Edit **[Curriculum_Training_David/config.py](Curriculum_Training_David/config.py)**.
+
+Relevant settings:
+
+```python
+PPO_GAMMA = 0.99                  # Currently 0.95
+TRAIN_EPISODES = 20000            # Currently 10000
+TRAIN_EVALUATION_EPISODES = 20    # Currently 5
+```
+
+Reward weights are in the same file under `REWARD_`.
+
+**Already-prepared experiments use frozen configs**, so changing this file only affects newly prepared experiments. Change one training setting at a time if you want to identify what helps.
+
+--------------
+
+Prompt:
+
+What do you mean by evaluation episodes?
+
+Response:
+
+**Evaluation episodes are test attempts used to measure the policy’s performance.** The agent doesn’t learn or update its policy during them.
+
+Your setup pauses training roughly every **100 training episodes**, then tests the current policy:
+
+- With **5 evaluation episodes**, finishing 3 times gives **60% success**. Your 80% threshold requires 4 out of 5 finishes.
+- With **20 evaluation episodes**, finishing 16 times gives **80% success**, providing a more reliable estimate.
+
+These tests use a separate, fixed set of random seeds so successive checkpoints face the same starting conditions.
+
+Increasing `TRAIN_EVALUATION_EPISODES` makes the measurements more reliable, but **doesn’t give the agent more training**. It also adds runtime.
+
+--------------
+
+Prompt:
+
+Ok, I want to run it again, how do I do that?
+
+Response:
+
+From the repository root, prepare a **new single-seed experiment** using your current `config.py`, then run it:
+
+```bash
+source .venv/bin/activate
+
+python -m Curriculum_Training_David.threshold_experiment prepare \
+  --seeds 1 \
+  --output Curriculum_Training_David/experiments/threshold_retry_01
+
+python -m Curriculum_Training_David.threshold_experiment run \
+  --output Curriculum_Training_David/experiments/threshold_retry_01 \
+  --workers 1
+```
+
+This trains **a fresh policy on the first level only**, using your updated settings. All three plots generate automatically afterward. Your previous results remain saved.
+
+-------------
+
+Prompt:
+
+Will it be done in an hour? I'm going to bed then
+
+Response:
+
+**I wouldn’t count on it finishing within an hour.** You have 10,000 training episodes and now **20 evaluation episodes instead of 5**, which adds testing time. I don’t see a log for the new run yet.
+
+You can let it run overnight: keep the computer plugged in and awake, with the terminal open. Results and plots save automatically.
+
+Also, your config currently says **`PPO_GAMMA = 0.90`**. If you intended to test the higher discount factor we discussed, change it to **`0.99` before preparing the experiment**.
+
+------
+
+Prompt:
+
+any way to speed it up?
+
+Response:
+
+Yes. For a quicker test, **evaluate less often and reduce the training budget**:
+
+```python
+TRAIN_EPISODES = 5000
+TRAIN_EVALUATE_EVERY_EPISODES = 500
+TRAIN_EVALUATION_EPISODES = 10
+```
+
+This halves the training episodes and reduces evaluation work substantially. You’ll still get all three plots, but threshold timing will be less precise, and 5,000 episodes may be too short to learn reliably.
+
+If you want to preserve the full training opportunity, keep **10,000 episodes** and change only the evaluation settings.
+
+Prepare a **new experiment folder** after editing—existing prepared runs won’t pick up the changes. Neither option guarantees completion within an hour.
+
+--------
+
+Prompt:
+
+Can you add a progress printout as it runs?
+
+Response:
+
+Added live terminal progress for both experiment runners. It shows:
+
+- Episode count, training steps, and approximate ETA about every 15 seconds.
+- Success rate and distance after each evaluation.
+- Seed and curriculum level labels.
+
+Full logs still save to disk. Streaming and log capture checks passed.
+
+Use your usual run command. For an **already-running** retry, view its progress in another terminal:
+
+```bash
+tail -f Curriculum_Training_David/experiments/threshold_retry_01/seed_0.log
+```
+
+-----------
+
+Prompt:
+
+I think it did worse with the higher gamma. It only started perfomring better in the final 1000
+
+Response:
+
+That suggests **slower learning with the higher gamma**, but the improvement in the final 1,000 episodes means it may still have been learning when the budget ended. It doesn’t yet tell us whether its eventual performance would be better or worse.
+
+For your project, those are separate findings:
+
+- **Time to threshold:** higher gamma may take longer—or fail to reach it within the budget.
+- **Final performance:** improvement near the end means the final-10% average shouldn’t be interpreted as a settled asymptote.
+
+I’d keep the lower-gamma run as your baseline and compare both at the **same training budget**. A longer higher-gamma run could test whether the late improvement continues, but one seed isn’t enough to attribute the difference confidently to gamma.
+
+Also, confirm the saved run’s `config.json` actually contains the intended gamma; prepared experiments retain their original settings.
+
+-----------
+
+Prompt:
+
+How can I generate videos of each of the rounds I ran?
+
+Response:
+
+From the repository root, run this to generate videos for **all six curriculum levels and the fresh hardest-level policy**:
+
+```bash
+source .venv/bin/activate
+
+for phase in level_0 level_1 level_2 level_3 level_4 level_5 hardest_fresh; do
+  python -m Curriculum_Training_David video \
+    --run "Curriculum_Training_David/experiments/curriculum_comparison_02/$phase/seed_0"
+done
+```
+
+Each video saves as **`best_run.mp4`** inside that phase’s `seed_0` folder.
+
+These use each phase’s **best-distance checkpoint** and select its best episode from several test attempts—so they show best-case behavior, not average performance. No retraining is needed.
+
+----------

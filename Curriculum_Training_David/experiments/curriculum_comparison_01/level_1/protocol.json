@@ -1,0 +1,10 @@
+{
+  "seeds": [
+    0
+  ],
+  "episodes": 10000,
+  "threshold": 0.8,
+  "tail_fraction": 0.1,
+  "threshold_rule": "first evaluation success >= threshold",
+  "source_config": "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Curriculum_Training_David/experiments/curriculum_comparison_01/level_1_config.json"
+}

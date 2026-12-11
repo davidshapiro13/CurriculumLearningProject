@@ -1,0 +1,87 @@
+{
+  "environment": {
+    "finish_distance": 20.0,
+    "max_episode_steps": 1000,
+    "frame_skip": 5,
+    "reset_noise": 0.01,
+    "gait_frequency_hz": 1.4,
+    "observation_mode": "stock",
+    "control_mode": "native",
+    "reset_style": "state_noise",
+    "track_width": 3.0,
+    "terrain_center": [
+      20.0,
+      0.0
+    ],
+    "terrain_half_size": [
+      25.0,
+      25.0
+    ],
+    "terrain_cell": 0.05,
+    "terrain_max_height": 2.0
+  },
+  "rewards": {
+    "fall_penalty": 200.0,
+    "wall_contact_penalty": 200.0,
+    "finish_bonus": 100.0,
+    "upright_weight": 5.0,
+    "standing_height": 1.4,
+    "height_tolerance": 0.15,
+    "effort_cost": 0.2,
+    "forward_velocity_weight": 1.25,
+    "contact_cost": 5e-07,
+    "contact_cost_cap": 10.0,
+    "torso_heading_weight": 0.5,
+    "pelvis_heading_weight": 0.5,
+    "foot_heading_weight": 0.25,
+    "forward_reach_weight": 0.5,
+    "forward_reach_meters": 0.35,
+    "forward_reach_clearance": 0.03,
+    "forward_reach_speed": 0.5,
+    "forward_reach_swing_speed": 1.0,
+    "forward_reach_min_up": 0.8
+  },
+  "ppo": {
+    "learning_rate": 3.56987e-05,
+    "n_steps": 512,
+    "batch_size": 256,
+    "n_epochs": 5,
+    "gamma": 0.95,
+    "gae_lambda": 0.9,
+    "clip_range": 0.3,
+    "ent_coef": 0.00238306,
+    "vf_coef": 0.431892,
+    "max_grad_norm": 2.0,
+    "hidden_layers": [
+      256,
+      256
+    ],
+    "log_std_init": -2.0,
+    "activation": "relu",
+    "ortho_init": false
+  },
+  "training": {
+    "seed": 2,
+    "torch_threads": 1,
+    "evaluate_every_episodes": 100,
+    "evaluation_episodes": 5,
+    "evaluation_seed": 10000,
+    "episodes": 10000,
+    "video_seed": 20000
+  },
+  "curriculum": {
+    "stages": [
+      {
+        "name": "straight",
+        "walls": 1.5
+      }
+    ],
+    "advance": "success",
+    "success_threshold": 0.8,
+    "min_episodes": 500,
+    "episodes_per_stage": 2000,
+    "replay_fraction": 0.0,
+    "start_stage": 0,
+    "evaluate_earlier": false
+  }
+}

@@ -342,7 +342,17 @@ class RunningEnv(gym.Env):
             return None
         if self.renderer is None:
             self.renderer = mujoco.Renderer(self.model, width=640, height=480)
-        self.renderer.update_scene(self.data, camera='track')
+        # Elevated follow view looks over the side walls, including at foot level.
+        # This camera affects only rendering, never observations or collisions.
+        camera = mujoco.MjvCamera()
+        mujoco.mjv_defaultCamera(camera)
+        camera.type = mujoco.mjtCamera.mjCAMERA_FREE
+        camera.lookat[:] = self.data.body('torso').xpos
+        camera.lookat[2] = max(0.7, float(camera.lookat[2]) - 0.3)
+        camera.distance = 5.5
+        camera.azimuth = 90
+        camera.elevation = -65
+        self.renderer.update_scene(self.data, camera=camera)
         self.draw_track_markers(self.renderer.scene)
         return self.renderer.render()
 

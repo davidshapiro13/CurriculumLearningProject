@@ -11,7 +11,8 @@ from .evaluation import evaluate, summarize, policy_score, saved_reward
 from .settings import load_config, DEFAULT_CONFIG
 
 
-def train(episodes=None, config_path=DEFAULT_CONFIG, run=None):
+def train(episodes=None, config_path=DEFAULT_CONFIG, run=None, initialize_from=None,
+          best_by_distance=False):
     config = load_config(config_path)
     episodes = config['training'].get('episodes', 10000) if episodes is None else episodes
     if episodes <= 0:
@@ -47,13 +48,24 @@ def train(episodes=None, config_path=DEFAULT_CONFIG, run=None):
     initial_std = ppo.pop('log_std_init')
     activation = {'relu': torch.nn.ReLU, 'tanh': torch.nn.Tanh}[ppo.pop('activation', 'tanh')]
     ortho_init = ppo.pop('ortho_init', True)
-    env = VecNormalize(DummyVecEnv([lambda: RunningEnv(config, model_path, reward_function=reward_fn)]),
-                       gamma=ppo['gamma'])
+    raw_env = DummyVecEnv([lambda: RunningEnv(config, model_path, reward_function=reward_fn)])
+    if initialize_from is None:
+        env = VecNormalize(raw_env, gamma=ppo['gamma'])
+    else:
+        initialize_from = Path(initialize_from).resolve()
+        env = VecNormalize.load(str(initialize_from / 'best_normalization.pkl'), raw_env)
+        env.training = True
+        env.norm_reward = True
+    manifest.update(initialize_from=str(initialize_from) if initialize_from else None,
+                    checkpoint_selection='distance' if best_by_distance else 'curriculum_score')
     curriculum = config['curriculum']
     stage_names = [stage.get('name', f'stage {index}') for index, stage in enumerate(curriculum['stages'])]
     policy = PPO('MlpPolicy', env, seed=config['training']['seed'], device='cpu', verbose=0,
                  policy_kwargs=dict(net_arch=dict(pi=hidden, vf=hidden), log_std_init=initial_std,
                                     activation_fn=activation, ortho_init=ortho_init), **ppo)
+    if initialize_from is not None:
+        policy = PPO.load(initialize_from / 'best.zip', env=env, device='cpu')
+        policy.set_random_seed(config['training']['seed'])
 
     class EpisodeCallback(BaseCallback):
         def __init__(self):
@@ -105,7 +117,7 @@ def train(episodes=None, config_path=DEFAULT_CONFIG, run=None):
                           earlier_episodes=[r for stage in stages if stage != self.stage for r in stage_records[stage]])
             with (run / 'evaluations.jsonl').open('a') as output:
                 output.write(json.dumps(record) + '\n')
-            score = policy_score(metrics, self.stage)
+            score = (metrics['distance'],) if best_by_distance else policy_score(metrics, self.stage)
             if self.best_score is None or score > self.best_score:
                 self.best_score = score
                 self.save_pair('best')

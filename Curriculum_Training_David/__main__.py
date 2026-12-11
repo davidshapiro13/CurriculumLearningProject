@@ -11,6 +11,8 @@ def main():
     training.add_argument('--episodes', type=int, help='Overrides TRAIN_EPISODES in config.py')
     training.add_argument('--config', type=Path, default=DEFAULT_CONFIG)
     training.add_argument('--run', type=Path, help='New output directory; default is a timestamped runs/ folder')
+    training.add_argument('--initialize-from', type=Path, help='Load best policy and normalization from this run')
+    training.add_argument('--best-by-distance', action='store_true')
     training.add_argument('--video', action='store_true', help='Export best episode after training')
     video = sub.add_parser('video')
     video.add_argument('--run', type=Path, required=True)
@@ -24,7 +26,7 @@ def main():
         parser.error('--episodes must be positive')
     if args.command == 'train':
         from .train import train
-        run = train(args.episodes, args.config, args.run)
+        run = train(args.episodes, args.config, args.run, args.initialize_from, args.best_by_distance)
         if args.video:
             from .evaluation import export_best_video
             export_best_video(run)
