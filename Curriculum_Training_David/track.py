@@ -23,6 +23,7 @@ STAGE_KEYS = {'name', 'length', 'width', 'path', 'terrain', 'walls'}
 FEATURES = {
     # type: (required parameters, optional parameters with defaults)
     'steps': ({'start', 'count', 'rise', 'run'}, dict(top=1.0, down=True)),
+    'down_steps': ({'start', 'count', 'rise', 'run'}, {}),
     'hurdle': ({'at', 'height'}, dict(depth=0.1)),
     'block': ({'start', 'length', 'height'}, {}),
     'ramp': ({'start', 'length', 'rise'}, dict(top=None, down=False)),
@@ -208,6 +209,11 @@ def _check_feature(track, feature):
     for key in ('count', 'rise', 'run', 'height', 'length', 'depth'):
         if key in f and f[key] <= 0:
             raise ValueError(f'Track {track}: {kind}.{key} must be positive')
+    if kind == 'down_steps':
+        if not isinstance(f['count'], int) or isinstance(f['count'], bool):
+            raise ValueError('down_steps.count must be a positive integer')
+        if f['start'] <= 0:
+            raise ValueError('down_steps.start must be positive to provide a starting platform')
     return f
 
 
@@ -218,6 +224,10 @@ def _feature_height(f, s):
     if kind == 'block':
         return np.where((s >= f['start']) & (s < f['start'] + f['length']), f['height'], 0.0)
     u = s - f['start']
+    if kind == 'down_steps':
+        # Platform extends behind the start; first drop occurs at start.
+        drops = np.maximum(np.floor(u / f['run']) + 1, 0)
+        return np.maximum(f['count'] - drops, 0) * f['rise']
     if kind == 'steps':
         rise, run, count = f['rise'], f['run'], int(f['count'])
         up = count * run

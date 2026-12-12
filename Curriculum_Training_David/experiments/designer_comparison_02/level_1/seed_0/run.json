@@ -1,0 +1,24 @@
+{
+  "requested_episodes": 10000,
+  "completed_episodes": 10000,
+  "training_steps": 3590873,
+  "versions": {
+    "gymnasium": "1.4.0",
+    "mujoco": "3.17.0",
+    "stable_baselines3": "2.9.2",
+    "torch": "2.14.1"
+  },
+  "initialize_from": "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Curriculum_Training_David/experiments/designer_comparison_02/level_0/seed_0",
+  "checkpoint_selection": "distance",
+  "optimizer_epochs": 49435,
+  "status": "completed",
+  "curriculum_stage": 0,
+  "stage_history": [
+    {
+      "stage": 0,
+      "track": "gentle_left",
+      "episode": 0,
+      "steps": 0
+    }
+  ]
+}

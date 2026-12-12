@@ -1,0 +1,153 @@
+"""Fixed-budget curriculum transfers versus fresh hardest-track training."""
+import argparse
+import copy
+import json
+from pathlib import Path
+import sys
+
+from .settings import DEFAULT_CONFIG, load_config
+from .progress import run_logged
+from .threshold_experiment import prepare as prepare_phase, report as report_phase
+
+DEFAULT_OUTPUT = Path(__file__).parent / 'experiments' / 'curriculum_comparison_01'
+
+
+def prepare(output, config_path=DEFAULT_CONFIG, episodes=None, seeds=1, threshold=None):
+    config = load_config(config_path)
+    budget = config['training']['episodes'] if episodes is None else episodes
+    target = config['curriculum']['success_threshold'] if threshold is None else threshold
+    if seeds < 1 or budget < 1 or not 0 < target <= 1:
+        raise ValueError('Positive seeds/episodes and threshold in (0, 1] required')
+    output.mkdir(parents=True, exist_ok=False)
+    (output / 'baseline.json').write_text(json.dumps(config, indent=2))
+    phases = []
+    stages = config['curriculum']['stages']
+    for index, stage in enumerate(stages):
+        phases.append(dict(name=f'level_{index}', stage_index=index, track=stage.get('name', str(index)),
+                           transfer_from=f'level_{index - 1}' if index else None))
+    phases.append(dict(name='hardest_fresh', stage_index=len(stages) - 1,
+                       track=phases[-1]['track'], transfer_from=None))
+    for phase in phases:
+        selected = copy.deepcopy(config)
+        selected['curriculum'].update(stages=[stages[phase['stage_index']]], start_stage=0)
+        path = output / f'{phase["name"]}_config.json'
+        path.write_text(json.dumps(selected, indent=2))
+        prepare_phase(output / phase['name'], path, budget, target, seeds)
+    protocol = dict(phases=phases, seeds=list(range(config['training']['seed'], config['training']['seed'] + seeds)),
+                    episodes_per_phase=budget, threshold=target, tail_fraction=.1,
+                    transfer='best evaluation mean distance; earliest checkpoint wins ties; PPO and normalization retained',
+                    progression='fixed episode budget per level, regardless of success',
+                    comparison='equal hardest-stage episode budget; curriculum includes additional pretraining')
+    (output / 'protocol.json').write_text(json.dumps(protocol, indent=2))
+    print(f'Prepared {len(phases)} phases × {seeds} seed(s) in {output}')
+    return protocol
+
+
+def comparison(output):
+    import numpy as np
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+
+    protocol = json.loads((output / 'protocol.json').read_text())
+    phases = protocol['phases']
+    groups = [phases[-2]['name'], 'hardest_fresh']
+    labels = ['Curriculum → hardest', 'Fresh hardest']
+    summaries = [json.loads((output / name / 'summary.json').read_text()) for name in groups]
+    rows = []
+    for name, summary in zip(groups, summaries):
+        for row in summary['seeds']:
+            seed = row['seed']
+            prior_steps = sum(json.loads((output / p['name'] / f'seed_{seed}' / 'run.json').read_text())['training_steps']
+                              for p in phases[:-2]) if name != 'hardest_fresh' else 0
+            budget = json.loads((output / name / f'seed_{seed}' / 'run.json').read_text())['training_steps']
+            rows.append(dict(method=name, **row, pretraining_steps=prior_steps, hardest_training_steps=budget,
+                             total_training_steps=prior_steps + budget,
+                             total_threshold_steps=None if row['threshold_steps'] is None else prior_steps + row['threshold_steps']))
+    (output / 'comparison.json').write_text(json.dumps(dict(protocol=protocol, results=rows), indent=2))
+    fig, axes = plt.subplots(1, 3, figsize=(12, 4))
+    for ax, metric in zip(axes, ('success', 'distance', 'reward')):
+        for i, summary in enumerate(summaries):
+            values = [r[f'tail_{metric}'] for r in summary['seeds']]
+            ax.scatter([i] * len(values), values)
+            if len(values) > 1:
+                ax.errorbar(i, np.mean(values), yerr=np.std(values, ddof=1), fmt='ks', capsize=5)
+        ax.set_xticks([0, 1], labels, fontsize=8)
+        ax.set_title(metric)
+        ax.set_xlim(-.5, 1.5)
+    fig.suptitle('Hardest track: final 10% performance (dots = seeds; mean ± SD if multiple)')
+    fig.tight_layout()
+    fig.savefig(output / 'comparison_asymptotic_performance.png', dpi=160)
+    plt.close(fig)
+    fig, axes = plt.subplots(1, 2, figsize=(11, 5))
+    for ax, key, budget_key, title in zip(axes, ('threshold_steps', 'total_threshold_steps'),
+            ('hardest_training_steps', 'total_training_steps'), ('Hardest-level steps only', 'Including all curriculum pretraining')):
+        for i, name in enumerate(groups):
+            selected = [r for r in rows if r['method'] == name]
+            reached = [r[key] for r in selected if r[key] is not None]
+            for row in selected:
+                value = row[key]
+                ax.scatter(i, row[budget_key] if value is None else value, marker='x' if value is None else 'o')
+                if value is None:
+                    ax.annotate(f'Seed {row["seed"]}: not reached', (i, row[budget_key]),
+                                xytext=(0, 7), textcoords='offset points', ha='center', fontsize=8)
+            if reached:
+                ax.scatter(i, np.mean(reached), marker='_', s=300, color='black')
+        ax.set_xticks([0, 1], labels)
+        ax.set_xlim(-.65, 1.65)
+        ax.margins(y=.25)
+        ax.set_title(title)
+        ax.set_ylabel('Environment steps')
+    fig.suptitle(f'Time to {protocol["threshold"]:.0%} success; black mark = reached-only mean')
+    fig.tight_layout()
+    fig.savefig(output / 'comparison_time_to_threshold.png', dpi=160)
+    plt.close(fig)
+
+
+def run(output):
+    protocol = json.loads((output / 'protocol.json').read_text())
+    # Reject partial reruns before launching any work.
+    if any((output / p['name'] / f'seed_{s}').exists() for p in protocol['phases'] for s in protocol['seeds']):
+        raise ValueError('Run folders already exist. Prepare a new output directory; interrupted runs are not resumable.')
+    for phase in protocol['phases']:
+        directory = output / phase['name']
+        for seed in protocol['seeds']:
+            command = [sys.executable, '-u', '-m', 'Curriculum_Training_David', 'train',
+                       '--config', str(directory / f'config_seed_{seed}.json'),
+                       '--run', str(directory / f'seed_{seed}'), '--best-by-distance']
+            if phase['transfer_from']:
+                command += ['--initialize-from', str(output / phase['transfer_from'] / f'seed_{seed}')]
+            print(f'Training {phase["name"]} ({phase["track"]}), seed {seed}', flush=True)
+            code = run_logged(command, directory / f'seed_{seed}.log',
+                              f'{phase["name"]} / seed {seed}')
+            if code:
+                raise RuntimeError(f'Training failed; inspect {directory}/seed_{seed}.log')
+            manifest = json.loads((directory / f'seed_{seed}' / 'run.json').read_text())
+            if manifest['status'] != 'completed':
+                raise RuntimeError('Training interrupted; stopping curriculum')
+        report_phase(directory)
+    comparison(output)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('command', choices=('prepare', 'run', 'report'))
+    parser.add_argument('--output', type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument('--config', type=Path, default=DEFAULT_CONFIG)
+    parser.add_argument('--episodes', type=int, help='Training episodes per level and for the fresh baseline')
+    parser.add_argument('--seeds', type=int, default=1)
+    parser.add_argument('--threshold', type=float)
+    args = parser.parse_args()
+    if args.command == 'prepare':
+        prepare(args.output, args.config, args.episodes, args.seeds, args.threshold)
+    elif args.command == 'run':
+        run(args.output)
+    else:
+        protocol = json.loads((args.output / 'protocol.json').read_text())
+        for phase in protocol['phases']:
+            report_phase(args.output / phase['name'])
+        comparison(args.output)
+
+
+if __name__ == '__main__':
+    main()

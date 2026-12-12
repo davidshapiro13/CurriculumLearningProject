@@ -4239,3 +4239,396 @@ Each video saves as **`best_run.mp4`** inside that phase’s `seed_0` folder.
 These use each phase’s **best-distance checkpoint** and select its best episode from several test attempts—so they show best-case behavior, not average performance. No retraining is needed.
 
 ----------
+
+Prompt:
+
+How would I set the way the environement in the curriculum looks? Like in this if I want say narrower walls or more steps, etc
+
+Response:
+
+Edit **`CURRICULUM_STAGES`** in [config.py](</Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Curriculum_Training_David/config.py>).
+
+Each entry defines one level. For example:
+
+```python
+dict(
+    name='steps',
+    width=2.0,       # Corridor width: brings the side walls closer together
+    walls=1.5,       # Wall height
+    terrain=[
+        dict(
+            type='steps',
+            start=6,    # Stairs begin 6 m along the track
+            count=6,    # Number of ascending steps
+            rise=0.08,  # Height of each step: 8 cm
+            run=0.5,    # Depth of each step: 50 cm
+        )
+    ],
+),
+```
+
+The main settings are:
+
+| Setting | Changes |
+|---|---|
+| `width` | Corridor width for that level |
+| `walls` | Wall height; `0` removes walls |
+| `length` | Distance required to finish |
+| Steps `count` | Number of ascending steps |
+| Steps `rise` | Height of each step |
+| Steps `run` | Depth of each step |
+| Steps `start` | Where the stairs begin |
+
+**`ENV_TRACK_WIDTH`** sets the default width for levels without their own `width`. Make sure longer staircases fit within the track’s length.
+
+To preview your changes without training:
+
+```bash
+source .venv/bin/activate
+python -m Curriculum_Training_David.preview_curriculum
+```
+
+This saves images of every level and an overview under `Curriculum_Training_David/previews/`.
+
+After editing, **prepare a new experiment** to use the changed environments. Existing prepared experiments and saved runs retain their original configurations.
+
+------------
+
+Prompt:
+
+make a new folder or something based on the one I was wokring on where I can make new environemtns... And I want an easy to generate an image of it so I can visualize. In the visual, I dont want checkered floor cuz so hard to see.
+
+Response:
+
+Created **`Environment_Designer/`** based on your current curriculum.
+
+- Edit **`Environment_Designer/config.py`**, especially `CURRICULUM_STAGES`, to change walls, widths, stairs, and paths.
+- Double-click **`Environment_Designer/Preview.command`** to generate and open images.
+- Previews use a **plain floor without checkers**, with an elevated detail view to see over the walls.
+
+Or run:
+
+```bash
+python -m Environment_Designer.preview
+```
+
+For just one level:
+
+```bash
+python -m Environment_Designer.preview --stage 4
+```
+
+I generated all six previews and visually checked the stairs. Images save under `Environment_Designer/previews/`.
+
+---------
+
+Prompt:
+
+how can I make there be two sets of stairs?
+
+Response:
+
+In **`Environment_Designer/config.py`**, put two `steps` entries in the level’s `terrain` list:
+
+```python
+dict(
+    name='two_staircases',
+    width=3.0,
+    walls=1.5,
+    length=25,
+    terrain=[
+        dict(type='steps', start=5, count=4,
+             rise=0.08, run=0.5, top=1.0, down=True),
+
+        dict(type='steps', start=14, count=4,
+             rise=0.08, run=0.5, top=1.0, down=True),
+    ],
+),
+```
+
+This creates two separate staircases starting at **5 m** and **14 m**. Each goes up four steps, crosses a landing, then comes back down.
+
+Leave enough space between them for the ascent, landing, and descent. Then double-click **`Preview.command`** to see the result.
+
+-----------
+
+Prompt:
+
+What is turn and radius?
+
+Response:
+
+What is turn and radius?
+
+-----------
+
+Prompt:
+
+Why is it not turning properly for s curve?
+
+Response:
+
+Your **track ends before the second turn starts**.
+
+Your S-curve has:
+
+```python
+dict(straight=3),
+dict(turn=60, radius=30),
+dict(turn=-60, radius=30),
+```
+
+Each 60° turn with a 30 m radius takes about **31.4 m** of path. The complete S therefore needs **65.8 m**, but your track is only **20 m** long.
+
+For an S that fits within 20 m, try:
+
+```python
+dict(
+    name='s_curve',
+    width=2.0,
+    walls=1.5,
+    length=20,
+    path=[
+        dict(straight=3),
+        dict(turn=60, radius=7),
+        dict(turn=-60, radius=7),
+    ],
+),
+```
+
+That completes both turns by about **17.7 m**. Apply the same path change to `s_curve_and_steps`, then regenerate the previews.
+
+Also, your **`gentle_right` currently uses `turn=60`**, which turns left. Use **`turn=-60`** for right.
+
+---------
+
+Prompt:
+
+Make it 15 meters of track rather than 20...
+
+Response:
+
+Changed `Environment_Designer/config.py` to **15 meters** for all tracks and validated the config.
+
+Double-click `Preview.command` to regenerate the images.
+
+--------
+
+Prompt:
+
+I want to run an agent over this curriculumlike I did wit hthe curriculum comparison. How long will it take do you think?
+
+Response:
+
+I’d budget **about 18 hours—roughly 14–22 hours** for one seed, including the fresh hardest-level comparison.
+
+Your designer config currently has:
+
+- **7 curriculum levels × 15,000 episodes**
+- **15,000 episodes** for the fresh hardest-level policy
+- **120,000 training episodes total**, plus evaluations
+
+Your previous comparison took approximately **21 hours**, based on saved file timestamps. Scaling its episode count gives about **18 hours** here, though shorter tracks and different failure rates will affect that.
+
+To run this design:
+
+```bash
+source .venv/bin/activate
+
+python -m Curriculum_Training_David.curriculum_experiment prepare \
+  --config Environment_Designer/config.py \
+  --seeds 1 \
+  --output Curriculum_Training_David/experiments/designer_comparison_01
+
+python -m Curriculum_Training_David.curriculum_experiment run \
+  --output Curriculum_Training_David/experiments/designer_comparison_01
+```
+
+**Before preparing:** `gentle_right` still has `turn=30`, which turns left. Change it to `turn=-30` if you want a right turn.
+
+----------
+
+Prompt:
+
+is it going to print progres?
+
+Response:
+
+Yes. It prints **episodes completed, training steps, and approximate time remaining about every 15 seconds**, labeled by level and seed.
+
+After each evaluation, it also prints **success rate, average distance, and reward**. Full logs save in each level’s folder.
+
+---------
+
+Prompt:
+
+I dont see it....
+
+Response:
+
+It **is running and logging progress**—level 0 is at **1,036 / 10,000 episodes**. The prepared budget is 10,000 per level.
+
+Progress should appear in the terminal where you launched `run`. To watch it in another terminal, run:
+
+```bash
+tail -f Curriculum_Training_David/experiments/designer_comparison_01/level_0/seed_0.log
+```
+
+Pressing **Ctrl-C in this log-viewing terminal** stops watching without stopping training.
+
+---------
+
+Prompt:
+
+why is the ditance so much lower than last time? there should be no changes on the straight path.
+
+Response:
+
+The saved configs show that **the straight track did change**:
+
+| Setting | Previous comparison | Current designer run |
+|---|---:|---:|
+| Corridor width | **3 m** | **2 m** |
+| Finish distance | 20 m | 15 m |
+| Training budget per level | 20,000 episodes | 10,000 episodes |
+
+The **narrower corridor changes the task**, even though it remains straight. Reward settings, PPO settings, seed, and environment code are identical.
+
+The current run is genuinely learning more slowly: around episode 5,000, it averaged **0.88 m**, versus **3.54 m** previously. But I can’t attribute that entirely to wall width from one run—wall-hit rates around episodes 7,000–8,000 were nearly identical.
+
+To restore the previous straight-track width, change its entry in `Environment_Designer/config.py` to:
+
+```python
+dict(name='straight', width=3.0, walls=1.5),
+```
+
+That would apply to a **newly prepared experiment**, not the running one. Keeping the 15 m finish would still make it a slightly different task.
+
+----------
+
+Prompt:
+
+how do I show the video?
+
+Response:
+
+To generate and open a video of the **current straight-level agent**, run from the repository root:
+
+```bash
+source .venv/bin/activate
+
+python -m Curriculum_Training_David video \
+  --run Curriculum_Training_David/experiments/designer_comparison_01/level_0/seed_0
+
+open Curriculum_Training_David/experiments/designer_comparison_01/level_0/seed_0/best_run.mp4
+```
+
+This uses the saved **best-distance checkpoint**. For another level, replace `level_0` with `level_1`, etc.
+
+-----------
+
+Prompt:
+
+I wanted to do it for comparision 2
+
+Response:
+
+For **curriculum comparison 2**, run:
+
+```bash
+source .venv/bin/activate
+
+python -m Curriculum_Training_David video \
+  --run Curriculum_Training_David/experiments/curriculum_comparison_02/level_0/seed_0
+
+open Curriculum_Training_David/experiments/curriculum_comparison_02/level_0/seed_0/best_run.mp4
+```
+
+Replace `level_0` with `level_1` through `level_5`, or `hardest_fresh`, to watch another phase.
+
+-----------
+
+Prompt:
+
+I meant designer comparison 2
+
+Response:
+
+Use **`designer_comparison_02`**:
+
+```bash
+source .venv/bin/activate
+
+python -m Curriculum_Training_David video \
+  --run Curriculum_Training_David/experiments/designer_comparison_02/level_0/seed_0
+
+open Curriculum_Training_David/experiments/designer_comparison_02/level_0/seed_0/best_run.mp4
+```
+
+Replace `level_0` with the level you want, or `hardest_fresh` for the baseline.
+
+--------
+
+Prompt:
+
+```bash
+I want to train it on just going down stairs, how would I represent that?
+```
+
+Response:
+
+For descending-only stairs, the agent needs to **start on a raised platform**, walk forward, then step down to ground level.
+
+Your current terrain code doesn’t support that directly:
+
+- `down=True` means **go up, cross a landing, then come down**.
+- Negative `rise` values aren’t allowed.
+- The starting height would also need adjusting so the agent spawns on the platform.
+
+We’d need to add a descending-only option. For example, this **proposed syntax—not currently supported—**could describe it:
+
+```python
+dict(
+    name='down_stairs',
+    width=3.0,
+    walls=1.5,
+    terrain=[
+        dict(type='down_steps', start=3, count=4, rise=0.08, run=0.5),
+    ],
+),
+```
+
+That would start the agent on a **32 cm-high platform**, with four descending steps beginning **3 m along the track**.
+
+---------
+
+Prompt:
+
+yeah, add support for that
+
+Response:
+
+Added **`down_steps`** support. Use this in a level’s `terrain` list:
+
+```python
+dict(type='down_steps', start=3, count=4, rise=0.08, run=0.5)
+```
+
+The agent automatically starts on a **32 cm platform**, then descends four steps starting at 3 m.
+
+Preview the ready-made example:
+
+```bash
+python -m Environment_Designer.preview --config Environment_Designer/down_stairs.py
+```
+
+I verified the rendered preview and both new tests passed. The existing suite had two failures from outdated reward-value expectations.
+
+----------
+
+Prompt:
+
+I also need one that's just up and then flat acorss so it learns both skills seperately
+
+Response:
+

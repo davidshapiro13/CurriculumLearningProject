@@ -1,0 +1,93 @@
+{
+  "protocol": {
+    "phases": [
+      {
+        "name": "level_0",
+        "stage_index": 0,
+        "track": "straight",
+        "transfer_from": null
+      },
+      {
+        "name": "level_1",
+        "stage_index": 1,
+        "track": "gentle_left",
+        "transfer_from": "level_0"
+      },
+      {
+        "name": "level_2",
+        "stage_index": 2,
+        "track": "steps",
+        "transfer_from": "level_1"
+      },
+      {
+        "name": "level_3",
+        "stage_index": 3,
+        "track": "gentle_right",
+        "transfer_from": "level_2"
+      },
+      {
+        "name": "level_4",
+        "stage_index": 4,
+        "track": "two_steps",
+        "transfer_from": "level_3"
+      },
+      {
+        "name": "level_5",
+        "stage_index": 5,
+        "track": "s_curve",
+        "transfer_from": "level_4"
+      },
+      {
+        "name": "level_6",
+        "stage_index": 6,
+        "track": "s_curve_and_steps",
+        "transfer_from": "level_5"
+      },
+      {
+        "name": "hardest_fresh",
+        "stage_index": 6,
+        "track": "s_curve_and_steps",
+        "transfer_from": null
+      }
+    ],
+    "seeds": [
+      0
+    ],
+    "episodes_per_phase": 10000,
+    "threshold": 0.8,
+    "tail_fraction": 0.1,
+    "transfer": "best evaluation mean distance; earliest checkpoint wins ties; PPO and normalization retained",
+    "progression": "fixed episode budget per level, regardless of success",
+    "comparison": "equal hardest-stage episode budget; curriculum includes additional pretraining"
+  },
+  "results": [
+    {
+      "method": "level_6",
+      "seed": 0,
+      "threshold_steps": null,
+      "threshold_episodes": null,
+      "tail_evaluations": 11,
+      "tail_success": 0.0,
+      "tail_distance": 1.865605006922542,
+      "tail_reward": 484.12903873323705,
+      "pretraining_steps": 16330574,
+      "hardest_training_steps": 2047744,
+      "total_training_steps": 18378318,
+      "total_threshold_steps": null
+    },
+    {
+      "method": "hardest_fresh",
+      "seed": 0,
+      "threshold_steps": null,
+      "threshold_episodes": null,
+      "tail_evaluations": 11,
+      "tail_success": 0.0,
+      "tail_distance": 1.0502054035972328,
+      "tail_reward": 666.9190066742731,
+      "pretraining_steps": 0,
+      "hardest_training_steps": 1519378,
+      "total_training_steps": 1519378,
+      "total_threshold_steps": null
+    }
+  ]
+}

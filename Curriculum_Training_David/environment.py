@@ -268,6 +268,8 @@ class RunningEnv(gym.Env):
         # Stage is drawn last so seeded starting poses match the stock environment.
         stage = (options or {}).get('stage')
         self.use_track(self.choose_stage() if stage is None else int(stage))
+        # Preserve the normal standing clearance when the track starts raised.
+        self.data.qpos[2] += float(self.ground_height(self.data.qpos[:2]))
         self.previous_action[:] = 0
         self.steps = 0
         self.done = False

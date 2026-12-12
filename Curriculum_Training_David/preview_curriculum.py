@@ -53,7 +53,7 @@ def render_view(env, renderer, camera, title):
     return image
 
 
-def stage_image(env, index, seed):
+def stage_image(env, index, seed, detail_elevation=None):
     env.reset(seed=seed, options={'stage': index})
     # Create the renderer AFTER reset: the selected stage rewrites the heightfield.
     env.model.vis.global_.offwidth = WIDTH
@@ -69,7 +69,7 @@ def stage_image(env, index, seed):
     if features:
         feature = features[0]
         start = float(feature.get('start', feature.get('at', 0)))
-        if feature['type'] == 'steps':
+        if feature['type'] in ('steps', 'down_steps'):
             end = start + float(feature['count']) * float(feature['run'])
         else:
             end = start + float(feature.get('length', feature.get('depth', 1)))
@@ -80,6 +80,9 @@ def stage_image(env, index, seed):
         near, _ = env.track.pose_at(np.linspace(env.start_progress, env.start_progress + min(4, env.track.length), 40))
         detail_camera = camera_for(near, env.track.width, elevation=-30)
         detail_title = 'Start and humanoid scale'
+
+    if detail_elevation is not None:
+        detail_camera.elevation = detail_elevation
 
     # Ensure distant overview geometry is not clipped by stock camera settings.
     env.model.vis.map.zfar = max(float(env.model.vis.map.zfar),
