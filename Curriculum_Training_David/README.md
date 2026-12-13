@@ -403,3 +403,21 @@ a fresh-policy baseline and plot generation:
 ```bash
 python -m unittest Curriculum_Training_David.test_curriculum_experiment Curriculum_Training_David.test_threshold_experiment
 ```
+
+### Automatic curriculum videos
+
+New `curriculum_experiment run` launches export `best_run.mp4` for each seed
+immediately after each phase completes, including `hardest_fresh`. Videos use
+that phase's best-distance checkpoint and its best episode among configured
+video evaluation candidates. This is best-case behavior, not a mean trajectory.
+Rendering adds runtime and requires local graphics access. Export errors are
+logged to `seed_N_video.log` and do not stop subsequent training phases.
+Use `run --no-videos` to skip exports. For completed or already-running experiments,
+export all videos after training finishes without retraining:
+
+```bash
+python -m Curriculum_Training_David.curriculum_experiment videos --output Curriculum_Training_David/experiments/designer_comparison_03
+```
+
+The videos command regenerates existing videos. Already-running runner processes
+do not pick up the new automatic-export behavior.

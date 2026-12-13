@@ -23,7 +23,7 @@ class CurriculumExperimentTests(unittest.TestCase):
             self.assertEqual(len(protocol['seeds']), 1)
             self.assertEqual(protocol['phases'][1]['transfer_from'], 'level_0')
             self.assertIsNone(protocol['phases'][-1]['transfer_from'])
-            run(output)
+            run(output, generate_videos=False)
             for phase in protocol['phases']:
                 folder = output / phase['name']
                 manifest = json.loads((folder / 'seed_0' / 'run.json').read_text())
@@ -42,7 +42,7 @@ class CurriculumExperimentTests(unittest.TestCase):
             self.assertEqual(results[1]['pretraining_steps'], 0)
             self.assertTrue((output / 'comparison_time_to_threshold.png').exists())
             with self.assertRaises(ValueError):
-                run(output)
+                run(output, generate_videos=False)
 
     def test_multiple_seeds_preparation(self):
         with tempfile.TemporaryDirectory() as temp:

@@ -104,7 +104,28 @@ def comparison(output):
     plt.close(fig)
 
 
-def run(output):
+def make_video(directory, seed):
+    """Keep rendering failures separate from successful training."""
+    code = run_logged([sys.executable, '-u', '-m', 'Curriculum_Training_David', 'video',
+                       '--run', str(directory / f'seed_{seed}')],
+                      directory / f'seed_{seed}_video.log', f'{directory.name} / seed {seed} / video')
+    if code:
+        print(f'Video export failed: {directory}/seed_{seed}_video.log. '
+              'Training results are saved; continuing. Retry with the videos command.', flush=True)
+    return code
+
+
+def videos(output):
+    protocol = json.loads((output / 'protocol.json').read_text())
+    failures = 0
+    for phase in protocol['phases']:
+        for seed in protocol['seeds']:
+            failures += bool(make_video(output / phase['name'], seed))
+    if failures:
+        raise RuntimeError(f'{failures} video export(s) failed; inspect the video logs.')
+
+
+def run(output, generate_videos=True):
     protocol = json.loads((output / 'protocol.json').read_text())
     # Reject partial reruns before launching any work.
     if any((output / p['name'] / f'seed_{s}').exists() for p in protocol['phases'] for s in protocol['seeds']):
@@ -125,23 +146,28 @@ def run(output):
             manifest = json.loads((directory / f'seed_{seed}' / 'run.json').read_text())
             if manifest['status'] != 'completed':
                 raise RuntimeError('Training interrupted; stopping curriculum')
+            if generate_videos:
+                make_video(directory, seed)
         report_phase(directory)
     comparison(output)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=('prepare', 'run', 'report'))
+    parser.add_argument('command', choices=('prepare', 'run', 'report', 'videos'))
     parser.add_argument('--output', type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument('--config', type=Path, default=DEFAULT_CONFIG)
     parser.add_argument('--episodes', type=int, help='Training episodes per level and for the fresh baseline')
     parser.add_argument('--seeds', type=int, default=1)
     parser.add_argument('--threshold', type=float)
+    parser.add_argument('--no-videos', action='store_true', help='Skip automatic video export during training')
     args = parser.parse_args()
     if args.command == 'prepare':
         prepare(args.output, args.config, args.episodes, args.seeds, args.threshold)
     elif args.command == 'run':
-        run(args.output)
+        run(args.output, generate_videos=not args.no_videos)
+    elif args.command == 'videos':
+        videos(args.output)
     else:
         protocol = json.loads((args.output / 'protocol.json').read_text())
         for phase in protocol['phases']:

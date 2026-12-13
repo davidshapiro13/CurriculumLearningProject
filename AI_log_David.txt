@@ -4632,3 +4632,72 @@ I also need one that's just up and then flat acorss so it learns both skills sep
 
 Response:
 
+Added **`Environment_Designer/up_stairs.py`**: four steps up, then a flat raised platform through the finish.
+
+In your curriculum, use:
+
+```python
+dict(name='up_stairs', width=3.0, walls=1.5,
+     terrain=[
+         dict(type='steps', start=3, count=4,
+              rise=0.08, run=0.5, down=False),
+     ]),
+```
+
+**`down=False`** keeps the platform flat after the ascent.
+
+Preview it with:
+
+```bash
+python -m Environment_Designer.preview --config Environment_Designer/up_stairs.py
+```
+
+Terrain heights were verified and the preview generated successfully.
+
+-------
+
+Prompt:
+
+Ok, I want to run this new set up I made. how do I do it?
+
+Response:
+
+To run your updated **`Environment_Designer/config.py`** curriculum, prepare a new experiment and launch it:
+
+```bash
+source .venv/bin/activate
+
+python -m Curriculum_Training_David.curriculum_experiment prepare \
+  --config Environment_Designer/config.py \
+  --seeds 1 \
+  --output Curriculum_Training_David/experiments/designer_comparison_03
+
+python -m Curriculum_Training_David.curriculum_experiment run \
+  --output Curriculum_Training_David/experiments/designer_comparison_03
+```
+
+This trains each level in order, transfers its best-distance checkpoint, then trains a fresh policy on the **last level** for comparison. Progress prints live and plots generate automatically.
+
+**Make sure your new upstairs/downstairs entries are in `Environment_Designer/config.py`**—the separate example files aren’t automatically included. If `designer_comparison_03` already exists, use a new folder name in both commands.
+
+-------------
+
+Prompt:
+
+can it also make the videos too?
+
+Response:
+
+Yes—added automatic videos for **each curriculum level and the fresh-policy baseline**. New runs save `best_run.mp4` in each phase’s `seed_0` folder.
+
+If training is **already running**, generate them afterward with:
+
+```bash
+python -m Curriculum_Training_David.curriculum_experiment videos \
+  --output Curriculum_Training_David/experiments/designer_comparison_03
+```
+
+No retraining needed. Video-export failures won’t stop training.
+
+-------------
+

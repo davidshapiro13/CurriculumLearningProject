@@ -38,11 +38,12 @@ ENV_TERRAIN_MAX_HEIGHT = 2.0  # Tallest terrain any track may use (m).
 #   walls    side wall height in meters (0 = none); touching a wall counts as a fall
 CURRICULUM_STAGES = [
     dict(name='straight', width=3.0, walls=1.5),
-    dict(name='gentle_left', width=3.0, walls=1.5, path=[dict(straight=3), dict(turn=30, radius=7.5)]),
-    dict(name='up_stairs', width=3.0, walls=1.5, terrain=[dict(type='steps', start=3, count=4, rise=0.08, run=0.5, down=False)]),
-    dict(name='gentle_right', width=3.0, walls=1.5, path=[dict(straight=3), dict(turn=-30, radius=7.5)]),
-    dict(name='down_stairs', width=3.0, walls=1.5, terrain=[dict(type='down_steps', start=3, count=4, rise=0.08, run=0.5)]),
-    dict(name='full_stairs', width=3.0, walls=1.5,  terrain=[dict(type='steps', start=1, count=4, rise=0.08, run=0.5)]),
+    dict(name='low_steps_up',   width=3.0, walls=1.5, terrain=[dict(type='steps', start=3, count=4, rise=0.03, run=0.6, down=False)]),
+    dict(name='up_stairs',      width=3.0, walls=1.5, terrain=[dict(type='steps', start=3, count=4, rise=0.08, run=0.5, down=False)]),
+    dict(name='s_curve',        width=3.0, walls=1.5, path=[dict(straight=3), dict(turn=30, radius=7.5), dict(turn=-30, radius=7.5)]),
+    dict(name='low_steps_down', width=3.0, walls=1.5, terrain=[dict(type='down_steps', start=1, count=4, rise=0.03, run=0.6)]),
+    dict(name='down_stairs',    width=3.0, walls=1.5, terrain=[dict(type='down_steps', start=1, count=4, rise=0.08, run=0.5)]),
+    dict(name='full_stairs',    width=3.0, walls=1.5, terrain=[dict(type='steps', start=1, count=4, rise=0.08, run=0.5)]),
     dict(name='s_curve_and_steps', width=3.0, walls=1.5, path=[dict(straight=3), dict(turn=30, radius=7.5), dict(turn=-30, radius=7.5)],
          terrain=[dict(type='steps', start=1, count=4, rise=0.08, run=0.5)]),
 ]

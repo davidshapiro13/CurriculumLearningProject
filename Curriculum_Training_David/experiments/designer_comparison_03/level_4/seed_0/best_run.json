@@ -1,0 +1,215 @@
+{
+  "selected": {
+    "seed": 20007,
+    "stage": 0,
+    "track": "down_stairs",
+    "reward": 3761.123738094899,
+    "steps": 604,
+    "distance": 15.001557566198509,
+    "success": true,
+    "end_reason": "finish"
+  },
+  "candidates": [
+    {
+      "seed": 20000,
+      "stage": 0,
+      "track": "down_stairs",
+      "reward": 1529.3168317315744,
+      "steps": 312,
+      "distance": 6.436823439301194,
+      "success": false,
+      "end_reason": "fall"
+    },
+    {
+      "seed": 20001,
+      "stage": 0,
+      "track": "down_stairs",
+      "reward": 1656.5318111672739,
+      "steps": 334,
+      "distance": 7.207193021245566,
+      "success": false,
+      "end_reason": "fall"
+    },
+    {
+      "seed": 20002,
+      "stage": 0,
+      "track": "down_stairs",
+      "reward": 1569.573842164646,
+      "steps": 323,
+      "distance": 6.583295022477618,
+      "success": false,
+      "end_reason": "fall"
+    },
+    {
+      "seed": 20003,
+      "stage": 0,
+      "track": "down_stairs",
+      "reward": 1198.0022186583437,
+      "steps": 269,
+      "distance": 4.975733576299916,
+      "success": false,
+      "end_reason": "fall"
+    },
+    {
+      "seed": 20004,
+      "stage": 0,
+      "track": "down_stairs",
+      "reward": 1427.6378191866095,
+      "steps": 296,
+      "distance": 5.510018712000621,
+      "success": false,
+      "end_reason": "fall"
+    },
+    {
+      "seed": 20005,
+      "stage": 0,
+      "track": "down_stairs",
+      "reward": 1336.1516181391796,
+      "steps": 279,
+      "distance": 5.443989292075443,
+      "success": false,
+      "end_reason": "fall"
+    },
+    {
+      "seed": 20006,
+      "stage": 0,
+      "track": "down_stairs",
+      "reward": 1433.373598590728,
+      "steps": 298,
+      "distance": 5.6820168383927045,
+      "success": false,
+      "end_reason": "fall"
+    },
+    {
+      "seed": 20007,
+      "stage": 0,
+      "track": "down_stairs",
+      "reward": 3761.123738094899,
+      "steps": 604,
+      "distance": 15.001557566198509,
+      "success": true,
+      "end_reason": "finish"
+    },
+    {
+      "seed": 20008,
+      "stage": 0,
+      "track": "down_stairs",
+      "reward": 1576.8009762964014,
+      "steps": 333,
+      "distance": 5.799168519224854,
+      "success": false,
+      "end_reason": "fall"
+    },
+    {
+      "seed": 20009,
+      "stage": 0,
+      "track": "down_stairs",
+      "reward": 1280.831902358381,
+      "steps": 296,
+      "distance": 5.6369318190382,
+      "success": false,
+      "end_reason": "fall"
+    },
+    {
+      "seed": 20010,
+      "stage": 0,
+      "track": "down_stairs",
+      "reward": 1767.1910696562945,
+      "steps": 379,
+      "distance": 6.463347475848947,
+      "success": false,
+      "end_reason": "fall"
+    },
+    {
+      "seed": 20011,
+      "stage": 0,
+      "track": "down_stairs",
+      "reward": 711.248333699024,
+      "steps": 220,
+      "distance": 2.133559098891976,
+      "success": false,
+      "end_reason": "fall"
+    },
+    {
+      "seed": 20012,
+      "stage": 0,
+      "track": "down_stairs",
+      "reward": 490.58594761941873,
+      "steps": 173,
+      "distance": 1.5381414476256117,
+      "success": false,
+      "end_reason": "fall"
+    },
+    {
+      "seed": 20013,
+      "stage": 0,
+      "track": "down_stairs",
+      "reward": 1280.5645844516496,
+      "steps": 270,
+      "distance": 5.574409775388785,
+      "success": false,
+      "end_reason": "fall"
+    },
+    {
+      "seed": 20014,
+      "stage": 0,
+      "track": "down_stairs",
+      "reward": 1242.158087951667,
+      "steps": 269,
+      "distance": 5.246203208082544,
+      "success": false,
+      "end_reason": "fall"
+    },
+    {
+      "seed": 20015,
+      "stage": 0,
+      "track": "down_stairs",
+      "reward": 1790.2609546803808,
+      "steps": 405,
+      "distance": 7.5257666330450705,
+      "success": false,
+      "end_reason": "fall"
+    },
+    {
+      "seed": 20016,
+      "stage": 0,
+      "track": "down_stairs",
+      "reward": 4718.223044973713,
+      "steps": 818,
+      "distance": 15.000529578204983,
+      "success": true,
+      "end_reason": "finish"
+    },
+    {
+      "seed": 20017,
+      "stage": 0,
+      "track": "down_stairs",
+      "reward": 2931.869894250886,
+      "steps": 546,
+      "distance": 13.089066253247163,
+      "success": false,
+      "end_reason": "fall"
+    },
+    {
+      "seed": 20018,
+      "stage": 0,
+      "track": "down_stairs",
+      "reward": 1524.919760416172,
+      "steps": 344,
+      "distance": 5.062779772880395,
+      "success": false,
+      "end_reason": "fall"
+    },
+    {
+      "seed": 20019,
+      "stage": 0,
+      "track": "down_stairs",
+      "reward": 1407.0510244075276,
+      "steps": 328,
+      "distance": 6.2653241486235975,
+      "success": false,
+      "end_reason": "fall"
+    }
+  ],
+  "checkpoint": "best.zip"
+}
