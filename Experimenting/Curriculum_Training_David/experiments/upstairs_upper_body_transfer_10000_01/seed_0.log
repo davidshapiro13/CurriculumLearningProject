@@ -258,3 +258,59 @@ Evaluation at episode 5648, stage 0 (up_stairs): success 0%, distance 0.61 m, re
 Episodes 5648/10000 | steps 1,198,081 | ETA 40.0 min (approximate)
 Episodes 5683/10000 | steps 1,205,213 | ETA 39.6 min (approximate)
 Episodes 5721/10000 | steps 1,212,282 | ETA 39.2 min (approximate)
+Evaluation at episode 5749, stage 0 (up_stairs): success 0%, distance 0.42 m, return 634.3
+Episodes 5749/10000 | steps 1,218,561 | ETA 39.0 min (approximate)
+Episodes 5766/10000 | steps 1,222,123 | ETA 39.0 min (approximate)
+Episodes 5790/10000 | steps 1,227,443 | ETA 38.8 min (approximate)
+Episodes 5820/10000 | steps 1,234,196 | ETA 38.5 min (approximate)
+Evaluation at episode 5850, stage 0 (up_stairs): success 0%, distance 1.38 m, return 855.0
+Episodes 5850/10000 | steps 1,241,089 | ETA 38.3 min (approximate)
+Episodes 5881/10000 | steps 1,248,225 | ETA 38.0 min (approximate)
+Episodes 5913/10000 | steps 1,255,371 | ETA 37.6 min (approximate)
+Episodes 5946/10000 | steps 1,262,504 | ETA 37.3 min (approximate)
+Evaluation at episode 5951, stage 0 (up_stairs): success 0%, distance 0.35 m, return 720.0
+Episodes 5958/10000 | steps 1,265,385 | ETA 37.3 min (approximate)
+Episodes 5992/10000 | steps 1,272,722 | ETA 36.9 min (approximate)
+Episodes 6025/10000 | steps 1,279,886 | ETA 36.6 min (approximate)
+Evaluation at episode 6053, stage 0 (up_stairs): success 0%, distance 0.46 m, return 640.5
+Episodes 6053/10000 | steps 1,286,145 | ETA 36.4 min (approximate)
+Episodes 6085/10000 | steps 1,293,175 | ETA 36.1 min (approximate)
+Episodes 6115/10000 | steps 1,300,171 | ETA 35.8 min (approximate)
+Episodes 6143/10000 | steps 1,306,962 | ETA 35.5 min (approximate)
+Evaluation at episode 6155, stage 0 (up_stairs): success 0%, distance 1.70 m, return 743.9
+Episodes 6155/10000 | steps 1,309,697 | ETA 35.5 min (approximate)
+Episodes 6185/10000 | steps 1,316,312 | ETA 35.2 min (approximate)
+Episodes 6217/10000 | steps 1,323,056 | ETA 34.9 min (approximate)
+Episodes 6248/10000 | steps 1,329,819 | ETA 34.6 min (approximate)
+Evaluation at episode 6255, stage 0 (up_stairs): success 0%, distance 1.55 m, return 718.3
+Episodes 6255/10000 | steps 1,331,713 | ETA 34.7 min (approximate)
+Episodes 6288/10000 | steps 1,338,094 | ETA 34.3 min (approximate)
+Episodes 6320/10000 | steps 1,343,856 | ETA 34.0 min (approximate)
+Evaluation at episode 6356, stage 0 (up_stairs): success 0%, distance 1.61 m, return 651.5
+Episodes 6356/10000 | steps 1,349,633 | ETA 33.7 min (approximate)
+Episodes 6390/10000 | steps 1,356,200 | ETA 33.3 min (approximate)
+Episodes 6423/10000 | steps 1,362,782 | ETA 33.0 min (approximate)
+Episodes 6456/10000 | steps 1,369,378 | ETA 32.7 min (approximate)
+/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/.venv/lib/python3.10/site-packages/stable_baselines3/common/save_util.py:284: UserWarning: Path 'Curriculum_Training_David/experiments/upstairs_upper_body_transfer_10000_01/seed_0' does not exist. Will create it.
+  warnings.warn(f"Path '{path.parent}' does not exist. Will create it.")
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.10/3.10.19_1/Frameworks/Python.framework/Versions/3.10/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/opt/homebrew/Cellar/python@3.10/3.10.19_1/Frameworks/Python.framework/Versions/3.10/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Curriculum_Training_David/__main__.py", line 39, in <module>
+  File "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Curriculum_Training_David/__main__.py", line 29, in main
+  File "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Curriculum_Training_David/train.py", line 180, in train
+  File "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/.venv/lib/python3.10/site-packages/stable_baselines3/ppo/ppo.py", line 311, in learn
+    return super().learn(
+  File "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/.venv/lib/python3.10/site-packages/stable_baselines3/common/on_policy_algorithm.py", line 324, in learn
+    continue_training = self.collect_rollouts(self.env, callback, self.rollout_buffer, n_rollout_steps=self.n_steps)
+  File "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/.venv/lib/python3.10/site-packages/stable_baselines3/common/on_policy_algorithm.py", line 266, in collect_rollouts
+    callback.on_rollout_end()
+  File "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/.venv/lib/python3.10/site-packages/stable_baselines3/common/callbacks.py", line 124, in on_rollout_end
+    self._on_rollout_end()
+  File "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Curriculum_Training_David/train.py", line 173, in _on_rollout_end
+  File "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Curriculum_Training_David/train.py", line 118, in assess
+  File "/opt/homebrew/Cellar/python@3.10/3.10.19_1/Frameworks/Python.framework/Versions/3.10/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'Curriculum_Training_David/experiments/upstairs_upper_body_transfer_10000_01/seed_0/evaluations.jsonl'

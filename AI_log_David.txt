@@ -5196,6 +5196,12 @@ If you mean **the height samples the agent receives**, those also stay unchanged
 
 -------------
 
+Prompt:
+
+Can you please make a new folder for our actual code we are going to use. It should be based on the Enivornment_Designer code/Curriculum_training David (liek on these recent runs) but we are going to have 3 different enviromnemts that we are going to switch between (me and my two teammates). SO that should be changable in the config.
+
+Response:
+
 
 
 
