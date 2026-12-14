@@ -1,0 +1,2 @@
+Saved Curriculum_Training_David/experiments/designer_comparison_04/level_2/seed_0/best_run.mp4
+Selected episode: {'seed': 20012, 'stage': 0, 'track': 'up_stairs', 'reward': 965.3192794048636, 'steps': 235, 'distance': 4.499433947054934, 'success': False, 'end_reason': 'fall'}

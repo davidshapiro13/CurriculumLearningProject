@@ -107,3 +107,21 @@ python -m Environment_Designer.preview --config Environment_Designer/up_stairs.p
 
 To train only this example, use `--config Environment_Designer/up_stairs.py`
 when preparing a single-stage threshold experiment.
+
+## Stable finish requirement
+
+New designer experiments use `ENV_FINISH_HOLD_SECONDS = 1.0`. Crossing the finish
+starts a timer; the policy continues acting and must remain beyond the finish
+for one simulated second without a detected fall. During this period, torso
+vertical-axis alignment must stay at least `ENV_FINISH_MIN_TORSO_UP = 0.7`
+(about 45 degrees maximum tilt). Excessive tilt counts as `finish_posture` failure,
+uses the existing fall penalty, and receives no finish bonus. Contact failures
+still follow the configured contact rule. Retreating behind the line restarts
+the timer. The episode time limit still applies: timing out before confirmation
+is not success. Terrain should provide safe room beyond the finish.
+
+Set the hold duration to zero for the original immediate-finish behavior.
+Saved configs without this option retain immediate finishing, so existing
+results/videos are not silently reinterpreted. Prepare a new experiment after
+changing these settings; running processes do not pick them up. The torso-angle
+rule detects major tipping, not every possible loss of balance.

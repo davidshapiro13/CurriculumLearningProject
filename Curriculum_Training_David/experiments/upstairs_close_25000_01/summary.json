@@ -1,0 +1,45 @@
+{
+  "protocol": {
+    "seeds": [
+      0
+    ],
+    "episodes": 25000,
+    "threshold": 0.8,
+    "tail_fraction": 0.1,
+    "threshold_rule": "first evaluation success >= threshold",
+    "source_config": "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Curriculum_Training_David/experiments/designer_04_level_2_fresh/seed_0/config.json",
+    "overrides": {
+      "training.episodes": 25000,
+      "curriculum.stages[0].terrain[0].start": 1.0,
+      "rewards.height_tolerance": 0.15
+    }
+  },
+  "seeds": [
+    {
+      "seed": 0,
+      "threshold_steps": null,
+      "threshold_episodes": null,
+      "tail_evaluations": 26,
+      "tail_success": 0.0,
+      "tail_distance": 1.2368837788118392,
+      "tail_reward": 514.9456000976469
+    }
+  ],
+  "reached_count": 0,
+  "mean_threshold_steps_reached_only": null,
+  "mean_threshold_steps_all_runs": null,
+  "asymptotic_estimate": {
+    "success": {
+      "mean": 0.0,
+      "sample_sd": null
+    },
+    "distance": {
+      "mean": 1.2368837788118392,
+      "sample_sd": null
+    },
+    "reward": {
+      "mean": 514.9456000976469,
+      "sample_sd": null
+    }
+  }
+}

@@ -6,6 +6,9 @@ Settings are captured when training starts. Saved runs use their own snapshots.
 # Episode rules and simulation.
 # Distances are in meters; frame skip is physics steps per policy action.
 ENV_FINISH_DISTANCE = 20.0
+# Require one continuous upright second beyond the finish before success.
+ENV_FINISH_HOLD_SECONDS = 1.0
+ENV_FINISH_MIN_TORSO_UP = 0.7  # Torso vertical-axis alignment; roughly 45 degrees maximum tilt.
 ENV_MAX_EPISODE_STEPS = 1000
 ENV_FRAME_SKIP = 5
 ENV_RESET_NOISE = 0.01

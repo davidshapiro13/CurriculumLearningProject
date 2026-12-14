@@ -1,0 +1,2 @@
+Saved Curriculum_Training_David/experiments/designer_comparison_04/level_3/seed_0/best_run.mp4
+Selected episode: {'seed': 20016, 'stage': 0, 'track': 's_curve', 'reward': 3640.929647512264, 'steps': 594, 'distance': 15.004814368797222, 'success': True, 'end_reason': 'finish'}

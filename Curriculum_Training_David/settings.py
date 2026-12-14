@@ -35,6 +35,13 @@ def load_config(path=DEFAULT_CONFIG):
         for key in keys:
             if not isinstance(config[section][key], int):
                 raise ValueError(f'{section}.{key} must be an integer')
+    if config['environment'].get('failure_contact_mode', 'non_foot') not in ('non_foot', 'above_waist'):
+        raise ValueError('failure_contact_mode must be non_foot or above_waist')
+    hold = config['environment'].get('finish_hold_seconds', 0.0)
+    min_up = config['environment'].get('finish_min_torso_up', 0.7)
+    import math
+    if not math.isfinite(hold) or hold < 0 or not 0 < min_up <= 1:
+        raise ValueError('Invalid finish hold duration or torso alignment threshold')
     ppo = config['ppo']
     rewards = config['rewards']
     if rewards.get('wall_contact_penalty', 0) < 0:

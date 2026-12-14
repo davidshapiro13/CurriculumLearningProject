@@ -1,0 +1,5 @@
+Run: Curriculum_Training_David/experiments/upstairs_upper_body_10000_01/seed_0
+Training for exactly 10000 completed episodes.
+Evaluation at episode 0, stage 0 (up_stairs): success 0%, distance 0.28 m, return -117.4
+Episodes 84/10000 | steps 3,692 | ETA 29.5 min (approximate)
+Evaluation at episode 103, stage 0 (up_stairs): success 0%, distance -0.09 m, return -137.8

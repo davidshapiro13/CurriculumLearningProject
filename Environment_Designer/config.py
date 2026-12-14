@@ -6,6 +6,9 @@ Settings are captured when training starts. Saved runs use their own snapshots.
 # Episode rules and simulation.
 # Distances are in meters; frame skip is physics steps per policy action.
 ENV_FINISH_DISTANCE = 15.0
+# Require one continuous upright second beyond the finish before success.
+ENV_FINISH_HOLD_SECONDS = 1.0
+ENV_FINISH_MIN_TORSO_UP = 0.7  # Torso vertical-axis alignment; roughly 45 degrees maximum tilt.
 ENV_MAX_EPISODE_STEPS = 1000
 ENV_FRAME_SKIP = 5
 ENV_RESET_NOISE = 0.01
@@ -37,14 +40,14 @@ ENV_TERRAIN_MAX_HEIGHT = 2.0  # Tallest terrain any track may use (m).
 #            dict(type='ramp', start, length, rise, top=None, down=False)
 #   walls    side wall height in meters (0 = none); touching a wall counts as a fall
 CURRICULUM_STAGES = [
-    dict(name='straight', width=3.0, walls=1.5),
-    dict(name='low_steps_up',   width=3.0, walls=1.5, terrain=[dict(type='steps', start=3, count=4, rise=0.03, run=0.6, down=False)]),
-    dict(name='up_stairs',      width=3.0, walls=1.5, terrain=[dict(type='steps', start=3, count=4, rise=0.08, run=0.5, down=False)]),
-    dict(name='s_curve',        width=3.0, walls=1.5, path=[dict(straight=3), dict(turn=30, radius=7.5), dict(turn=-30, radius=7.5)]),
-    dict(name='low_steps_down', width=3.0, walls=1.5, terrain=[dict(type='down_steps', start=1, count=4, rise=0.03, run=0.6)]),
-    dict(name='down_stairs',    width=3.0, walls=1.5, terrain=[dict(type='down_steps', start=1, count=4, rise=0.08, run=0.5)]),
-    dict(name='full_stairs',    width=3.0, walls=1.5, terrain=[dict(type='steps', start=1, count=4, rise=0.08, run=0.5)]),
-    dict(name='s_curve_and_steps', width=3.0, walls=1.5, path=[dict(straight=3), dict(turn=30, radius=7.5), dict(turn=-30, radius=7.5)],
+    dict(name='straight', width=3.0, walls=1., length=10),
+    dict(name='low_steps_up',   width=3.0, walls=1.5, length=5.0, terrain=[dict(type='steps', start=1, count=4, rise=0.03, run=0.6, down=False)]),
+    dict(name='up_stairs',      width=3.0, walls=1.5, length=5.0, terrain=[dict(type='steps', start=1, count=4, rise=0.08, run=0.5, down=False)]),
+    dict(name='s_curve',        width=3.0, walls=1.5, length=10.0, path=[dict(straight=3), dict(turn=30, radius=7.5), dict(turn=-30, radius=7.5)]),
+    dict(name='low_steps_down', width=3.0, walls=1.5, length=5.0, terrain=[dict(type='down_steps', start=1, count=4, rise=0.03, run=0.6)]),
+    dict(name='down_stairs',    width=3.0, walls=1.5, length=5.0, terrain=[dict(type='down_steps', start=1, count=4, rise=0.08, run=0.5)]),
+    dict(name='full_stairs',    width=3.0, walls=1.5, length=10.0, terrain=[dict(type='steps', start=1, count=4, rise=0.08, run=0.5)]),
+    dict(name='s_curve_and_steps', width=3.0, walls=1.5, length=10.0, path=[dict(straight=3), dict(turn=30, radius=7.5), dict(turn=-30, radius=7.5)],
          terrain=[dict(type='steps', start=1, count=4, rise=0.08, run=0.5)]),
 ]
 # 'success': advance when evaluation success on the current stage reaches the threshold.
@@ -64,7 +67,7 @@ REWARD_WALL_CONTACT_PENALTY = 200.0  # Added once on a wall hit; also ends as a 
 REWARD_FINISH_BONUS = 100.0
 REWARD_UPRIGHT_WEIGHT = 5.0
 REWARD_STANDING_HEIGHT = 1.4
-REWARD_HEIGHT_TOLERANCE = 0.15
+REWARD_HEIGHT_TOLERANCE = 0.30
 REWARD_EFFORT_COST = 0.2
 REWARD_FORWARD_VELOCITY_WEIGHT = 1.25
 REWARD_CONTACT_COST = 5e-07

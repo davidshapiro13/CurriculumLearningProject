@@ -1,0 +1,245 @@
+Run: Curriculum_Training_David/experiments/designer_comparison_04/hardest_fresh/seed_0
+Training for exactly 10000 completed episodes.
+Evaluation at episode 0, stage 0 (s_curve_and_steps): success 0%, distance 0.16 m, return -132.2
+Evaluation at episode 104, stage 0 (s_curve_and_steps): success 0%, distance 0.07 m, return -129.5
+Evaluation at episode 222, stage 0 (s_curve_and_steps): success 0%, distance 0.07 m, return -129.5
+Evaluation at episode 335, stage 0 (s_curve_and_steps): success 0%, distance 0.17 m, return -104.2
+Episodes 348/10000 | steps 9,729 | ETA 6.9 min (approximate)
+Evaluation at episode 437, stage 0 (s_curve_and_steps): success 0%, distance 0.49 m, return -6.9
+Episodes 520/10000 | steps 19,828 | ETA 9.1 min (approximate)
+Evaluation at episode 540, stage 0 (s_curve_and_steps): success 0%, distance 0.07 m, return -62.8
+Episodes 628/10000 | steps 29,432 | ETA 11.2 min (approximate)
+Evaluation at episode 643, stage 0 (s_curve_and_steps): success 0%, distance 0.32 m, return 31.3
+Episodes 710/10000 | steps 37,275 | ETA 13.1 min (approximate)
+Evaluation at episode 746, stage 0 (s_curve_and_steps): success 0%, distance 0.79 m, return 174.0
+Episodes 815/10000 | steps 47,262 | ETA 14.1 min (approximate)
+Evaluation at episode 846, stage 0 (s_curve_and_steps): success 0%, distance 0.71 m, return 136.9
+Episodes 936/10000 | steps 58,622 | ETA 14.5 min (approximate)
+Evaluation at episode 949, stage 0 (s_curve_and_steps): success 0%, distance 0.86 m, return 158.3
+Episodes 1046/10000 | steps 68,791 | ETA 15.0 min (approximate)
+Evaluation at episode 1049, stage 0 (s_curve_and_steps): success 0%, distance 0.87 m, return 164.5
+Evaluation at episode 1150, stage 0 (s_curve_and_steps): success 0%, distance 0.86 m, return 172.0
+Episodes 1150/10000 | steps 78,849 | ETA 15.5 min (approximate)
+Evaluation at episode 1254, stage 0 (s_curve_and_steps): success 0%, distance 0.72 m, return 121.7
+Episodes 1254/10000 | steps 89,601 | ETA 15.9 min (approximate)
+Evaluation at episode 1354, stage 0 (s_curve_and_steps): success 0%, distance 0.81 m, return 191.2
+Episodes 1363/10000 | steps 101,376 | ETA 16.0 min (approximate)
+Evaluation at episode 1455, stage 0 (s_curve_and_steps): success 0%, distance 0.70 m, return 224.1
+Episodes 1465/10000 | steps 112,262 | ETA 16.2 min (approximate)
+Evaluation at episode 1556, stage 0 (s_curve_and_steps): success 0%, distance 0.84 m, return 234.9
+Episodes 1568/10000 | steps 123,685 | ETA 16.3 min (approximate)
+Evaluation at episode 1659, stage 0 (s_curve_and_steps): success 0%, distance 0.83 m, return 233.1
+Episodes 1676/10000 | steps 135,440 | ETA 16.3 min (approximate)
+Evaluation at episode 1759, stage 0 (s_curve_and_steps): success 0%, distance 0.85 m, return 214.1
+Episodes 1772/10000 | steps 146,474 | ETA 16.4 min (approximate)
+Evaluation at episode 1862, stage 0 (s_curve_and_steps): success 0%, distance 0.88 m, return 194.8
+Episodes 1875/10000 | steps 157,539 | ETA 16.4 min (approximate)
+Evaluation at episode 1964, stage 0 (s_curve_and_steps): success 0%, distance 0.89 m, return 229.5
+Episodes 1976/10000 | steps 168,186 | ETA 16.3 min (approximate)
+Evaluation at episode 2067, stage 0 (s_curve_and_steps): success 0%, distance 0.84 m, return 197.3
+Episodes 2084/10000 | steps 179,947 | ETA 16.2 min (approximate)
+Evaluation at episode 2170, stage 0 (s_curve_and_steps): success 0%, distance 0.84 m, return 220.9
+Episodes 2188/10000 | steps 191,305 | ETA 16.2 min (approximate)
+Evaluation at episode 2271, stage 0 (s_curve_and_steps): success 0%, distance 0.88 m, return 223.1
+Episodes 2283/10000 | steps 201,538 | ETA 16.1 min (approximate)
+Evaluation at episode 2375, stage 0 (s_curve_and_steps): success 0%, distance 0.84 m, return 236.1
+Episodes 2375/10000 | steps 211,969 | ETA 16.1 min (approximate)
+Evaluation at episode 2477, stage 0 (s_curve_and_steps): success 0%, distance 0.85 m, return 223.4
+Episodes 2477/10000 | steps 223,233 | ETA 16.0 min (approximate)
+Evaluation at episode 2578, stage 0 (s_curve_and_steps): success 0%, distance 0.87 m, return 222.7
+Episodes 2578/10000 | steps 234,497 | ETA 15.9 min (approximate)
+Evaluation at episode 2679, stage 0 (s_curve_and_steps): success 0%, distance 0.87 m, return 241.0
+Episodes 2679/10000 | steps 245,761 | ETA 15.9 min (approximate)
+Evaluation at episode 2779, stage 0 (s_curve_and_steps): success 0%, distance 0.87 m, return 233.6
+Episodes 2779/10000 | steps 257,025 | ETA 15.8 min (approximate)
+Evaluation at episode 2879, stage 0 (s_curve_and_steps): success 0%, distance 0.92 m, return 241.0
+Episodes 2879/10000 | steps 268,289 | ETA 15.7 min (approximate)
+Evaluation at episode 2981, stage 0 (s_curve_and_steps): success 0%, distance 0.87 m, return 207.9
+Episodes 2981/10000 | steps 279,553 | ETA 15.6 min (approximate)
+Episodes 3074/10000 | steps 290,004 | ETA 15.5 min (approximate)
+Evaluation at episode 3081, stage 0 (s_curve_and_steps): success 0%, distance 0.87 m, return 223.9
+Episodes 3168/10000 | steps 301,576 | ETA 15.3 min (approximate)
+Evaluation at episode 3181, stage 0 (s_curve_and_steps): success 0%, distance 0.89 m, return 275.6
+Episodes 3240/10000 | steps 310,273 | ETA 15.4 min (approximate)
+Evaluation at episode 3281, stage 0 (s_curve_and_steps): success 0%, distance 0.87 m, return 324.2
+Episodes 3308/10000 | steps 318,858 | ETA 15.4 min (approximate)
+Evaluation at episode 3384, stage 0 (s_curve_and_steps): success 0%, distance 0.91 m, return 272.2
+Episodes 3384/10000 | steps 328,705 | ETA 15.4 min (approximate)
+Episodes 3477/10000 | steps 340,950 | ETA 15.3 min (approximate)
+Evaluation at episode 3486, stage 0 (s_curve_and_steps): success 0%, distance 0.67 m, return 319.6
+Episodes 3559/10000 | steps 351,301 | ETA 15.2 min (approximate)
+Evaluation at episode 3587, stage 0 (s_curve_and_steps): success 0%, distance 1.06 m, return 267.5
+Episodes 3645/10000 | steps 362,242 | ETA 15.0 min (approximate)
+Evaluation at episode 3689, stage 0 (s_curve_and_steps): success 0%, distance 0.89 m, return 359.3
+Episodes 3726/10000 | steps 373,137 | ETA 15.0 min (approximate)
+Evaluation at episode 3791, stage 0 (s_curve_and_steps): success 0%, distance 0.63 m, return 361.0
+Episodes 3796/10000 | steps 382,117 | ETA 14.9 min (approximate)
+Evaluation at episode 3893, stage 0 (s_curve_and_steps): success 0%, distance 1.30 m, return 391.8
+Episodes 3893/10000 | steps 395,265 | ETA 14.8 min (approximate)
+Episodes 3990/10000 | steps 408,813 | ETA 14.6 min (approximate)
+Evaluation at episode 3996, stage 0 (s_curve_and_steps): success 0%, distance 1.18 m, return 436.0
+Episodes 4067/10000 | steps 419,763 | ETA 14.5 min (approximate)
+Evaluation at episode 4099, stage 0 (s_curve_and_steps): success 0%, distance -0.15 m, return 257.6
+Episodes 4144/10000 | steps 430,804 | ETA 14.4 min (approximate)
+Evaluation at episode 4201, stage 0 (s_curve_and_steps): success 0%, distance 0.97 m, return 374.9
+Episodes 4210/10000 | steps 440,761 | ETA 14.3 min (approximate)
+Episodes 4296/10000 | steps 453,515 | ETA 14.2 min (approximate)
+Evaluation at episode 4304, stage 0 (s_curve_and_steps): success 0%, distance 1.22 m, return 462.0
+Episodes 4361/10000 | steps 463,510 | ETA 14.1 min (approximate)
+Evaluation at episode 4406, stage 0 (s_curve_and_steps): success 0%, distance 1.38 m, return 539.8
+Episodes 4431/10000 | steps 474,284 | ETA 14.0 min (approximate)
+Evaluation at episode 4508, stage 0 (s_curve_and_steps): success 0%, distance 1.41 m, return 439.3
+Episodes 4508/10000 | steps 485,377 | ETA 13.9 min (approximate)
+Episodes 4588/10000 | steps 498,134 | ETA 13.8 min (approximate)
+Evaluation at episode 4608, stage 0 (s_curve_and_steps): success 0%, distance 0.44 m, return 491.8
+Episodes 4638/10000 | steps 506,125 | ETA 13.8 min (approximate)
+Evaluation at episode 4708, stage 0 (s_curve_and_steps): success 0%, distance 1.53 m, return 529.2
+Episodes 4708/10000 | steps 517,633 | ETA 13.8 min (approximate)
+Episodes 4781/10000 | steps 529,777 | ETA 13.7 min (approximate)
+Evaluation at episode 4810, stage 0 (s_curve_and_steps): success 0%, distance 1.54 m, return 565.9
+Episodes 4844/10000 | steps 539,027 | ETA 13.6 min (approximate)
+Evaluation at episode 4911, stage 0 (s_curve_and_steps): success 0%, distance 1.76 m, return 575.4
+Episodes 4911/10000 | steps 548,865 | ETA 13.5 min (approximate)
+Episodes 4987/10000 | steps 560,129 | ETA 13.4 min (approximate)
+Evaluation at episode 5013, stage 0 (s_curve_and_steps): success 0%, distance 1.53 m, return 445.6
+Episodes 5065/10000 | steps 571,141 | ETA 13.2 min (approximate)
+Evaluation at episode 5114, stage 0 (s_curve_and_steps): success 0%, distance 1.62 m, return 591.0
+Episodes 5130/10000 | steps 581,459 | ETA 13.1 min (approximate)
+Episodes 5191/10000 | steps 591,209 | ETA 13.0 min (approximate)
+Evaluation at episode 5215, stage 0 (s_curve_and_steps): success 0%, distance 1.63 m, return 501.0
+Episodes 5249/10000 | steps 600,482 | ETA 12.9 min (approximate)
+Evaluation at episode 5315, stage 0 (s_curve_and_steps): success 0%, distance 0.96 m, return 617.7
+Episodes 5315/10000 | steps 611,329 | ETA 12.8 min (approximate)
+Episodes 5397/10000 | steps 624,862 | ETA 12.6 min (approximate)
+Evaluation at episode 5416, stage 0 (s_curve_and_steps): success 0%, distance 1.29 m, return 467.1
+Episodes 5450/10000 | steps 633,232 | ETA 12.6 min (approximate)
+Evaluation at episode 5517, stage 0 (s_curve_and_steps): success 0%, distance 1.23 m, return 299.6
+Episodes 5517/10000 | steps 643,585 | ETA 12.5 min (approximate)
+Episodes 5583/10000 | steps 654,272 | ETA 12.3 min (approximate)
+Evaluation at episode 5619, stage 0 (s_curve_and_steps): success 0%, distance 1.35 m, return 430.1
+Episodes 5634/10000 | steps 662,960 | ETA 12.3 min (approximate)
+Episodes 5701/10000 | steps 674,148 | ETA 12.1 min (approximate)
+Evaluation at episode 5719, stage 0 (s_curve_and_steps): success 0%, distance 1.31 m, return 655.0
+Episodes 5753/10000 | steps 683,233 | ETA 12.1 min (approximate)
+Episodes 5818/10000 | steps 694,313 | ETA 11.9 min (approximate)
+Evaluation at episode 5821, stage 0 (s_curve_and_steps): success 0%, distance 1.10 m, return 654.1
+Episodes 5862/10000 | steps 702,120 | ETA 11.9 min (approximate)
+Evaluation at episode 5921, stage 0 (s_curve_and_steps): success 0%, distance 1.51 m, return 614.3
+Episodes 5921/10000 | steps 712,705 | ETA 11.8 min (approximate)
+Episodes 5992/10000 | steps 725,859 | ETA 11.6 min (approximate)
+Evaluation at episode 6024, stage 0 (s_curve_and_steps): success 0%, distance 1.61 m, return 501.4
+Episodes 6045/10000 | steps 734,935 | ETA 11.5 min (approximate)
+Episodes 6113/10000 | steps 747,357 | ETA 11.4 min (approximate)
+Evaluation at episode 6125, stage 0 (s_curve_and_steps): success 0%, distance 1.46 m, return 561.9
+Episodes 6161/10000 | steps 755,904 | ETA 11.3 min (approximate)
+Evaluation at episode 6226, stage 0 (s_curve_and_steps): success 0%, distance 1.49 m, return 689.6
+Episodes 6226/10000 | steps 768,001 | ETA 11.2 min (approximate)
+Episodes 6297/10000 | steps 780,975 | ETA 11.0 min (approximate)
+Evaluation at episode 6327, stage 0 (s_curve_and_steps): success 0%, distance 1.62 m, return 616.6
+Episodes 6343/10000 | steps 789,052 | ETA 10.9 min (approximate)
+Episodes 6411/10000 | steps 801,740 | ETA 10.7 min (approximate)
+Evaluation at episode 6427, stage 0 (s_curve_and_steps): success 0%, distance 0.61 m, return 832.1
+Episodes 6455/10000 | steps 810,133 | ETA 10.7 min (approximate)
+Episodes 6528/10000 | steps 823,642 | ETA 10.5 min (approximate)
+Evaluation at episode 6529, stage 0 (s_curve_and_steps): success 0%, distance 1.38 m, return 643.3
+Episodes 6576/10000 | steps 832,245 | ETA 10.4 min (approximate)
+Evaluation at episode 6629, stage 0 (s_curve_and_steps): success 0%, distance 1.31 m, return 640.0
+Episodes 6629/10000 | steps 842,241 | ETA 10.3 min (approximate)
+Episodes 6701/10000 | steps 855,780 | ETA 10.1 min (approximate)
+Evaluation at episode 6729, stage 0 (s_curve_and_steps): success 0%, distance 1.40 m, return 629.8
+Episodes 6751/10000 | steps 865,422 | ETA 10.0 min (approximate)
+Episodes 6821/10000 | steps 878,842 | ETA 9.8 min (approximate)
+Evaluation at episode 6829, stage 0 (s_curve_and_steps): success 0%, distance 1.42 m, return 514.1
+Episodes 6873/10000 | steps 888,489 | ETA 9.6 min (approximate)
+Evaluation at episode 6930, stage 0 (s_curve_and_steps): success 0%, distance 1.41 m, return 577.2
+Episodes 6930/10000 | steps 899,073 | ETA 9.5 min (approximate)
+Episodes 6997/10000 | steps 912,072 | ETA 9.3 min (approximate)
+Evaluation at episode 7030, stage 0 (s_curve_and_steps): success 0%, distance 0.56 m, return 671.7
+Episodes 7041/10000 | steps 920,777 | ETA 9.2 min (approximate)
+Episodes 7104/10000 | steps 933,921 | ETA 9.1 min (approximate)
+Evaluation at episode 7130, stage 0 (s_curve_and_steps): success 0%, distance 1.58 m, return 567.1
+Episodes 7157/10000 | steps 943,859 | ETA 8.9 min (approximate)
+Episodes 7222/10000 | steps 956,657 | ETA 8.7 min (approximate)
+Evaluation at episode 7231, stage 0 (s_curve_and_steps): success 0%, distance 1.58 m, return 575.6
+Episodes 7273/10000 | steps 966,571 | ETA 8.6 min (approximate)
+Evaluation at episode 7331, stage 0 (s_curve_and_steps): success 0%, distance 1.62 m, return 650.7
+Episodes 7331/10000 | steps 977,921 | ETA 8.5 min (approximate)
+Episodes 7402/10000 | steps 990,839 | ETA 8.2 min (approximate)
+Evaluation at episode 7431, stage 0 (s_curve_and_steps): success 0%, distance 1.72 m, return 639.6
+Episodes 7446/10000 | steps 999,768 | ETA 8.1 min (approximate)
+Episodes 7507/10000 | steps 1,012,225 | ETA 8.0 min (approximate)
+Evaluation at episode 7532, stage 0 (s_curve_and_steps): success 0%, distance 1.76 m, return 680.5
+Episodes 7547/10000 | steps 1,020,565 | ETA 7.9 min (approximate)
+Episodes 7611/10000 | steps 1,033,661 | ETA 7.7 min (approximate)
+Evaluation at episode 7633, stage 0 (s_curve_and_steps): success 0%, distance 1.12 m, return 645.9
+Episodes 7657/10000 | steps 1,042,608 | ETA 7.6 min (approximate)
+Episodes 7725/10000 | steps 1,055,832 | ETA 7.4 min (approximate)
+Evaluation at episode 7735, stage 0 (s_curve_and_steps): success 0%, distance 1.60 m, return 620.9
+Episodes 7771/10000 | steps 1,064,775 | ETA 7.2 min (approximate)
+Episodes 7833/10000 | steps 1,077,553 | ETA 7.1 min (approximate)
+Evaluation at episode 7837, stage 0 (s_curve_and_steps): success 0%, distance 1.73 m, return 707.0
+Episodes 7873/10000 | steps 1,085,794 | ETA 7.0 min (approximate)
+Evaluation at episode 7937, stage 0 (s_curve_and_steps): success 0%, distance 1.57 m, return 564.6
+Episodes 7937/10000 | steps 1,097,217 | ETA 6.8 min (approximate)
+Episodes 8012/10000 | steps 1,110,793 | ETA 6.5 min (approximate)
+Evaluation at episode 8038, stage 0 (s_curve_and_steps): success 0%, distance 1.50 m, return 775.4
+Episodes 8052/10000 | steps 1,119,250 | ETA 6.4 min (approximate)
+Episodes 8116/10000 | steps 1,132,494 | ETA 6.2 min (approximate)
+Evaluation at episode 8139, stage 0 (s_curve_and_steps): success 0%, distance 1.25 m, return 614.3
+Episodes 8161/10000 | steps 1,141,698 | ETA 6.1 min (approximate)
+Episodes 8223/10000 | steps 1,155,073 | ETA 5.9 min (approximate)
+Evaluation at episode 8239, stage 0 (s_curve_and_steps): success 0%, distance 1.25 m, return 657.0
+Episodes 8263/10000 | steps 1,163,412 | ETA 5.8 min (approximate)
+Episodes 8320/10000 | steps 1,174,998 | ETA 5.6 min (approximate)
+Evaluation at episode 8340, stage 0 (s_curve_and_steps): success 0%, distance 0.71 m, return 700.0
+Episodes 8358/10000 | steps 1,182,923 | ETA 5.5 min (approximate)
+Episodes 8422/10000 | steps 1,195,879 | ETA 5.3 min (approximate)
+Evaluation at episode 8441, stage 0 (s_curve_and_steps): success 0%, distance 1.47 m, return 660.3
+Episodes 8467/10000 | steps 1,205,194 | ETA 5.2 min (approximate)
+Episodes 8531/10000 | steps 1,218,248 | ETA 5.0 min (approximate)
+Evaluation at episode 8542, stage 0 (s_curve_and_steps): success 0%, distance 1.40 m, return 655.3
+Episodes 8568/10000 | steps 1,226,105 | ETA 4.9 min (approximate)
+Episodes 8631/10000 | steps 1,238,740 | ETA 4.6 min (approximate)
+Evaluation at episode 8642, stage 0 (s_curve_and_steps): success 0%, distance 0.99 m, return 693.2
+Episodes 8665/10000 | steps 1,245,950 | ETA 4.6 min (approximate)
+Episodes 8722/10000 | steps 1,257,663 | ETA 4.4 min (approximate)
+Evaluation at episode 8742, stage 0 (s_curve_and_steps): success 0%, distance 1.31 m, return 684.8
+Episodes 8761/10000 | steps 1,266,183 | ETA 4.2 min (approximate)
+Episodes 8821/10000 | steps 1,278,699 | ETA 4.0 min (approximate)
+Evaluation at episode 8842, stage 0 (s_curve_and_steps): success 0%, distance 1.48 m, return 639.8
+Episodes 8860/10000 | steps 1,286,670 | ETA 3.9 min (approximate)
+Episodes 8927/10000 | steps 1,299,250 | ETA 3.7 min (approximate)
+Evaluation at episode 8943, stage 0 (s_curve_and_steps): success 0%, distance 1.56 m, return 627.2
+Episodes 8969/10000 | steps 1,307,700 | ETA 3.6 min (approximate)
+Episodes 9033/10000 | steps 1,320,802 | ETA 3.4 min (approximate)
+Evaluation at episode 9045, stage 0 (s_curve_and_steps): success 0%, distance 1.27 m, return 693.5
+Episodes 9070/10000 | steps 1,328,705 | ETA 3.2 min (approximate)
+Episodes 9132/10000 | steps 1,341,709 | ETA 3.0 min (approximate)
+Evaluation at episode 9145, stage 0 (s_curve_and_steps): success 0%, distance 0.65 m, return 663.6
+Episodes 9176/10000 | steps 1,350,425 | ETA 2.9 min (approximate)
+Episodes 9241/10000 | steps 1,363,464 | ETA 2.7 min (approximate)
+Evaluation at episode 9245, stage 0 (s_curve_and_steps): success 0%, distance 0.30 m, return 649.3
+Episodes 9283/10000 | steps 1,372,440 | ETA 2.5 min (approximate)
+Episodes 9344/10000 | steps 1,384,601 | ETA 2.3 min (approximate)
+Evaluation at episode 9346, stage 0 (s_curve_and_steps): success 0%, distance 1.12 m, return 626.4
+Episodes 9383/10000 | steps 1,392,541 | ETA 2.2 min (approximate)
+Episodes 9443/10000 | steps 1,405,061 | ETA 2.0 min (approximate)
+Evaluation at episode 9447, stage 0 (s_curve_and_steps): success 0%, distance 1.54 m, return 559.8
+Episodes 9484/10000 | steps 1,413,563 | ETA 1.8 min (approximate)
+Episodes 9543/10000 | steps 1,426,154 | ETA 1.6 min (approximate)
+Evaluation at episode 9547, stage 0 (s_curve_and_steps): success 0%, distance 0.36 m, return 655.1
+Episodes 9580/10000 | steps 1,433,929 | ETA 1.5 min (approximate)
+Episodes 9645/10000 | steps 1,446,444 | ETA 1.3 min (approximate)
+Evaluation at episode 9647, stage 0 (s_curve_and_steps): success 0%, distance 1.21 m, return 659.9
+Episodes 9684/10000 | steps 1,454,664 | ETA 1.1 min (approximate)
+Episodes 9745/10000 | steps 1,467,170 | ETA 0.9 min (approximate)
+Evaluation at episode 9747, stage 0 (s_curve_and_steps): success 0%, distance 0.50 m, return 663.7
+Episodes 9786/10000 | steps 1,475,696 | ETA 0.8 min (approximate)
+Episodes 9838/10000 | steps 1,486,849 | ETA 0.6 min (approximate)
+Evaluation at episode 9847, stage 0 (s_curve_and_steps): success 0%, distance 1.76 m, return 735.1
+Episodes 9873/10000 | steps 1,494,459 | ETA 0.5 min (approximate)
+Episodes 9939/10000 | steps 1,506,663 | ETA 0.2 min (approximate)
+Evaluation at episode 9947, stage 0 (s_curve_and_steps): success 0%, distance 1.51 m, return 711.2
+Episodes 9981/10000 | steps 1,515,178 | ETA 0.1 min (approximate)
+Evaluation at episode 10000, stage 0 (s_curve_and_steps): success 0%, distance 1.33 m, return 718.6
+Saved Curriculum_Training_David/experiments/designer_comparison_04/hardest_fresh/seed_0. Completed 10000 training episodes.

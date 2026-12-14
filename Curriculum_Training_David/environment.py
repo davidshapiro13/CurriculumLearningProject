@@ -207,6 +207,15 @@ class RunningEnv(gym.Env):
         parts.append(self.track_observation())
         return np.concatenate(parts).astype(np.float32)
 
+    def contact_causes_failure(self, body):
+        """Optional upper-body-only contact rule; default preserves existing runs."""
+        if self.task.get('failure_contact_mode', 'non_foot') == 'above_waist':
+            return self.model.body(body).name in {
+                'torso', 'right_upper_arm', 'right_lower_arm',
+                'left_upper_arm', 'left_lower_arm',
+            }
+        return body not in self.feet
+
     def wall_contact_body(self):
         """Detect actual terrain contact in the rasterized side-wall bands.
 
@@ -226,6 +235,9 @@ class RunningEnv(gym.Env):
             body = int(self.model.geom_bodyid[other])
             if body == 0:
                 continue
+            if (self.task.get('failure_contact_mode', 'non_foot') == 'above_waist'
+                    and not self.contact_causes_failure(body)):
+                continue
             s, lateral, _ = self.track.locate(contact.pos[:2])
             if (-RUNUP - tolerance <= s <= self.track.length + RUNUP + tolerance
                     and self.track.width / 2 - tolerance <= abs(lateral)
@@ -238,14 +250,28 @@ class RunningEnv(gym.Env):
         if wall_body is not None:
             return wall_body
         for body in self.ground_contacts():
-            if body not in self.feet:
+            if self.contact_causes_failure(body):
                 return self.model.body(body).name
         return None
 
     def outcome(self):
         fallen = self.fallen_body()
-        # Falls take precedence over a simultaneous finish-line crossing.
-        success = fallen is None and self.progress() >= self.track.length
+        crossed = self.progress() >= self.track.length
+        hold = self.task.get('finish_hold_seconds', 0.0)
+        if hold <= 0:  # Saved configs without this option retain their original rules.
+            return fallen, bool(fallen is None and crossed)
+        if crossed and self.finish_crossed_at is None:
+            self.finish_crossed_at = float(self.data.time)
+        if self.finish_crossed_at is not None:
+            # Contact alone misses an agent tipping through the finish while airborne.
+            torso_up = float(self.data.body('torso').xmat.reshape(3, 3)[2, 2])
+            if fallen is None and torso_up < self.task.get('finish_min_torso_up', 0.7):
+                fallen = 'finish_posture'
+            if not crossed:  # Must remain beyond the line for a continuous interval.
+                self.finish_crossed_at = None
+        elapsed = (float(self.data.time) - self.finish_crossed_at
+                   if self.finish_crossed_at is not None else 0.0)
+        success = fallen is None and crossed and elapsed + 1e-9 >= hold
         return fallen, bool(success)
 
     # ----- Gym API --------------------------------------------------------------
@@ -273,6 +299,7 @@ class RunningEnv(gym.Env):
         self.previous_action[:] = 0
         self.steps = 0
         self.done = False
+        self.finish_crossed_at = None
         mujoco.mj_forward(self.model, self.data)
         mujoco.mj_rnePostConstraint(self.model, self.data)
         self.start = self.center().copy()
@@ -336,7 +363,8 @@ class RunningEnv(gym.Env):
         info = dict(distance=after_progress - self.start_progress, steps=self.steps, success=success,
                     fallen_body=fallen, end_reason='fall' if fallen is not None else 'finish' if success else 'timeout' if truncated else None,
                     reward_terms=terms, stage=self.track_index, track=self.track.name,
-                    wall_contact=wall_contact)
+                    wall_contact=wall_contact,
+                    finish_pending=self.finish_crossed_at is not None and not self.done)
         return self.observation(), reward, bool(terminated), bool(truncated), info
 
     def render(self):
