@@ -38,8 +38,11 @@ ENV_TERRAIN_MAX_HEIGHT = 2.0  # Tallest terrain any track may use (m).
 #            dict(type='down_steps', start=3, count=4, rise=0.08, run=0.5)
 #            Starts on a count*rise platform; first downward step is at start.
 #            dict(type='hurdle', at, height, depth=0.1)
-#            dict(type='block', start, length, height)
+#            dict(type='block', start, length, height, width=None)
+#            Centered across the track; width=None spans the track, smaller widths leave side gaps.
 #            dict(type='ramp', start, length, rise, top=None, down=False)
+#            dict(type='down_ramp', start=1, length=2, rise=0.32)
+#            Starts on a rise-high platform; descends at start over length meters.
 #   walls    side wall height in meters (0 = none); touching a wall counts as a fall
 # Choose one of: 'david', 'teammate_1', 'teammate_2'.
 # Define the tracks for each teammate in environments.py.

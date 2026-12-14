@@ -5202,6 +5202,165 @@ Can you please make a new folder for our actual code we are going to use. It sho
 
 Response:
 
+[I think there was more writted that is now lost]
+
+Updated `environments.py:20` to use `NICK_STAGES` for `teammate_2` and removed the TODO comment.
+
+------------
+
+Prompt:
+
+how would Imake a ramp rather than stairs?
+
+Response:
+
+Ramps are already supported. Replace the stage’s `terrain` with:
+
+```python
+dict(
+    name='up_ramp',
+    width=3.0,
+    walls=1.5,
+    length=5.0,
+    terrain=[
+        dict(type='ramp', start=1, length=2.0, rise=0.32)
+    ],
+),
+```
+
+This starts the ramp **1 meter** along the track, climbs **0.32 meters over 2 meters**, then stays level. It matches the total height of four `0.08`-meter stairs.
+
+- Increase ramp `length` for a gentler slope.
+- Increase `rise` for a steeper slope.
+- Add `down=True, top=1.0` to climb, cross a 1-meter flat platform, then descend over the same ramp length. Increase the stage’s `length` to include the descent.
+
+-------------
+
+Prompt:
+
+How would I add a block (baiscally a wall in the middle?)
+
+Response:
+
+Add a `block` to the stage’s `terrain` list:
+
+```python
+dict(
+    name='wall_obstacle',
+    width=3.0,
+    walls=1.5,
+    length=10.0,
+    terrain=[
+        dict(type='block', start=4.0, length=0.3, height=0.5)
+    ],
+),
+```
+
+This creates a block across the track, starting **4 meters** along it, **0.3 meters thick** and **0.5 meters tall**. Adjust `height` for a taller wall and the block’s `length` for thickness.
+
+---------
+
+Prompt:
+
+what abotu a down ramp?
+
+Response:
+
+Currently, `down=True` creates an **up ramp followed by a down ramp**:
+
+```python
+dict(
+    name='up_and_down_ramp',
+    width=3.0,
+    walls=1.5,
+    length=8.0,
+    terrain=[
+        dict(
+            type='ramp',
+            start=1.0,
+            length=2.0,
+            rise=0.32,
+            top=1.0,
+            down=True,
+        )
+    ],
+),
+```
+
+This climbs for 2 meters, stays flat for 1 meter, then descends for 2 meters.
+
+A **down-only ramp that starts on an elevated platform** isn’t supported yet; it requires adding a terrain type in `track.py`. Negative `rise` values are rejected.
+
+----------
+
+Prompt:
+
+please add a way for just a down ramp
+
+Response:
+
+Added `down_ramp`. Use this in a stage’s `terrain` list:
+
+```python
+dict(type='down_ramp', start=1.0, length=2.0, rise=0.32)
+```
+
+This starts on a **0.32-meter-high platform**, begins descending at **1 meter**, and reaches ground level **2 meters later**.
+
+Both new tests passed. Existing environment tests couldn’t run because `gymnasium` is missing.
+
+----------
+
+Prompt:
+
+how do I visualize David Stages?
+
+Response:
+
+`config.py` already selects `'david'`.
+
+First fix two issues in `environments.py`:
+
+- Both `type='block'` entries need `height=0.5`, instead of `rise=0.5`.
+- Remove the extra closing `]` at the end of `DAVID_STAGES`—change the last block line’s ending from `)])]` to `)])`.
+
+Then, from the `CurriculumLearningProject` directory, run with your project’s Python environment:
+
+```bash
+cd ..
+python3 -m CurriculumLearningProject.preview_curriculum
+```
+
+This saves individual stage images and a combined **`overview.png`** under `CurriculumLearningProject/previews/<timestamp>/`. No training is needed.
+
+-------------
+
+Prompt:
+
+wait - I want them generated withotu the checkered
+
+Response:
+
+Generated all eight David stages without the checkerboard: [View overview](</Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/previews/20261214-171515-140798/overview.png>).
+
+Future previews will also use plain surfaces.
+
+-------------
+
+Prompt:
+
+The blocks should have a gap on both ends for the guy to walk through
+
+Response:
+
+Both blocks are now **1 meter wide**, centered on the 3-meter track, leaving **1-meter gaps on each side**. Adjust their `width` setting to change the gaps.
+
+All 8 tests passed. [View updated previews](</Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/previews/20261214-171720-860340/overview.png>).
+
+-------------
+
+
+
 
 
 

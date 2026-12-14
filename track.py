@@ -25,8 +25,9 @@ FEATURES = {
     'steps': ({'start', 'count', 'rise', 'run'}, dict(top=1.0, down=True)),
     'down_steps': ({'start', 'count', 'rise', 'run'}, {}),
     'hurdle': ({'at', 'height'}, dict(depth=0.1)),
-    'block': ({'start', 'length', 'height'}, {}),
+    'block': ({'start', 'length', 'height'}, dict(width=None)),
     'ramp': ({'start', 'length', 'rise'}, dict(top=None, down=False)),
+    'down_ramp': ({'start', 'length', 'rise'}, {}),
 }
 
 
@@ -161,7 +162,10 @@ class Track:
         on_track = np.abs(lateral) <= self.width / 2
         h = np.zeros(s.shape)
         for f in self.features:
-            h = np.maximum(h, np.where(on_track, _feature_height(f, s), 0.0))
+            footprint = on_track
+            if f['type'] == 'block' and f['width'] is not None:
+                footprint = on_track & (np.abs(lateral) <= f['width'] / 2)
+            h = np.maximum(h, np.where(footprint, _feature_height(f, s), 0.0))
         if self.walls:
             wall = (np.abs(lateral) > self.width / 2) & (np.abs(lateral) <= self.width / 2 + WALL_THICKNESS)
             h = np.where(wall, np.maximum(h, self.walls), h)
@@ -206,14 +210,17 @@ def _check_feature(track, feature):
         raise ValueError(f'Track {track}: {kind} needs {sorted(required)}'
                          f' and may set {sorted(optional)}; got {sorted(given)}')
     f = dict(optional, **feature)
+    if kind == 'block' and f['width'] is not None:
+        if not np.isfinite(f['width']) or f['width'] <= 0:
+            raise ValueError('block.width must be positive and finite')
     for key in ('count', 'rise', 'run', 'height', 'length', 'depth'):
         if key in f and f[key] <= 0:
             raise ValueError(f'Track {track}: {kind}.{key} must be positive')
     if kind == 'down_steps':
         if not isinstance(f['count'], int) or isinstance(f['count'], bool):
             raise ValueError('down_steps.count must be a positive integer')
-        if f['start'] <= 0:
-            raise ValueError('down_steps.start must be positive to provide a starting platform')
+    if kind in ('down_steps', 'down_ramp') and f['start'] <= 0:
+        raise ValueError(f'{kind}.start must be positive to provide a starting platform')
     return f
 
 
@@ -224,6 +231,9 @@ def _feature_height(f, s):
     if kind == 'block':
         return np.where((s >= f['start']) & (s < f['start'] + f['length']), f['height'], 0.0)
     u = s - f['start']
+    if kind == 'down_ramp':
+        # Start on a raised platform, then descend linearly to ground level.
+        return np.clip(1 - u / f['length'], 0, 1) * f['rise']
     if kind == 'down_steps':
         # Platform extends behind the start; first drop occurs at start.
         drops = np.maximum(np.floor(u / f['run']) + 1, 0)

@@ -55,6 +55,11 @@ def render_view(env, renderer, camera, title):
 
 def stage_image(env, index, seed, detail_elevation=None):
     env.reset(seed=seed, options={'stage': index})
+    # Use plain surfaces for previews instead of the stock checker material.
+    env.model.geom_matid[env.floor] = -1
+    env.model.geom_rgba[env.floor] = [.82, .85, .88, 1]
+    env.model.geom_matid[env.terrain] = -1
+    env.model.geom_rgba[env.terrain] = [.48, .57, .65, 1]
     # Create the renderer AFTER reset: the selected stage rewrites the heightfield.
     env.model.vis.global_.offwidth = WIDTH
     env.model.vis.global_.offheight = HEIGHT
