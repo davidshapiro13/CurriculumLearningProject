@@ -2,6 +2,7 @@
 import argparse
 import copy
 import json
+import shutil
 from pathlib import Path
 import sys
 
@@ -12,11 +13,11 @@ from .threshold_experiment import prepare as prepare_phase, report as report_pha
 DEFAULT_OUTPUT = Path(__file__).parent / 'experiments' / 'comparison_01'
 
 
-def prepare(output, config_path=DEFAULT_CONFIG, episodes=None, seeds=1, threshold=None):
+def prepare(output, config_path=DEFAULT_CONFIG, episodes=None, seeds=1, threshold=None, baseline_episodes=None):
     config = load_config(config_path)
     budget = config['training']['episodes'] if episodes is None else episodes
     target = config['curriculum']['success_threshold'] if threshold is None else threshold
-    if seeds < 1 or budget < 1 or not 0 < target <= 1:
+    if seeds < 1 or budget < 1 or (baseline_episodes is not None and baseline_episodes < 1) or not 0 < target <= 1:
         raise ValueError('Positive seeds/episodes and threshold in (0, 1] required')
     output.mkdir(parents=True, exist_ok=False)
     (output / 'baseline.json').write_text(json.dumps(config, indent=2))
@@ -32,12 +33,16 @@ def prepare(output, config_path=DEFAULT_CONFIG, episodes=None, seeds=1, threshol
         selected['curriculum'].update(stages=[stages[phase['stage_index']]], start_stage=0)
         path = output / f'{phase["name"]}_config.json'
         path.write_text(json.dumps(selected, indent=2))
-        prepare_phase(output / phase['name'], path, budget, target, seeds)
+        phase_budget = baseline_episodes if phase['name'] == 'hardest_fresh' and baseline_episodes is not None else budget
+        prepare_phase(output / phase['name'], path, phase_budget, target, seeds)
     protocol = dict(phases=phases, seeds=list(range(config['training']['seed'], config['training']['seed'] + seeds)),
                     episodes_per_phase=budget, threshold=target, tail_fraction=.1,
                     transfer='best evaluation mean distance; earliest checkpoint wins ties; PPO and normalization retained',
                     progression='fixed episode budget per level, regardless of success',
-                    comparison='equal hardest-stage episode budget; curriculum includes additional pretraining')
+                    baseline_episodes=baseline_episodes or budget,
+                    comparison=('equal hardest-stage episode budget; curriculum includes additional pretraining'
+                                if baseline_episodes is None else
+                                f'{budget * len(stages)} total curriculum episodes versus {baseline_episodes} fresh episodes'))
     (output / 'protocol.json').write_text(json.dumps(protocol, indent=2))
     print(f'Prepared {len(phases)} phases × {seeds} seed(s) in {output}')
     return protocol
@@ -102,12 +107,43 @@ def comparison(output):
     fig.tight_layout()
     fig.savefig(output / 'comparison_time_to_threshold.png', dpi=160)
     plt.close(fig)
+    results = output / 'results'
+    results.mkdir(exist_ok=True)
+    # Compare the same final track, including pretraining in the curriculum x-axis.
+    fig, axes = plt.subplots(3, 1, figsize=(10, 10), sharex=True)
+    for name, label in zip(groups, labels):
+        for seed in protocol['seeds']:
+            prior = sum(json.loads((output / p['name'] / f'seed_{seed}' / 'run.json').read_text())['completed_episodes']
+                        for p in phases[:-2]) if name != 'hardest_fresh' else 0
+            history = [json.loads(line) for line in
+                       (output / name / f'seed_{seed}' / 'evaluations.jsonl').read_text().splitlines()]
+            for ax, metric in zip(axes, ('success', 'distance', 'reward')):
+                ax.step([prior + r['training_episodes'] for r in history],
+                        [r['metrics'][metric] for r in history], where='post', label=f'{label}, seed {seed}')
+                ax.set_ylabel(dict(success='Success rate', distance='Distance (m)', reward='Episode reward')[metric])
+    axes[0].axhline(protocol['threshold'], color='red', linestyle='--', label='Success threshold')
+    axes[0].legend()
+    axes[0].set_title('Final-stage evaluations (curriculum curve begins after pretraining)')
+    axes[-1].set_xlabel('Total training episodes, including curriculum pretraining')
+    fig.tight_layout()
+    fig.savefig(results / 'comparison_learning_curves.png', dpi=160)
+    plt.close(fig)
+    for path in output.glob('comparison*'):
+        if path.is_file():
+            shutil.copy2(path, results / path.name)
+    for phase in phases:
+        destination = results / phase['name']
+        destination.mkdir(exist_ok=True)
+        for name in ('learning_curves.png', 'asymptotic_performance.png', 'time_to_threshold.png',
+                     'summary.json', 'seed_metrics.csv'):
+            shutil.copy2(output / phase['name'] / name, destination / name)
 
 
 def make_video(directory, seed):
     """Keep rendering failures separate from successful training."""
-    code = run_logged([sys.executable, '-u', '-m', 'Team_Training', 'video',
-                       '--run', str(directory / f'seed_{seed}')],
+    code = run_logged([sys.executable, '-u', '-m', __package__, 'video',
+                       '--run', str(directory / f'seed_{seed}'),
+                       '--output', str(directory / f'seed_{seed}_video.mp4')],
                       directory / f'seed_{seed}_video.log', f'{directory.name} / seed {seed} / video')
     if code:
         print(f'Video export failed: {directory}/seed_{seed}_video.log. '
@@ -133,7 +169,7 @@ def run(output, generate_videos=True):
     for phase in protocol['phases']:
         directory = output / phase['name']
         for seed in protocol['seeds']:
-            command = [sys.executable, '-u', '-m', 'Team_Training', 'train',
+            command = [sys.executable, '-u', '-m', __package__, 'train',
                        '--config', str(directory / f'config_seed_{seed}.json'),
                        '--run', str(directory / f'seed_{seed}'), '--best-by-distance']
             if phase['transfer_from']:
@@ -158,12 +194,13 @@ def main():
     parser.add_argument('--output', type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument('--config', type=Path, default=DEFAULT_CONFIG)
     parser.add_argument('--episodes', type=int, help='Training episodes per level and for the fresh baseline')
+    parser.add_argument('--baseline-episodes', type=int, help='Override the fresh final-stage baseline budget')
     parser.add_argument('--seeds', type=int, default=1)
     parser.add_argument('--threshold', type=float)
     parser.add_argument('--no-videos', action='store_true', help='Skip automatic video export during training')
     args = parser.parse_args()
     if args.command == 'prepare':
-        prepare(args.output, args.config, args.episodes, args.seeds, args.threshold)
+        prepare(args.output, args.config, args.episodes, args.seeds, args.threshold, args.baseline_episodes)
     elif args.command == 'run':
         run(args.output, generate_videos=not args.no_videos)
     elif args.command == 'videos':

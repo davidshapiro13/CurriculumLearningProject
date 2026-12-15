@@ -5359,8 +5359,212 @@ All 8 tests passed. [View updated previews](</Users/davidshapiro/Desktop - Duck 
 
 -------------
 
+Prompt:
 
+how do I run this curriculum? I want to also run one on just tthe final stage but with 70,000 episodes
 
+Response:
 
+I added and validated `final_stage_config.py` for **70,000 episodes on just the final stage**, starting from scratch.
 
+From your `CurriculumLearningProject` directory:
 
+```bash
+source .venv/bin/activate
+cd ..
+```
+
+**Run the full curriculum** (70,000 total episodes here for an equal episode budget):
+
+```bash
+python -m CurriculumLearningProject train \
+  --episodes 70000 \
+  --run CurriculumLearningProject/runs/david_curriculum_70000
+```
+
+It advances after reaching 80% evaluation success, with at least 500 episodes per stage. Reaching the final stage isn’t guaranteed within that budget.
+
+**Run only the final stage for 70,000 episodes:**
+
+```bash
+python -m CurriculumLearningProject train \
+  --config CurriculumLearningProject/final_stage_config.py \
+  --run CurriculumLearningProject/runs/david_final_only_70000
+```
+
+Run these sequentially, or in separate terminals to run simultaneously. Each saves its models and logs in its own output folder. Neither run has been started yet.
+
+----------
+
+Prompt:
+
+make it 80,000
+
+Response:
+
+Updated the final-stage default to **80,000 episodes**. From the parent directory, run:
+
+Full curriculum:
+```bash
+python -m CurriculumLearningProject train \
+  --episodes 80000 \
+  --run CurriculumLearningProject/runs/david_curriculum_80000
+```
+
+Final stage only:
+```bash
+python -m CurriculumLearningProject train \
+  --config CurriculumLearningProject/final_stage_config.py \
+  --run CurriculumLearningProject/runs/david_final_only_80000
+```
+
+Neither run has been started.
+
+----------
+
+Prompt:
+
+Will it generate learning curves? Where do they go?
+
+Response:
+
+The training commands **save learning data, but don’t automatically generate curve images**.
+
+Each run saves its data in:
+
+- `CurriculumLearningProject/runs/david_curriculum_80000/`
+- `CurriculumLearningProject/runs/david_final_only_80000/`
+
+Inside each folder:
+
+| File | Contents |
+|---|---|
+| `episodes.csv` | Reward, distance, success, and stage for every training episode |
+| `evaluations.jsonl` | Evaluation reward, distance, and success rate, scheduled every 100 episodes |
+| `reward_terms.jsonl` | Individual reward components per episode |
+
+These files are written during training, so curves can be plotted before the runs finish.
+
+----------
+
+Prompt:
+
+I want learning curves, asymtotic performance and time to threshold just like we have for curiculmum training. And I want a video. All of these should be in its own special folder for me to view. Lableed David_Stages/results and also a folder under David_Stages for each curriculum level with the video
+
+Response:
+
+Set up **`David_Stages`** with:
+
+- **`results/`** — learning curves, asymptotic-performance estimates, time-to-80%-success charts, and comparison metrics.
+- **`level_0/` through `level_7/`** — each level’s training data and `seed_0_video.mp4`.
+- **`hardest_fresh/`** — final-stage-only baseline and video.
+
+Budget: **10,000 episodes per level (80,000 total)**, plus **80,000 episodes for the baseline**. Levels advance on that fixed budget.
+
+From the parent directory, start everything with:
+
+```bash
+CurriculumLearningProject/.venv/bin/python \
+  -m CurriculumLearningProject.curriculum_experiment run \
+  --output CurriculumLearningProject/David_Stages
+```
+
+Reports and videos are generated automatically. The small training-and-report test passed; **the full experiment hasn’t started**.
+
+--------------
+
+Prompt:
+
+What is python -m CurriculumLearningProject.preview_curriculum?
+
+Response:
+
+`python -m CurriculumLearningProject.preview_curriculum` runs the project’s **stage preview generator**.
+
+It creates images of every stage selected in `config.py`—currently David’s stages—and saves them in:
+
+```text
+CurriculumLearningProject/previews/<timestamp>/
+```
+
+Each stage gets a whole-track view and a close-up. `overview.png` combines all stages.
+
+**It doesn’t train the agent or generate videos.** Run it from the parent directory of `CurriculumLearningProject`, with your virtual environment activated.
+
+------------
+
+Prompt:
+
+what version python am i using?
+
+Response:
+
+Your project’s virtual environment uses **Python 3.10.19**. That’s what the training commands using `.venv/bin/python` run.
+
+Your default terminal `python3` is **Python 3.14.2** unless you activate the virtual environment:
+
+```bash
+source .venv/bin/activate
+python --version
+```
+
+------------
+
+Prompt:
+
+I need to run it again
+
+Response:
+
+To run the **stage previews again**, from inside `CurriculumLearningProject`:
+
+```bash
+source .venv/bin/activate
+cd ..
+python -m CurriculumLearningProject.preview_curriculum
+```
+
+It creates a new timestamped folder under `CurriculumLearningProject/previews/`, including `overview.png`.
+
+---------
+
+Prompt:
+
+No I need to run the whole curriculum thing
+
+Response:
+
+From inside `CurriculumLearningProject`, run:
+
+```bash
+source .venv/bin/activate
+cd ..
+python -m CurriculumLearningProject.curriculum_experiment run \
+  --output CurriculumLearningProject/David_Stages
+```
+
+This runs all **8 levels × 10,000 episodes**, then the **80,000-episode final-stage baseline**, and generates the charts and videos.
+
+If you already started this experiment, the command will reject existing training folders. Tell me if you want a fresh rerun—the current runner cannot resume interrupted training.
+
+-----------
+
+Prompt:
+
+I need a fresh one
+
+Response:
+
+Prepared a fresh **`David_Stages_02`** folder. Your previous run is untouched.
+
+From the parent directory of `CurriculumLearningProject`, run:
+
+```bash
+CurriculumLearningProject/.venv/bin/python \
+  -m CurriculumLearningProject.curriculum_experiment run \
+  --output CurriculumLearningProject/David_Stages_02
+```
+
+This runs **10,000 episodes per level**, then the **80,000-episode baseline**, with charts in `David_Stages_02/results/` and videos in each level’s folder.
+
+---------

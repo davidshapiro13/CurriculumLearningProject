@@ -41,16 +41,21 @@ class CurriculumExperimentTests(unittest.TestCase):
             self.assertGreater(results[0]['pretraining_steps'], 0)
             self.assertEqual(results[1]['pretraining_steps'], 0)
             self.assertTrue((output / 'comparison_time_to_threshold.png').exists())
+            self.assertTrue((output / 'results' / 'comparison_learning_curves.png').exists())
+            self.assertTrue((output / 'results' / 'level_0' / 'learning_curves.png').exists())
             with self.assertRaises(ValueError):
                 run(output, generate_videos=False)
 
     def test_multiple_seeds_preparation(self):
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / 'experiment'
-            protocol = prepare(output, episodes=5, seeds=3)
+            protocol = prepare(output, episodes=5, seeds=3, baseline_episodes=40)
             self.assertEqual(protocol['seeds'], [0, 1, 2])
             config = json.loads((output / 'hardest_fresh' / 'config_seed_2.json').read_text())
             self.assertEqual(config['training']['seed'], 2)
+            self.assertEqual(config['training']['episodes'], 40)
+            level_config = json.loads((output / 'level_0' / 'config_seed_2.json').read_text())
+            self.assertEqual(level_config['training']['episodes'], 5)
             self.assertEqual(len(config['curriculum']['stages']), 1)
             self.assertEqual(config['curriculum']['stages'][0], load_config()['curriculum']['stages'][-1])
 

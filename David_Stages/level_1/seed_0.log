@@ -1,0 +1,52 @@
+Run: CurriculumLearningProject/David_Stages/level_1/seed_0
+Training for exactly 10000 completed episodes.
+Evaluation at episode 0, stage 0 (shallow_up_ramp): success 0%, distance 1.28 m, return 402.6
+Episodes 83/10000 | steps 11,009 | ETA 29.9 min (approximate)
+Evaluation at episode 101, stage 0 (shallow_up_ramp): success 0%, distance 1.62 m, return 573.9
+Episodes 158/10000 | steps 22,416 | ETA 31.1 min (approximate)
+Evaluation at episode 202, stage 0 (shallow_up_ramp): success 0%, distance 1.51 m, return 674.2
+Episodes 223/10000 | steps 33,282 | ETA 32.9 min (approximate)
+Episodes 302/10000 | steps 46,599 | ETA 32.1 min (approximate)
+Evaluation at episode 304, stage 0 (shallow_up_ramp): success 0%, distance 1.31 m, return 783.5
+Episodes 353/10000 | steps 56,299 | ETA 34.2 min (approximate)
+Evaluation at episode 404, stage 0 (shallow_up_ramp): success 0%, distance 0.71 m, return 704.8
+Episodes 407/10000 | steps 66,042 | ETA 35.4 min (approximate)
+Episodes 471/10000 | steps 78,877 | ETA 35.4 min (approximate)
+Evaluation at episode 506, stage 0 (shallow_up_ramp): success 0%, distance 1.60 m, return 806.7
+Episodes 516/10000 | steps 87,561 | ETA 36.8 min (approximate)
+Episodes 576/10000 | steps 99,849 | ETA 36.8 min (approximate)
+Evaluation at episode 607, stage 0 (shallow_up_ramp): success 0%, distance 1.94 m, return 897.1
+Episodes 613/10000 | steps 107,865 | ETA 38.3 min (approximate)
+Episodes 645/10000 | steps 114,898 | ETA 39.9 min (approximate)
+Episodes 685/10000 | steps 123,736 | ETA 40.8 min (approximate)
+Evaluation at episode 707, stage 0 (shallow_up_ramp): success 0%, distance 2.52 m, return 1187.7
+Episodes 716/10000 | steps 130,299 | ETA 42.1 min (approximate)
+Episodes 772/10000 | steps 141,633 | ETA 41.8 min (approximate)
+Evaluation at episode 808, stage 0 (shallow_up_ramp): success 0%, distance 2.74 m, return 964.0
+Episodes 808/10000 | steps 148,553 | ETA 42.7 min (approximate)
+Episodes 859/10000 | steps 159,828 | ETA 42.6 min (approximate)
+Evaluation at episode 908, stage 0 (shallow_up_ramp): success 0%, distance 3.26 m, return 1092.6
+Episodes 908/10000 | steps 168,449 | ETA 42.9 min (approximate)
+Episodes 969/10000 | steps 180,355 | ETA 42.3 min (approximate)
+Evaluation at episode 1009, stage 0 (shallow_up_ramp): success 0%, distance 2.10 m, return 1341.6
+Episodes 1009/10000 | steps 187,905 | ETA 43.1 min (approximate)
+Episodes 1077/10000 | steps 199,837 | ETA 42.1 min (approximate)
+Evaluation at episode 1109, stage 0 (shallow_up_ramp): success 0%, distance 2.61 m, return 1133.6
+Episodes 1114/10000 | steps 206,511 | ETA 42.5 min (approximate)
+Episodes 1160/10000 | steps 216,825 | ETA 42.6 min (approximate)
+Episodes 1207/10000 | steps 227,064 | ETA 42.5 min (approximate)
+Evaluation at episode 1209, stage 0 (shallow_up_ramp): success 0%, distance 3.22 m, return 1086.0
+Episodes 1223/10000 | steps 230,826 | ETA 43.7 min (approximate)
+Episodes 1264/10000 | steps 240,630 | ETA 43.8 min (approximate)
+Episodes 1299/10000 | steps 250,277 | ETA 44.1 min (approximate)
+Evaluation at episode 1310, stage 0 (shallow_up_ramp): success 5%, distance 3.02 m, return 1427.0
+Episodes 1312/10000 | steps 253,542 | ETA 45.3 min (approximate)
+Episodes 1349/10000 | steps 262,598 | ETA 45.4 min (approximate)
+Episodes 1388/10000 | steps 272,318 | ETA 45.5 min (approximate)
+Evaluation at episode 1411, stage 0 (shallow_up_ramp): success 5%, distance 2.70 m, return 1073.4
+Episodes 1411/10000 | steps 277,585 | ETA 46.2 min (approximate)
+Episodes 1446/10000 | steps 285,025 | ETA 46.3 min (approximate)
+Episodes 1488/10000 | steps 295,526 | ETA 46.2 min (approximate)
+Evaluation at episode 1511, stage 0 (shallow_up_ramp): success 0%, distance 3.37 m, return 1128.3
+Episodes 1511/10000 | steps 301,057 | ETA 46.9 min (approximate)
+Episodes 1551/10000 | steps 312,026 | ETA 46.8 min (approximate)
