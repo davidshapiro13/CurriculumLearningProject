@@ -54,7 +54,7 @@ _sets = _runpy.run_path(str(_Path(__file__).with_name('environments.py')))['ENVI
 if ENVIRONMENT_SET not in _sets:
     raise ValueError(f'Unknown ENVIRONMENT_SET {ENVIRONMENT_SET!r}; choose {list(_sets)}')
 if not _sets[ENVIRONMENT_SET]:
-    raise ValueError(f'Environment set {ENVIRONMENT_SET!r} is not defined yet. Fill its TODO in Team_Training/environments.py.')
+    raise ValueError(f'Environment set {ENVIRONMENT_SET!r} is not defined yet. Fill its TODO in environments.py.')
 CURRICULUM_STAGES = _deepcopy(_sets[ENVIRONMENT_SET])
 TRAIN_ENVIRONMENT_SET = ENVIRONMENT_SET  # Recorded in frozen experiment configs.
 # 'success': advance when evaluation success on the current stage reaches the threshold.

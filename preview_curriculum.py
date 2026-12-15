@@ -1,7 +1,7 @@
 """Save curriculum-stage images without training or stepping the simulation.
 
 From the repository root:
-    python -m Team_Training.preview_curriculum
+    python -m CurriculumLearningProject.preview_curriculum
 
 Each stage gets a whole-track view and a closer view of terrain (or the start
 for flat stages). Also creates overview.png containing all stage images.

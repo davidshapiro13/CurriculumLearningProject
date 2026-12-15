@@ -106,7 +106,7 @@ def comparison(output):
 
 def make_video(directory, seed):
     """Keep rendering failures separate from successful training."""
-    code = run_logged([sys.executable, '-u', '-m', 'Team_Training', 'video',
+    code = run_logged([sys.executable, '-u', '-m', 'CurriculumLearningProject', 'video',
                        '--run', str(directory / f'seed_{seed}')],
                       directory / f'seed_{seed}_video.log', f'{directory.name} / seed {seed} / video')
     if code:
@@ -133,7 +133,7 @@ def run(output, generate_videos=True):
     for phase in protocol['phases']:
         directory = output / phase['name']
         for seed in protocol['seeds']:
-            command = [sys.executable, '-u', '-m', 'Team_Training', 'train',
+            command = [sys.executable, '-u', '-m', 'CurriculumLearningProject', 'train',
                        '--config', str(directory / f'config_seed_{seed}.json'),
                        '--run', str(directory / f'seed_{seed}'), '--best-by-distance']
             if phase['transfer_from']:

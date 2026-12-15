@@ -152,7 +152,7 @@ def run_all(output, workers):
         raise ValueError('Run folders already exist; use a new output directory for a fresh experiment.')
     def run_seed(seed):
         print(f'Starting seed {seed}: {protocol["episodes"]} episodes', flush=True)
-        return run_logged([sys.executable, '-u', '-m', 'Team_Training', 'train',
+        return run_logged([sys.executable, '-u', '-m', 'CurriculumLearningProject', 'train',
                            '--config', str(output / f'config_seed_{seed}.json'),
                            '--run', str(output / f'seed_{seed}')],
                           output / f'seed_{seed}.log', f'seed {seed}')
