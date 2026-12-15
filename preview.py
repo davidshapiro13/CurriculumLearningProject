@@ -1,4 +1,4 @@
-"""Preview editable environments without training: python -m Team_Training.preview."""
+"""Preview editable environments without training: python -m CurriculumLearningProject.preview."""
 import argparse
 from datetime import datetime
 from pathlib import Path
@@ -6,9 +6,9 @@ import re
 
 from PIL import Image
 
-from Team_Training.environment import RunningEnv
-from Team_Training.preview_curriculum import stage_image
-from Team_Training.settings import load_config
+from CurriculumLearningProject.environment import RunningEnv
+from CurriculumLearningProject.preview_curriculum import stage_image
+from CurriculumLearningProject.settings import load_config
 
 ROOT = Path(__file__).resolve().parent
 
