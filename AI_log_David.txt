@@ -5568,3 +5568,246 @@ CurriculumLearningProject/.venv/bin/python \
 This runs **10,000 episodes per level**, then the **80,000-episode baseline**, with charts in `David_Stages_02/results/` and videos in each level’s folder.
 
 ---------
+
+Prompt:
+
+Ok, I want to do anotehr version. I need to adjust the environment a bit first
+
+Response:
+
+What would you like to change about the environment for this version?
+
+---------
+
+Prompt:
+
+Wait - first, can you pull the new changes and keep mine as well?
+
+Response:
+
+Pulled and merged the latest changes, preserving yours. Resolved one conflict; both curriculum tests passed.
+
+Your uncommitted `AI_log_David.txt` edits remain untouched. Nothing was pushed.
+
+-------
+
+Prompt:
+
+I want to run my curriculum again but just from shallow_down_ramp on to see if this fiz helped. I want ot use the policy from previus run on s_cruve to begin.
+
+Response:
+
+Started training in `David_Stages_03`, using the previous S-curve best policy and normalization.
+
+It will run **10,000 episodes each**:
+1. `shallow_down_ramp`
+2. `steep_down_ramp`
+3. `s_curve_ramp_block`
+
+Both downhill tracks use your updated 10-meter length. Previous results remain untouched.
+
+Watch progress from the project folder:
+```bash
+tail -f David_Stages_03/training.log
+```
+
+------------
+
+Prompt:
+
+What is effort and contact again?
+
+Response:
+
+Both are **penalties subtracted from the reward each action**:
+
+- **Effort:** penalizes strong motor commands. It’s `−0.2 × sum(motor controls²)`, encouraging economical movement. Doubling a motor command quadruples its penalty.
+- **Contact:** penalizes large external contact forces and torques, such as hard landings or collisions. It’s `−0.0000005 × sum(contact forces/torques²)`, capped at **−10 per action**. Normal foot contact counts too.
+
+The separate **wall-contact** and **fall** penalties are **−200 each**.
+
+--------
+
+Prompt:
+
+Which reward are we using?
+
+Response:
+
+We’re using your **custom curriculum reward**, with the same weights as `David_Stages_02`:
+
+| Term | Contribution |
+|---|---|
+| Forward movement | **1.25 × forward speed** |
+| Standing height | Up to **+5**, strongest at 1.4 m above terrain |
+| Track-facing alignment | Torso **0.5**, pelvis **0.5**, each foot **0.25** |
+| Forward foot reach | Up to **+0.5** |
+| Motor effort | **−0.2 × sum of squared controls** |
+| Contact forces | **−0.0000005 × squared forces/torques**, capped at **−10** |
+| Fall | **−200** |
+| Wall contact | **−200** |
+| Successful finish | **+100** |
+
+These contributions are added together each action. **Only the downhill track lengths changed for this rerun; the reward stayed the same.**
+
+-----------
+
+Prompt:
+
+where is the list of numbers I tried for the hyper param search?
+
+Response:
+
+The list is in [search.txt](</Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Experimenting/Curriculum_Training_David/search.txt>), under:
+
+`Experimenting/Curriculum_Training_David/search.txt`
+
+The executable search grid is in [search_rounds.py](</Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Experimenting/Curriculum_Training_David/search_rounds.py:27>).
+
+One discrepancy: the text lists upright weights `[0, 1, 2, 5, 10]`, while the script uses `[0, 2, 5, 10]`.
+
+-------------
+
+Prompt:
+
+in the search, did hitting a wall count as falling?
+
+Response:
+
+**Yes.** In the search code, a detected wall hit counted as a fall—even if the humanoid was still standing.
+
+It:
+- Ended the episode.
+- Applied **both the fall penalty and the wall-contact penalty**.
+- Counted toward both `fall_rate` and `wall_hit_rate`.
+
+So setting the wall-contact penalty to **0** still left the fall penalty and episode termination in place.
+
+-------------
+
+Prompt:
+
+difference bwtween weight and cost?
+
+Response:
+
+In your code, **weight** scales a reward contribution, while **cost** scales a penalty:
+
+- **Forward velocity weight = 1.25:** adds `1.25 × forward speed`.
+- **Effort cost = 0.2:** subtracts `0.2 × squared motor controls`.
+
+Both are multipliers—the names describe their purpose. Increasing a **weight** generally encourages a behavior; increasing a **cost** discourages it.
+
+A reward term can still be negative: moving backward makes the forward-velocity contribution negative.
+
+----------
+
+Prompt:
+
+When do episodes end in the current implementation?
+
+Response:
+
+In the current run, an episode ends when any of these happens:
+
+- **Fall:** any body part other than a foot touches the terrain.
+- **Wall hit:** any body part—including a foot—contacts a side wall. This counts as a fall.
+- **Successful finish:** the agent stays beyond the finish line for **1 continuous simulated second**, without falling and with torso upright alignment at least **0.7**.
+- **Finish-posture failure:** during that finish hold, torso alignment drops below **0.7**. This counts as a fall.
+- **Timeout:** it reaches **1,000 action steps** without finishing or falling.
+
+Stepping back behind the finish line resets the hold timer. Low reward or lack of forward progress alone does **not** end an episode.
+
+--------------
+
+Prompt:
+
+Also, I don't see the videos for David_Stages_03
+
+Response:
+
+’ll check the training progress and video export logs for David_Stages_03.
+
+Command failed (tail -35 David_Stages_03/training.log; rg --files David_Stages_03 | rg 'video|mp4|run.json'; cat David_Stages_03/training.pid; sed -n '1,95p' __main__.py; rg -n 'output|mp4|argparse' video.py)
+
+The first two stages finished, but their video exports failed because the sandbox couldn’t access macOS graphics. The final stage is still training. I’ll retry the completed videos with graphics access.
+
+Read files, ran commands
+
+The retry is working—the shallow-down-ramp video is being written now. This export will also capture the final stage’s current best policy, but that video will be an interim result because training is still running.
+
+-------------
+
+Prompt:
+
+I need a video to be generated for level_7. I think it generated prematurely
+
+Response:
+
+Regenerated [level 7’s video](</Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/David_Stages_03/level_7/seed_0_video.mp4>) using the best checkpoint after all **10,000 episodes** completed.
+
+It replaces the premature video. The selected rollout travels **7.41 m** before falling.
+
+----------
+
+Prompt:
+
+Ok, I made a level that is a shallower ramp up and down. Can you run starting in that levle (now is level 7 and then 8) obv start level 7 with policy from level 6
+
+Response:
+
+Started in **`David_Stages_04`**:
+
+- **Level 7:** new shallow ramp, initialized from `David_Stages_03/level_6`’s best policy and normalization.
+- **Level 8:** original steeper ramp, initialized from level 7’s best checkpoint.
+
+Each runs **10,000 episodes**, with videos generated after completion. Previous runs are preserved.
+
+```bash
+tail -f David_Stages_04/training.log
+```
+
+-----------
+
+Prompt:
+
+What does the "top" number mean in ramp?
+
+Response:
+
+`top` is the **length of the flat platform at the top of the ramp, in meters**, before the descent starts.
+
+For your new ramp:
+```python
+start=1, length=2.0, rise=0.16, top=1.0, down=True
+```
+
+- Starts at **1 m** along the track.
+- Climbs **0.16 m** over **2 m**.
+- Stays flat for **1 m**.
+- Descends over another **2 m**, returning to ground level at **6 m** along the track.
+
+`rise` controls height; `top` controls the flat section’s length.
+
+-----------
+
+Prompt:
+
+Ok, I made another change to that same level of environment, can we run levels 7 and 8 again like we did earleir but with my change?
+
+Response:
+
+Started the rerun in **`David_Stages_05`** with your updated ramp.
+
+- **Level 7:** initialized from `David_Stages_03/level_6`’s best policy and normalization.
+- **Level 8:** will initialize from this new level 7’s best checkpoint.
+- **10,000 episodes each**, with videos after each stage finishes.
+
+Previous runs are preserved. Watch progress with:
+```bash
+tail -f David_Stages_05/training.log
+```
+
+------------
+
+

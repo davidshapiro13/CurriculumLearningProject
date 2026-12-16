@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.10/3.10.19_1/Frameworks/Python.framework/Versions/3.10/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/opt/homebrew/Cellar/python@3.10/3.10.19_1/Frameworks/Python.framework/Versions/3.10/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/__main__.py", line 39, in <module>
+    main()
+  File "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/__main__.py", line 35, in main
+    export_best_video(args.run, args.output, args.episodes, args.seed, args.stage)
+  File "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/evaluation.py", line 88, in export_best_video
+    image = Image.fromarray(env.render())
+  File "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/environment.py", line 374, in render
+    self.renderer = mujoco.Renderer(self.model, width=640, height=480)
+  File "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/.venv/lib/python3.10/site-packages/mujoco/rendering/classic/renderer.py", line 89, in __init__
+    self._gl_context = gl_context.GLContext(width, height)  # type: ignore
+  File "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/.venv/lib/python3.10/site-packages/mujoco/cgl/__init__.py", line 47, in __init__
+    cgl.CGLChoosePixelFormat(
+  File "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/.venv/lib/python3.10/site-packages/mujoco/cgl/cgl.py", line 132, in checked_func
+    raise CGLError(_CGLErrorString(err).decode())
+mujoco.cgl.cgl.CGLError: invalid CoreGraphics connection

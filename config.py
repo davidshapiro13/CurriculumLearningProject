@@ -86,7 +86,7 @@ REWARD_FOOT_HEADING_WEIGHT = 0.25
 # Small secondary bonus for a foot reaching forward during its swing.
 # Maximum total bonus per action; compare with the upright reward of 5.0.
 REWARD_FORWARD_REACH_WEIGHT = 0.5
-REWARD_FORWARD_REACH_METERS = 0.35  # Foot ahead of pelvis; no extra reward beyond this.
+REWARD_FORWARD_REACH_METERS = 0.35  # Foot ah5,ead of pelvis; no extra reward beyond this.
 REWARD_FORWARD_REACH_CLEARANCE = 0.03  # Minimum foot-bottom height above the floor.
 REWARD_FORWARD_REACH_SPEED = 0.5  # Body speed at which the movement gate reaches 1.
 REWARD_FORWARD_REACH_SWING_SPEED = 1.0  # Foot speed forward relative to pelvis.

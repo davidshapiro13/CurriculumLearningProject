@@ -1,0 +1,2 @@
+Saved CurriculumLearningProject/David_Stages_03/level_6/seed_0_video.mp4
+Selected episode: {'seed': 20005, 'stage': 0, 'track': 'steep_down_ramp', 'reward': 2697.4337325338392, 'steps': 521, 'distance': 11.174599202254669, 'success': False, 'end_reason': 'fall'}

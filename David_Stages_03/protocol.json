@@ -1,0 +1,27 @@
+{
+  "source_experiment": "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/David_Stages_02",
+  "phases": [
+    {
+      "name": "level_5",
+      "track": "shallow_down_ramp",
+      "initialize_from": "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/David_Stages_02/level_4/seed_0",
+      "episodes": 10000
+    },
+    {
+      "name": "level_6",
+      "track": "steep_down_ramp",
+      "initialize_from": "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/David_Stages_03/level_5/seed_0",
+      "episodes": 10000
+    },
+    {
+      "name": "level_7",
+      "track": "s_curve_ramp_block",
+      "initialize_from": "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/David_Stages_03/level_6/seed_0",
+      "episodes": 10000
+    }
+  ],
+  "seeds": [
+    0
+  ],
+  "change": "Downhill track lengths increased from 5 to 10 meters; remaining settings preserved."
+}

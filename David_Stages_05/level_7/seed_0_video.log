@@ -1,0 +1,2 @@
+Saved /Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/David_Stages_05/level_7/seed_0_video.mp4
+Selected episode: {'seed': 20004, 'stage': 0, 'track': 's_curve_shallow_ramp_block', 'reward': 2731.025696216246, 'steps': 518, 'distance': 12.549590207568308, 'success': False, 'end_reason': 'fall'}
