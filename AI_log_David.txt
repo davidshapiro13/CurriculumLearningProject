@@ -5810,4 +5810,182 @@ tail -f David_Stages_05/training.log
 
 ------------
 
+Prompt:
 
+Goose\ pro/Grad\ School/Year\ 2/Semester\ 1/Courses/Reinforcement\ Learning/Final\ Project/CurriculumLearningProject/Preview.command ; exit;
+
+/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Preview.command: line 5: .venv/bin/python: No such file or directory
+
+Preview failed. See the error above.
+
+Press Return to close.
+
+Response:
+
+Fixed the Python path in `Preview.command` and a missing comma in `environments.py`. The preview now generates and opens successfully.
+
+It currently shows **Nick’s stages**, as selected in your configuration.
+
+----------
+
+Prompt:
+
+Ok, I want to run my new level 7 and 8 like we did last time
+
+Response:
+
+Started in **`David_Stages_06`**:
+
+- **Level 7:** your updated environment, initialized from `David_Stages_03/level_6`’s best policy and normalization.
+- **Level 8:** will use this run’s best level 7 checkpoint.
+- **10,000 episodes each**, with videos exported after each stage finishes.
+
+Previous runs are preserved.
+
+```bash
+tail -f David_Stages_06/training.log
+```
+
+----------
+
+Prompt:
+
+Is there anything different in the way this is running after pulling the new github changes?
+
+Response:
+
+**No changes to the actual training behavior from the GitHub pull.** I compared this run’s saved code and settings against `David_Stages_02`:
+
+- PPO settings, rewards, physics, termination rules, and training code are unchanged.
+- The pull added Nick’s stages, switched the default configuration to Nick, and fixed package paths.
+- **Your current run explicitly uses David’s stages**, so that default switch doesn’t affect it.
+
+The intentional differences are your updated terrain and starting level 7 from `David_Stages_03/level_6`’s best policy. It still trains **10,000 episodes per stage**, transferring the best policy and normalization to the next stage.
+
+------------
+
+Prompt:
+
+Ok, cuz my guy isn't even making it 1 meter on level 7
+
+Response:
+
+You’re seeing a real regression during training:
+
+- **Starting policy:** averaged **0.64 m** on this level.
+- **Best so far:** **3.24 m** around episode 703.
+- **Latest evaluation:** back down to **0.99 m** around episode 6,539. All 20 evaluation episodes ended in falls.
+
+The earlier **3.24 m checkpoint is preserved** and will transfer to level 8 unless a better one appears.
+
+Also, level 6’s best policy had **0% successful finishes**, despite averaging 7.24 m. So we’re transferring a policy that travels reasonably far downhill but hasn’t mastered it—and now asking it to climb.
+
+This points to difficulty transferring and retaining progress, rather than a GitHub code change. The logs alone don’t establish exactly why it’s falling.
+
+-------------
+
+Prompt:
+
+Then why did Stages_04 level_7 do so well?
+
+Response:
+
+**Stages_04 had a gentler ramp, and its video showed an unusually good attempt.**
+
+| Level 7 | Stages_04 | Current Stages_06 |
+|---|---:|---:|
+| Ramp rise | 0.16 m | 0.32 m |
+| Uphill length | 2 m | 2 m |
+| Flat top | 1 m | 4 m |
+| Best checkpoint’s average distance | **4.14 m** | **3.24 m** |
+| Evaluation finish rate | 0% | 0% |
+
+The current ramp is **twice as steep**. Removing the block makes the later section simpler, but the initial climb is harder.
+
+Stages_04’s exported video traveled **9.25 m**, but it was the selected best attempt—not typical performance—and still ended in a fall. Its final policy also regressed to **1.80 m average**.
+
+So Stages_04 did perform better, but less consistently than the video suggested. Both runs started from the same level 6 checkpoint.
+
+-----------
+
+Prompt:
+
+How would I make a sharp turn in the environment?
+
+Response:
+
+Use a **larger turn angle** and a **smaller radius** in the stage’s `path`:
+
+```python
+dict(
+    name='sharp_turn',
+    width=3.0,
+    walls=1.5,
+    path=[
+        dict(straight=3),
+        dict(turn=90, radius=2.0),
+        dict(straight=3),
+    ],
+)
+```
+
+This makes a **90° turn with a 2-meter radius** after a 3-meter straight.
+
+- `turn`: how far the direction changes; opposite signs turn opposite ways.
+- `radius`: how tight the bend is. Smaller means sharper.
+
+Your existing curves use **30° and radius 7.5**, so this is substantially sharper.
+
+------------
+
+Prompt:
+
+I don't see the left than right in my corner stagers...
+
+Response:
+
+Your final corner stage has `length=10.0`, but the two turns need **26.56 meters**:
+
+- Initial straight: **3 m**
+- Left 90° turn at radius 7.5: **11.78 m**
+- Right 90° turn: another **11.78 m**
+
+The finish line arrives **before the first turn is complete**, so you don’t see the full left-then-right track.
+
+Set that stage’s `length=28.0` to include both turns. Or keep the 10-meter track and change both radii to `2.0`; then the straight plus both turns takes about **9.28 m**.
+
+My earlier example should have included an explicit track length—the builder doesn’t automatically set it from the path.
+
+----------
+
+Prompt:
+
+Ok, how can I rerun the whole curriculum with this environemnet?
+
+Response:
+
+Your configuration already selects **`corner`**. From inside `CurriculumLearningProject`, run:
+
+```bash
+cd ..
+
+CurriculumLearningProject/.venv/bin/python \
+  -m CurriculumLearningProject.curriculum_experiment prepare \
+  --output CurriculumLearningProject/Corner_Stages_01 \
+  --episodes 10000 \
+  --baseline-episodes 70000
+
+CurriculumLearningProject/.venv/bin/python \
+  -m CurriculumLearningProject.curriculum_experiment run \
+  --output CurriculumLearningProject/Corner_Stages_01
+```
+
+This starts from scratch and runs:
+
+- **All 7 corner stages**, 10,000 episodes each, transferring the best policy between stages.
+- A separate **70,000-episode fresh final-stage baseline** for comparison.
+- Automatic videos and result charts.
+
+Results go into `Corner_Stages_01`; your David runs stay untouched.
+
+------------

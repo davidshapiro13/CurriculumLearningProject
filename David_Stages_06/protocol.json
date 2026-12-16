@@ -1,0 +1,21 @@
+{
+  "source_experiment": "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/David_Stages_05",
+  "phases": [
+    {
+      "name": "level_7",
+      "track": "s_curve_ramp_block",
+      "initialize_from": "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/David_Stages_03/level_6/seed_0",
+      "episodes": 10000
+    },
+    {
+      "name": "level_8",
+      "track": "s_curve_ramp_block",
+      "initialize_from": "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/David_Stages_06/level_7/seed_0",
+      "episodes": 10000
+    }
+  ],
+  "seeds": [
+    0
+  ],
+  "change": "Level 7 uses a 2-meter ramp, 0.32-meter rise, 4-meter flat top and no block; level 8 and other settings preserved."
+}

@@ -44,9 +44,9 @@ ENV_TERRAIN_MAX_HEIGHT = 2.0  # Tallest terrain any track may use (m).
 #            dict(type='down_ramp', start=1, length=2, rise=0.32)
 #            Starts on a rise-high platform; descends at start over length meters.
 #   walls    side wall height in meters (0 = none); touching a wall counts as a fall
-# Choose one of: 'david', 'teammate_1', 'teammate_2'.
+# Choose one of: 'david', 'nick', 'teammate_2'.
 # Define the tracks for each teammate in environments.py.
-ENVIRONMENT_SET = 'nick'
+ENVIRONMENT_SET = 'corner'
 from pathlib import Path as _Path
 import runpy as _runpy
 from copy import deepcopy as _deepcopy
