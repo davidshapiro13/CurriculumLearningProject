@@ -32,11 +32,11 @@ DAVID_STAGES = [
 
 NICK_STAGES = [
     dict(name='straight',           width=3.0, walls=1.5, length=10),
-    dict(name='up_ramp',            width=3.0, walls=1.5, length=5.0, terrain=[dict(type='ramp', start=1, length=2, rise=0.08)]),
+    dict(name='up_ramp',            width=3.0, walls=1.5, length=5.0, terrain=[dict(type='ramp', start=1, length=2, rise=0.32)]),
     dict(name='up_stairs',          width=3.0, walls=1.5, length=5.0, terrain=[dict(type='steps', start=1, count=4, rise=0.08, run=0.5, down=False)]),
     dict(name='obstacle',           width=3.0, walls=1.5, length=10.0, terrain=[dict(type='block', start=4, length=0.3, height=0.5, width=1.0)]),
     dict(name='s_curve',            width=3.0, walls=1.5, length=10.0, path=[dict(straight=3), dict(turn=30, radius=7.5), dict(turn=-30, radius=7.5)]),
-    dict(name='down_ramp',          width=3.0, walls=1.5, length=5.0, terrain=[dict(type='down_ramp', start=1, length=2, rise=0.08)]),
+    dict(name='down_ramp',          width=3.0, walls=1.5, length=5.0, terrain=[dict(type='down_ramp', start=1, length=2, rise=0.32)]),
     dict(name='down_stairs',        width=3.0, walls=1.5, length=5.0, terrain=[dict(type='down_steps', start=1, count=4, rise=0.08, run=0.5)]),
     dict(name='s_curve_stair_block',width=3.0, walls=1.5, length=10.0, path=[dict(straight=3), dict(turn=30, radius=7.5), dict(turn=-30, radius=7.5)],
          terrain=[dict(type='steps', start=1, count=4, rise=0.08, run=0.5),

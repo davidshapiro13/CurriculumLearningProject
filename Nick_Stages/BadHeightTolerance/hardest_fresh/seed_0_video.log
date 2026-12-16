@@ -1,0 +1,2 @@
+Saved C:\Users\NiRAd\Documents\Tufts\CS 138 Reinforcement Learning\CurriculumLearningProject\experiments\comparison_01\hardest_fresh\seed_0\best_run.mp4
+Selected episode: {'seed': 20019, 'stage': 0, 'track': 's_curve_stair_block', 'reward': 1066.6562520335995, 'steps': 222, 'distance': 2.496181381691705, 'success': False, 'end_reason': 'fall'}
