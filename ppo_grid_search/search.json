@@ -1,0 +1,301 @@
+{
+  "seeds": [
+    0
+  ],
+  "episodes": 10000,
+  "threshold": 0.8,
+  "objective": "maximize final-10%-window success, then minimize its across-seed standard deviation; distance and reward break ties",
+  "trials": [
+    {
+      "name": "trial_001",
+      "learning_rate": 1e-05,
+      "batch_size": 256,
+      "clip_range": 0.1
+    },
+    {
+      "name": "trial_002",
+      "learning_rate": 1e-05,
+      "batch_size": 256,
+      "clip_range": 0.2
+    },
+    {
+      "name": "trial_003",
+      "learning_rate": 1e-05,
+      "batch_size": 256,
+      "clip_range": 0.3
+    },
+    {
+      "name": "trial_004",
+      "learning_rate": 1e-05,
+      "batch_size": 512,
+      "clip_range": 0.1
+    },
+    {
+      "name": "trial_005",
+      "learning_rate": 1e-05,
+      "batch_size": 512,
+      "clip_range": 0.2
+    },
+    {
+      "name": "trial_006",
+      "learning_rate": 1e-05,
+      "batch_size": 512,
+      "clip_range": 0.3
+    },
+    {
+      "name": "trial_007",
+      "learning_rate": 3e-05,
+      "batch_size": 256,
+      "clip_range": 0.1
+    },
+    {
+      "name": "trial_008",
+      "learning_rate": 3e-05,
+      "batch_size": 256,
+      "clip_range": 0.2
+    },
+    {
+      "name": "trial_009",
+      "learning_rate": 3e-05,
+      "batch_size": 256,
+      "clip_range": 0.3
+    },
+    {
+      "name": "trial_010",
+      "learning_rate": 3e-05,
+      "batch_size": 512,
+      "clip_range": 0.1
+    },
+    {
+      "name": "trial_011",
+      "learning_rate": 3e-05,
+      "batch_size": 512,
+      "clip_range": 0.2
+    },
+    {
+      "name": "trial_012",
+      "learning_rate": 3e-05,
+      "batch_size": 512,
+      "clip_range": 0.3
+    },
+    {
+      "name": "trial_013",
+      "learning_rate": 0.0001,
+      "batch_size": 256,
+      "clip_range": 0.1
+    },
+    {
+      "name": "trial_014",
+      "learning_rate": 0.0001,
+      "batch_size": 256,
+      "clip_range": 0.2
+    },
+    {
+      "name": "trial_015",
+      "learning_rate": 0.0001,
+      "batch_size": 256,
+      "clip_range": 0.3
+    },
+    {
+      "name": "trial_016",
+      "learning_rate": 0.0001,
+      "batch_size": 512,
+      "clip_range": 0.1
+    },
+    {
+      "name": "trial_017",
+      "learning_rate": 0.0001,
+      "batch_size": 512,
+      "clip_range": 0.2
+    },
+    {
+      "name": "trial_018",
+      "learning_rate": 0.0001,
+      "batch_size": 512,
+      "clip_range": 0.3
+    }
+  ],
+  "ranking": [
+    {
+      "trial": "trial_007",
+      "learning_rate": 3e-05,
+      "batch_size": 256,
+      "clip_range": 0.1,
+      "mean_tail_success": 0.9954545454545454,
+      "sd_tail_success": 0.0,
+      "mean_tail_distance": 11.952810832134064,
+      "mean_tail_reward": 3088.1184303572068
+    },
+    {
+      "trial": "trial_016",
+      "learning_rate": 0.0001,
+      "batch_size": 512,
+      "clip_range": 0.1,
+      "mean_tail_success": 0.9545454545454546,
+      "sd_tail_success": 0.0,
+      "mean_tail_distance": 11.767727811946484,
+      "mean_tail_reward": 3004.6735523229363
+    },
+    {
+      "trial": "trial_013",
+      "learning_rate": 0.0001,
+      "batch_size": 256,
+      "clip_range": 0.1,
+      "mean_tail_success": 0.8545454545454544,
+      "sd_tail_success": 0.0,
+      "mean_tail_distance": 11.314272854140036,
+      "mean_tail_reward": 3005.52181161902
+    },
+    {
+      "trial": "trial_008",
+      "learning_rate": 3e-05,
+      "batch_size": 256,
+      "clip_range": 0.2,
+      "mean_tail_success": 0.8272727272727273,
+      "sd_tail_success": 0.0,
+      "mean_tail_distance": 10.585717479275205,
+      "mean_tail_reward": 3433.1820028544225
+    },
+    {
+      "trial": "trial_015",
+      "learning_rate": 0.0001,
+      "batch_size": 256,
+      "clip_range": 0.3,
+      "mean_tail_success": 0.827272727272727,
+      "sd_tail_success": 0.0,
+      "mean_tail_distance": 10.624135238452613,
+      "mean_tail_reward": 3282.0148640786792
+    },
+    {
+      "trial": "trial_017",
+      "learning_rate": 0.0001,
+      "batch_size": 512,
+      "clip_range": 0.2,
+      "mean_tail_success": 0.7818181818181817,
+      "sd_tail_success": 0.0,
+      "mean_tail_distance": 9.379892121126124,
+      "mean_tail_reward": 2782.9218005407397
+    },
+    {
+      "trial": "trial_014",
+      "learning_rate": 0.0001,
+      "batch_size": 256,
+      "clip_range": 0.2,
+      "mean_tail_success": 0.7272727272727273,
+      "sd_tail_success": 0.0,
+      "mean_tail_distance": 10.189503021963874,
+      "mean_tail_reward": 3025.3005543912136
+    },
+    {
+      "trial": "trial_011",
+      "learning_rate": 3e-05,
+      "batch_size": 512,
+      "clip_range": 0.2,
+      "mean_tail_success": 0.6272727272727273,
+      "sd_tail_success": 0.0,
+      "mean_tail_distance": 9.482383847699003,
+      "mean_tail_reward": 2502.405421883403
+    },
+    {
+      "trial": "trial_018",
+      "learning_rate": 0.0001,
+      "batch_size": 512,
+      "clip_range": 0.3,
+      "mean_tail_success": 0.5045454545454545,
+      "sd_tail_success": 0.0,
+      "mean_tail_distance": 7.958698351414332,
+      "mean_tail_reward": 2598.821339486264
+    },
+    {
+      "trial": "trial_009",
+      "learning_rate": 3e-05,
+      "batch_size": 256,
+      "clip_range": 0.3,
+      "mean_tail_success": 0.49090909090909096,
+      "sd_tail_success": 0.0,
+      "mean_tail_distance": 9.962819331158704,
+      "mean_tail_reward": 2294.505968707237
+    },
+    {
+      "trial": "trial_010",
+      "learning_rate": 3e-05,
+      "batch_size": 512,
+      "clip_range": 0.1,
+      "mean_tail_success": 0.2863636363636364,
+      "sd_tail_success": 0.0,
+      "mean_tail_distance": 7.81175182697271,
+      "mean_tail_reward": 3034.4025542437575
+    },
+    {
+      "trial": "trial_012",
+      "learning_rate": 3e-05,
+      "batch_size": 512,
+      "clip_range": 0.3,
+      "mean_tail_success": 0.20909090909090908,
+      "sd_tail_success": 0.0,
+      "mean_tail_distance": 6.500796060110027,
+      "mean_tail_reward": 2485.0580772925396
+    },
+    {
+      "trial": "trial_004",
+      "learning_rate": 1e-05,
+      "batch_size": 512,
+      "clip_range": 0.1,
+      "mean_tail_success": 0.0,
+      "sd_tail_success": 0.0,
+      "mean_tail_distance": 0.8533311674839062,
+      "mean_tail_reward": 291.0325464834882
+    },
+    {
+      "trial": "trial_006",
+      "learning_rate": 1e-05,
+      "batch_size": 512,
+      "clip_range": 0.3,
+      "mean_tail_success": 0.0,
+      "sd_tail_success": 0.0,
+      "mean_tail_distance": 0.8254336720015608,
+      "mean_tail_reward": 314.4742080103296
+    },
+    {
+      "trial": "trial_005",
+      "learning_rate": 1e-05,
+      "batch_size": 512,
+      "clip_range": 0.2,
+      "mean_tail_success": 0.0,
+      "sd_tail_success": 0.0,
+      "mean_tail_distance": 0.7422754010193551,
+      "mean_tail_reward": 313.82638481598457
+    },
+    {
+      "trial": "trial_002",
+      "learning_rate": 1e-05,
+      "batch_size": 256,
+      "clip_range": 0.2,
+      "mean_tail_success": 0.0,
+      "sd_tail_success": 0.0,
+      "mean_tail_distance": 0.5715988999740175,
+      "mean_tail_reward": 335.2813052249421
+    },
+    {
+      "trial": "trial_003",
+      "learning_rate": 1e-05,
+      "batch_size": 256,
+      "clip_range": 0.3,
+      "mean_tail_success": 0.0,
+      "sd_tail_success": 0.0,
+      "mean_tail_distance": 0.5217073876464868,
+      "mean_tail_reward": 347.13729817703137
+    },
+    {
+      "trial": "trial_001",
+      "learning_rate": 1e-05,
+      "batch_size": 256,
+      "clip_range": 0.1,
+      "mean_tail_success": 0.0,
+      "sd_tail_success": 0.0,
+      "mean_tail_distance": 0.31340454417921515,
+      "mean_tail_reward": 325.50907314817965
+    }
+  ],
+  "best_trial": "trial_007"
+}

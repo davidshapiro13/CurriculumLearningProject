@@ -14,6 +14,10 @@ DEFAULT_STAGES = [
          terrain=[dict(type='steps', start=1, count=4, rise=0.08, run=0.5)]),
 ]
 
+STRAIGHT = [
+    dict(name='straight', width=3.0, walls=1., length=10),
+]
+
 DAVID_STAGES = [
     dict(name='straight',          width=3.0, walls=1.5, length=10),
     dict(name='shallow_up_ramp',   width=3.0, walls=1.5, length=5.0, terrain=[dict(type='ramp', start=1, length=2, rise=0.16)]),
@@ -54,6 +58,8 @@ CORNER_STAGES = [
 ]
 
 ENVIRONMENT_SETS = {
+    'default' : DEFAULT_STAGES,
+    'straight' : STRAIGHT,
     'david': DAVID_STAGES,
     'nick': NICK_STAGES,
     'corner': CORNER_STAGES,

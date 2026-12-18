@@ -1,0 +1,2 @@
+seed,threshold_steps,threshold_episodes,tail_evaluations,tail_success,tail_distance,tail_reward
+0,1067008,6997,11,0.8272727272727273,10.585717479275205,3433.1820028544225

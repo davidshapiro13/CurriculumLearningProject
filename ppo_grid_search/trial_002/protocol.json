@@ -1,0 +1,15 @@
+{
+  "seeds": [
+    0
+  ],
+  "episodes": 10000,
+  "threshold": 0.8,
+  "tail_fraction": 0.1,
+  "threshold_rule": "first evaluation success >= threshold",
+  "hyperparameters": {
+    "learning_rate": 1e-05,
+    "batch_size": 256,
+    "clip_range": 0.2
+  },
+  "source_config": "C:\\Users\\NiRAd\\Documents\\Tufts\\CS 138 Reinforcement Learning\\CurriculumLearningProject\\config.py"
+}

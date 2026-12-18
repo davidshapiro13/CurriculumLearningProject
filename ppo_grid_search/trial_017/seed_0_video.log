@@ -1,0 +1,2 @@
+Saved C:\Users\NiRAd\Documents\Tufts\CS 138 Reinforcement Learning\CurriculumLearningProject\experiments\ppo_grid_search\trial_017\seed_0_video.mp4
+Selected episode: {'seed': 20004, 'stage': 0, 'track': 'straight', 'reward': 3043.6100978915056, 'steps': 509, 'distance': 12.21871463645459, 'success': True, 'end_reason': 'finish'}

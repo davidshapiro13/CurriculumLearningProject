@@ -1,0 +1,45 @@
+{
+  "protocol": {
+    "seeds": [
+      0
+    ],
+    "episodes": 10000,
+    "threshold": 0.8,
+    "tail_fraction": 0.1,
+    "threshold_rule": "first evaluation success >= threshold",
+    "hyperparameters": {
+      "learning_rate": 0.0001,
+      "batch_size": 512,
+      "clip_range": 0.2
+    },
+    "source_config": "C:\\Users\\NiRAd\\Documents\\Tufts\\CS 138 Reinforcement Learning\\CurriculumLearningProject\\config.py"
+  },
+  "seeds": [
+    {
+      "seed": 0,
+      "threshold_steps": 711168,
+      "threshold_episodes": 4263,
+      "tail_evaluations": 11,
+      "tail_success": 0.7818181818181817,
+      "tail_distance": 9.379892121126124,
+      "tail_reward": 2782.9218005407397
+    }
+  ],
+  "reached_count": 1,
+  "mean_threshold_steps_reached_only": 711168.0,
+  "mean_threshold_steps_all_runs": 711168.0,
+  "asymptotic_estimate": {
+    "success": {
+      "mean": 0.7818181818181817,
+      "sample_sd": null
+    },
+    "distance": {
+      "mean": 9.379892121126124,
+      "sample_sd": null
+    },
+    "reward": {
+      "mean": 2782.9218005407397,
+      "sample_sd": null
+    }
+  }
+}
