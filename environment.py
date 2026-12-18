@@ -31,6 +31,19 @@ def build_model_xml(config):
     env = config['environment']
     grid = Grid.from_config(env)
     root = ElementTree.parse(stock_model_path()).getroot()
+    foot_shape = env.get('foot_shape', 'stock')
+    if foot_shape not in ('stock', 'human'):
+        raise ValueError('environment.foot_shape must be stock or human')
+    if foot_shape == 'human':
+        # Flat 26 x 11 x 5 cm soles, extending farther toward the toes (+x).
+        # Keep the stock sole elevation and mass; inertia follows the new shape.
+        stock = mujoco.MjModel.from_xml_path(str(stock_model_path()))
+        for side in ('left', 'right'):
+            geom = next(g for g in root.iter('geom') if g.get('name') == f'{side}_foot')
+            geom.set('type', 'box')
+            geom.set('size', '0.13 0.055 0.025')
+            geom.set('pos', '0.055 0 0.05')
+            geom.set('mass', str(float(stock.body(f'{side}_foot').mass[0])))
     # Planes collide infinitely; their size only sets how far the floor is drawn.
     floor = next(g for g in root.iter('geom') if g.get('name') == 'floor')
     reach = max(abs(grid.cx) + grid.hx, abs(grid.cy) + grid.hy)
@@ -76,8 +89,16 @@ class RunningEnv(gym.Env):
                              if self.native_controls else spaces.Box(-1, 1, (self.model.nu,), dtype=np.float32))
         base_size = self.model.nq - 2 + self.model.nv + 22 * (self.model.nbody - 1) + self.model.nv - 6
         # Extended mode adds progress/lateral offset, gait phase, and previous action for Markov state.
-        size = base_size + (4 + self.model.nu if self.extended else 0) + TRACK_OBSERVATION_SIZE
-        self.observation_space = spaces.Box(-np.inf, np.inf, (size,), dtype=np.float32)
+        body_size = base_size + (4 + self.model.nu if self.extended else 0)
+        # Saved configs without this option keep their original flat observation.
+        self.multi_input = self.task.get('multi_input', False)
+        if self.multi_input:
+            self.observation_space = spaces.Dict({
+                'body': spaces.Box(-np.inf, np.inf, (body_size,), dtype=np.float32),
+                'track': spaces.Box(-np.inf, np.inf, (TRACK_OBSERVATION_SIZE,), dtype=np.float32)})
+        else:
+            self.observation_space = spaces.Box(-np.inf, np.inf, (body_size + TRACK_OBSERVATION_SIZE,),
+                                                dtype=np.float32)
         self.tracks = {}
         self.stage = int(self.curriculum.get('start_stage', 0))
         self.track_index = None
@@ -168,8 +189,12 @@ class RunningEnv(gym.Env):
         for index, side in enumerate(('left', 'right')):
             geom_id = self.model.geom(f'{side}_foot').id
             position = self.data.geom_xpos[geom_id]
-            # Stock humanoid feet are spheres; subtract radius for bottom height.
-            clearance = float(position[2] - self.model.geom_size[geom_id, 0] - self.ground_height(position[:2]))
+            if self.model.geom_type[geom_id] == mujoco.mjtGeom.mjGEOM_BOX:
+                rotation = self.data.geom_xmat[geom_id].reshape(3, 3)
+                extent = np.abs(rotation[2]) @ self.model.geom_size[geom_id]
+            else:
+                extent = self.model.geom_size[geom_id, 0]
+            clearance = float(position[2] - extent - self.ground_height(position[:2]))
             feet.append(dict(ahead=offsets[index], clearance=clearance,
                              contact=self.model.body(f'{side}_foot').id in contacts,
                              relative_vx=(offsets[index] - before_offsets[index]) / dt if dt > 0 else 0.0))
@@ -204,8 +229,11 @@ class RunningEnv(gym.Env):
             s, lateral, _ = self.track.locate(self.center()[:2])
             parts += [[(s - self.start_progress) / self.track.length, lateral - self.start_lateral,
                        np.sin(self.phase()), np.cos(self.phase())], self.previous_action]
-        parts.append(self.track_observation())
-        return np.concatenate(parts).astype(np.float32)
+        body = np.concatenate(parts).astype(np.float32)
+        track = self.track_observation().astype(np.float32)
+        if self.multi_input:
+            return {'body': body, 'track': track}
+        return np.concatenate((body, track))
 
     def contact_causes_failure(self, body):
         """Optional upper-body-only contact rule; default preserves existing runs."""

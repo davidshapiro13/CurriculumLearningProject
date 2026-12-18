@@ -5989,3 +5989,509 @@ This starts from scratch and runs:
 Results go into `Corner_Stages_01`; your David runs stay untouched.
 
 ------------
+
+Prompt:
+
+Ok, on my next run, I want to use an agent with feet
+
+Response:
+
+The current humanoid already has feet, but they’re small and rounded. Do you mean **larger, flat feet**, more like human feet, for the next run?
+
+------------
+
+Prompt:
+
+Yes, like a human
+
+Response:
+
+Added flat, human-like feet for your next freshly prepared run:
+
+- **26 cm long × 11 cm wide**, with a longer toe and shorter heel.
+- Same joints, controls, and foot mass.
+- Updated foot-clearance calculations.
+
+Enabled with `ENV_FOOT_SHAPE = 'human'` in `config.py`. Both models passed basic simulation checks. Existing runs are unchanged; no new training has started.
+
+------------
+
+Prompt:
+
+Ok, I want to run it now, I set it to nick's curriculum
+
+Response:
+
+Started **`Nick_Human_Feet_01`** from scratch with the new flat feet.
+
+- **8 stages × 10,000 episodes**
+- Best-policy transfer between stages
+- **80,000-episode** fresh final-stage baseline
+- Automatic videos and charts
+
+Level 0 is running, and I verified the saved model has the new feet.
+
+```bash
+tail -f Nick_Human_Feet_01/training.log
+```
+
+-----------
+
+Prompt:
+
+Please stop the feet run
+
+Response:
+
+Stopped `Nick_Human_Feet_01`. Both training processes have exited.
+
+Results are preserved, including the latest level 1 checkpoint at **1,455 episodes**.
+
+-----------
+
+Prompt:
+
+I want to try a run using the combined network policy for the PPO aglo instead of MlpPolicy
+
+Response:
+
+I’ll check how PPO’s policy is configured so we can identify the right change.
+
+----------
+
+Prompt:
+
+How do I use combined network policy for the PPO aglo instead of MlpPolicy on the gymnasium mujoco?
+
+Response:
+
+Assuming you're using **Stable-Baselines3 (SB3)** with Gymnasium's MuJoCo environments, you can customize the network architecture used by PPO through `policy_kwargs` or by defining a custom policy class.
+
+If by a **combined network** you mean that the actor (policy network) and critic (value network) share hidden layers before branching into separate outputs, you'll need to customize the architecture.
+
+## **1. Default vs. combined network**
+
+Actor
+
+Critic
+
+Shared layers
+
+By default, SB3's `MlpPolicy` uses separate trainable hidden layers for the actor and critic. Modern versions of SB3 don't provide a built-in shared hidden-layer architecture through `net_arch` alone.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://stable-baselines3.readthedocs.io\&sz=32)
+
+Stable Baselines3 2.9.2 documentation
+
+
+
+## **2. Implement a combined network**
+
+The simplest way is to create a shared feature extractor using PyTorch.
+
+```
+import gymnasium as gymimport torch as thfrom torch import nnfrom stable_baselines3 import PPOfrom stable_baselines3.common.torch_layers import BaseFeaturesExtractorclass CombinedNetwork(BaseFeaturesExtractor):    def __init__(self, observation_space):        super().__init__(observation_space, features_dim=64)        input_dim = observation_space.shape[0]        self.network = nn.Sequential(            nn.Linear(input_dim, 64),            nn.Tanh(),            nn.Linear(64, 64),            nn.Tanh()        )    def forward(self, observations):        return self.network(observations)
+```
+
+This defines the two shared hidden layers.
+
+## **3. Pass the combined network into PPO**
+
+```
+env = gym.make("Humanoid-v5")policy_kwargs = dict(    features_extractor_class=CombinedNetwork,    share_features_extractor=True,    net_arch=dict(pi=[], vf=[]))model = PPO(    "MlpPolicy",    env,    policy_kwargs=policy_kwargs,    verbose=1)model.learn(total_timesteps=1_000_000)
+```
+
+The important parameters are:
+
+- `features_extractor_class=CombinedNetwork` — uses your custom neural network.
+- `share_features_extractor=True` — shares the network weights between the actor and critic.
+- `net_arch=dict(pi=[], vf=[])` — prevents additional separate hidden layers from being created.
+
+SB3 automatically creates the necessary actor and critic output layers, including the continuous action distribution for MuJoCo.
+
+## **4. Verify the architecture**
+
+```
+print(model.policy)
+```
+
+You should see your shared network, an action output layer, and a value output layer.
+
+**You don't actually need to replace the name&#x20;**`MlpPolicy`**.** You are overriding its internal architecture while keeping SB3's implementation of PPO intact.
+
+I've used Humanoid-v5, two 64-unit layers, and Tanh activation as example choices. The same approach works with other standard vector-observation MuJoCo environments. I haven't executed this training example.
+
+[Official SB3 custom policy documentation](https://stable-baselines3.readthedocs.io/en/master/guide/custom_policy.html?utm_source=chatgpt.com)
+
+----------
+
+Prompt:
+
+Right. In your existing code, this is what creates **two separate networks**:
+
+```
+net_arch=dict(pi=hidden, vf=hidden)
+```
+
+- `pi=hidden`: actor network architecture.
+- `vf=hidden`: critic network architecture.
+
+Even though they both use `hidden`, they have independent weights.
+
+To make them share a network while preserving your existing configuration, define this custom feature extractor:
+
+```
+from torch import nnfrom stable_baselines3.common.torch_layers import BaseFeaturesExtractorclass CombinedNetwork(BaseFeaturesExtractor):    def __init__(self, observation_space, hidden, activation):        super().__init__(            observation_space,            features_dim=hidden[-1]        )        layers = []        input_dim = observation_space.shape[0]        for size in hidden:            layers.append(nn.Linear(input_dim, size))            layers.append(activation())            input_dim = size        self.network = nn.Sequential(*layers)    def forward(self, observations):        return self.network(observations)
+```
+
+Then modify your existing PPO initialization:
+
+```
+policy = PPO(    'MlpPolicy',    env,    seed=config['training']['seed'],    device='cpu',    verbose=0,    policy_kwargs=dict(        features_extractor_class=CombinedNetwork,        features_extractor_kwargs=dict(            hidden=hidden,            activation=activation        ),        share_features_extractor=True,        net_arch=dict(pi=[], vf=[]),        log_std_init=initial_std,        activation_fn=activation,        ortho_init=ortho_init    ),    **ppo)
+```
+
+Now, assuming `hidden = [64, 64]`, your architecture will be:
+
+Both the actor loss and critic loss will contribute gradients to the same shared hidden layers.
+
+Everything else in your PPO configuration remains unchanged. This assumes `hidden` is a nonempty list of layer sizes, `activation` is a PyTorch activation class, and your observations are standard one-dimensional MuJoCo observations.
+--------
+
+Prompt:
+
+So I cant just change the word from mlp to the other one?
+
+Response:
+
+Correct. Stable-Baselines3's PPO only provides three built-in policy names:
+
+- `MlpPolicy` — for vector observations, such as MuJoCo joint positions and velocities.
+- `CnnPolicy` — for image observations.
+- `MultiInputPolicy` — for dictionary observations containing multiple types of input.
+
+There is no built-in `CombinedPolicy` or `SharedPolicy`.
+
+`MultiInputPolicy` might sound like what you're looking for, but it combines different observation inputs, not the actor and critic networks.
+
+If your goal is to compare **shared versus separate actor-critic networks**, you need to keep `MlpPolicy` and customize its architecture as shown above.
+
+---------
+
+Prompt:
+
+Yeah I want multiInputPolicy
+
+Response:
+
+Ah! In that case, yes, you can simply change `'MlpPolicy'` to `'MultiInputPolicy'`:
+
+```
+policy = PPO(    'MultiInputPolicy',    env,    seed=config['training']['seed'],    device='cpu',    verbose=0,    policy_kwargs=dict(        net_arch=dict(pi=hidden, vf=hidden),        log_std_init=initial_std,        activation_fn=activation,        ortho_init=ortho_init    ),    **ppo)
+```
+
+**However,&#x20;**`MultiInputPolicy`**&#x20;requires a dictionary observation space (**`gymnasium.spaces.Dict`**).**
+
+Standard MuJoCo environments return a `Box` observation space. Check yours with:
+
+```
+print(env.observation_space)
+```
+
+If it returns a `Dict`, you're good to go. If it returns a `Box`, you'll need to modify or wrap your environment to return dictionary observations.
+
+`MultiInputPolicy` automatically uses SB3's `CombinedExtractor` to process and concatenate the different observation inputs, which are then passed to the actor and critic networks.
+
+This is particularly useful if you want your MuJoCo agent to receive both camera images and physical state information, for example.
+
+--------------
+
+Prompt:
+
+how would I print that? In the terminal?
+
+Response:
+
+Add this line to your Python script, anywhere after you create `env` but before you initialize PPO:
+
+```
+print(env.observation_space)
+```
+
+Then run your Python script as you normally would in the terminal.
+
+You'll see something like:
+
+```
+Box(-inf, inf, (348,), float64)
+```
+
+Or:
+
+```
+Dict('position': Box(...), 'velocity': Box(...))
+```
+
+If you see `Box`, you need to modify your observation space before using `MultiInputPolicy`. If you see `Dict`, you can use it directly.
+
+----------------
+
+Prompt:
+
+Hi Claude! I want to change the ppo policy to multiinput. Please tell me how to do that
+
+Response:
+
+To switch to `MultiInputPolicy`, your environment has to return a dict of observations instead of one flat vector. Your observation already has two natural parts: **body** (348 values in your current `stock` mode) and **track** (24 values).
+
+**Changing only the policy name won't change much.** SB3's default extractor flattens each dict entry and concatenates them, so you'd get essentially the same network as `MlpPolicy`. The benefit comes from giving the track its own encoder (step 4).
+
+I haven't changed or run anything yet.
+
+### 1. [config.py:16](config.py#L16): add a switch
+```python
+ENV_OBSERVATION_FORMAT = 'dict'  # 'flat' = MlpPolicy, 'dict' = MultiInputPolicy
+```
+`settings.py` picks this up automatically. Old saved runs don't have the key, so they default to `flat` and you can still export their videos.
+
+### 2. [environment.py](environment.py): return a dict
+Replace [lines 91-93](environment.py#L91-L93):
+```python
+# Extended mode adds progress/lateral offset, gait phase, and previous action for Markov state.
+body_size = base_size + (4 + self.model.nu if self.extended else 0)
+self.dict_observation = self.task.get('observation_format', 'flat') == 'dict'
+box = lambda n: spaces.Box(-np.inf, np.inf, (n,), dtype=np.float32)
+self.observation_space = (
+    spaces.Dict({'body': box(body_size), 'track': box(TRACK_OBSERVATION_SIZE)})
+    if self.dict_observation else box(body_size + TRACK_OBSERVATION_SIZE))
+```
+
+Replace the last two lines of `observation()` ([lines 224-225](environment.py#L224-L225)):
+```python
+body = np.concatenate(parts).astype(np.float32)
+track = self.track_observation().astype(np.float32)
+if self.dict_observation:
+    return {'body': body, 'track': track}
+return np.concatenate((body, track))
+```
+
+### 3. [train.py:65](train.py#L65): choose the policy
+```python
+policy_kwargs = dict(net_arch=dict(pi=hidden, vf=hidden), log_std_init=initial_std,
+                     activation_fn=activation, ortho_init=ortho_init)
+policy_name = 'MlpPolicy'
+if isinstance(env.observation_space, gymnasium.spaces.Dict):
+    from .extractors import BodyTrackExtractor
+    policy_name = 'MultiInputPolicy'
+    policy_kwargs.update(features_extractor_class=BodyTrackExtractor,
+                         share_features_extractor=False)
+policy = PPO(policy_name, env, seed=config['training']['seed'], device='cpu', verbose=0,
+             policy_kwargs=policy_kwargs, **ppo)
+```
+`share_features_extractor=False` keeps the actor and critic fully separate, as they are now.
+
+### 4. New file `extractors.py`: encode the track separately
+```python
+import torch
+from torch import nn
+from stable_baselines3.common.torch_layers import BaseFeaturesExtractor
+
+
+class BodyTrackExtractor(BaseFeaturesExtractor):
+    """Passes body state through and gives the track its own small encoder."""
+    def __init__(self, observation_space, track_features=64):
+        body = observation_space['body'].shape[0]
+        track = observation_space['track'].shape[0]
+        super().__init__(observation_space, features_dim=body + track_features)
+        self.track_net = nn.Sequential(nn.Linear(track, 64), nn.ReLU(),
+                                       nn.Linear(64, track_features), nn.ReLU())
+
+    def forward(self, obs):
+        return torch.cat((obs['body'], self.track_net(obs['track'])), dim=1)
+```
+For the plain default version, skip this file and remove the import and the `policy_kwargs.update(...)` call from step 3.
+
+### 5. [test_down_steps.py:27](test_down_steps.py#L27): fix the test
+`np.isfinite(obs)` fails on a dict:
+```python
+values = obs.values() if isinstance(obs, dict) else [obs]
+self.assertTrue(all(np.isfinite(v).all() for v in values))
+```
+
+### What to expect
+- **No changes needed in `evaluation.py`:** `VecNormalize` and `policy.predict` both support dict observations, and each key is normalized separately.
+- **Old checkpoints won't transfer:** you can't use `--initialize-from` with a flat-observation run, so you'll need to train from scratch.
+- **Comparisons:** use the same observation format for every run you compare, or the architecture change will be mixed up with the curriculum effect.
+
+Do you want me to make these changes and run a short smoke test?
+
+------------
+
+Prompt:
+
+I like this but can you make it controllable from one setting in config?
+Response:
+
+You can now switch the policy with one setting at [config.py:19](config.py#L19):
+
+```python
+ENV_MULTI_INPUT = True   # MultiInputPolicy, with a separate encoder for the track
+ENV_MULTI_INPUT = False  # MlpPolicy on one flat observation, as before
+```
+
+**It's currently on**, so set it to `False` if you want your next run to match your earlier ones.
+
+### What changed
+- **[environment.py](environment.py):** returns separate `body` (348 values) and `track` (24 values) observations when the switch is on, or the original flat 372 when it's off.
+- **[train.py](train.py#L65):** picks the matching policy.
+- **[extractors.py](extractors.py) (new):** the small track encoder, used only when the switch is on.
+- **[test_down_steps.py](test_down_steps.py#L27):** now accepts either observation format.
+
+### What I tested
+- Very short training runs, `--initialize-from` and video export all work with the switch on and off. These runs only show that the code works, not which policy learns better.
+- Both modes contain exactly the same observation values.
+- An existing checkpoint (`David_Stages_06/level_8`) still loads and exports a video. Saved runs without the setting are treated as `False`.
+- All the existing test files pass with the switch on.
+
+### Before you start real runs
+- **Checkpoints don't transfer between modes.** `--initialize-from` only works if the earlier run used the same setting.
+- **Keep the setting the same across runs you compare.** Otherwise you can't tell whether a difference came from the curriculum or the policy.
+- **Commit `extractors.py` with the other changes.** It's a new file, and your teammates' training will crash without it when the switch is on.
+
+-----------
+
+Prompt:
+
+How do I run this?
+
+Response:
+
+Run everything from the **parent folder** (`Final Project`), using the project's `.venv`. I checked this setup with a 12-episode training run and it worked, though that was too short for any PPO update.
+
+```bash
+cd "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project"
+source CurriculumLearningProject/.venv/bin/activate
+```
+
+**⚠️ You already have a run going:** `Corner_Stages_01` started at 4:21 PM and is still training. Each level starts a new process that loads the current code, so avoid editing the `.py` files until it finishes. Changing settings in `config.py` is safe, because that run uses its own saved copy.
+
+### Full curriculum experiment
+This trains each level in order, passing the policy on to the next. It then trains a fresh baseline on the hardest track, and makes the videos and comparison plots.
+
+1. Set `ENVIRONMENT_SET` in [config.py:53](config.py#L53) to `'david'`, `'nick'` or `'corner'`. It's currently `'nick'`.
+2. Prepare the experiment, which saves a copy of the settings:
+   ```bash
+   python -m CurriculumLearningProject.curriculum_experiment prepare \
+     --output CurriculumLearningProject/Nick_MultiInput_01 --episodes 10000
+   ```
+3. Start it:
+   ```bash
+   caffeinate -i python -m CurriculumLearningProject.curriculum_experiment run \
+     --output CurriculumLearningProject/Nick_MultiInput_01
+   ```
+
+- **Length:** `--episodes` is per level. With Nick's 8 levels plus the baseline, 10,000 means 90,000 episodes, so expect many hours. `caffeinate -i` stops your Mac from idle sleeping, but keep the lid open.
+- **Interruptions:** you can't resume an interrupted run. Use a new `--output` name each time.
+
+### Single training run
+This uses one policy that moves to the next track after reaching 80% success:
+```bash
+python -m CurriculumLearningProject train --episodes 10000 \
+  --run CurriculumLearningProject/runs/my_run --video
+```
+
+### Preview the tracks without training
+```bash
+python -m CurriculumLearningProject.preview
+```
+You can also double-click [Preview.command](Preview.command) in Finder.
+
+### Make a video from a finished run
+```bash
+python -m CurriculumLearningProject video \
+  --run CurriculumLearningProject/David_Stages_06/level_8/seed_0
+```
+
+For your next comparison, I'd use the full experiment. `ENV_MULTI_INPUT` is currently `True`, so set it to `False` first if you want results comparable to your earlier runs.
+
+-----------
+Prompt:
+
+Wait, first the feet need to be circular again, not human-like
+
+Response:
+
+The feet are round again: I set `ENV_FOOT_SHAPE = 'stock'` at [config.py:21](config.py#L21). I built the model to check, and both feet are now spheres with a 7.5 cm radius.
+
+- **Your running experiment isn't affected:** `Corner_Stages_01` uses its own saved settings, and it was already using round feet.
+- **Prepare a new experiment:** `Nick_Human_Feet_01` still has human feet saved in its settings, so don't reuse that folder. Run the `prepare` step with a new `--output` name to pick up this change.
+- **Train from scratch:** don't use `--initialize-from` with a human-feet checkpoint, because that policy learned to walk on different feet.
+
+`ENV_MULTI_INPUT` is still `True`. Your earlier round-feet runs used the single flat observation, so set it to `False` before `prepare` if you want to compare against them directly.
+
+-----------
+
+Prompt:
+
+Wait how do I run the full thing with my new settings?
+
+Response:
+
+Your current settings select **Nick’s curriculum, `MultiInputPolicy`, and the original spherical feet**.
+
+From inside `CurriculumLearningProject`, run:
+
+```bash
+cd ..
+
+CurriculumLearningProject/.venv/bin/python \
+  -m CurriculumLearningProject.curriculum_experiment prepare \
+  --output CurriculumLearningProject/Nick_MultiInput_01 \
+  --episodes 10000 \
+  --baseline-episodes 80000
+
+CurriculumLearningProject/.venv/bin/python \
+  -m CurriculumLearningProject.curriculum_experiment run \
+  --output CurriculumLearningProject/Nick_MultiInput_01
+```
+
+This starts fresh: **8 stages × 10,000 episodes**, followed by an **80,000-episode fresh final-stage baseline**, with videos and charts.
+
+The `prepare` command freezes your current settings, so make any edits before running it.
+
+------------
+
+Prompt:
+
+Wait I want it to continue Nick_Stage_MulitInput - can you do that?
+
+Response:
+
+I found `Nick_Stage_MultiInput`. It completed **10,000 episodes**, but stayed on **level 0** because it never reached the 80% success threshold. Its best checkpoint achieved **30% success**.
+
+Do you want to:
+
+1. **Start level 1 from that best policy**, then run the remaining stages for 10,000 episodes each, like our previous curriculum runs?
+2. **Keep training level 0**, advancing only when it reaches 80% success?
+
+I haven’t started anything yet.
+
+-----------
+
+Prompt:
+
+Number 1
+
+Response:
+
+Started **level 1** from `Nick_Stage_MultiInput`’s best policy and normalization.
+
+It will run **levels 1–7 for 10,000 episodes each**, transferring the best checkpoint and exporting videos after each stage.
+
+Results: `Nick_Stage_MultiInput_Continuation_01`. The original run is preserved.
+
+```bash
+tail -f Nick_Stage_MultiInput_Continuation_01/training.log
+```
+
+-----------
+

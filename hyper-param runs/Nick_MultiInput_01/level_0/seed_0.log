@@ -1,0 +1,8 @@
+Run: CurriculumLearningProject/Nick_MultiInput_01/level_0/seed_0
+Training for exactly 10000 completed episodes.
+Evaluation at episode 0, stage 0 (straight): success 0%, distance -0.03 m, return -158.4
+Evaluation at episode 104, stage 0 (straight): success 0%, distance -0.20 m, return -124.2
+Evaluation at episode 208, stage 0 (straight): success 0%, distance -0.17 m, return -99.4
+Evaluation at episode 313, stage 0 (straight): success 0%, distance -0.13 m, return -76.2
+Episodes 313/10000 | steps 12,289 | ETA 8.0 min (approximate)
+Evaluation at episode 417, stage 0 (straight): success 0%, distance 0.59 m, return 43.7

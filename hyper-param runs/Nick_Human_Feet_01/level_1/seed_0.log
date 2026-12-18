@@ -1,0 +1,52 @@
+Run: /Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Nick_Human_Feet_01/level_1/seed_0
+Training for exactly 10000 completed episodes.
+Evaluation at episode 0, stage 0 (up_ramp): success 0%, distance -0.31 m, return 692.0
+Episodes 47/10000 | steps 9,001 | ETA 52.9 min (approximate)
+Evaluation at episode 101, stage 0 (up_ramp): success 0%, distance -0.32 m, return 471.0
+Episodes 102/10000 | steps 19,457 | ETA 48.8 min (approximate)
+Episodes 155/10000 | steps 33,535 | ETA 47.8 min (approximate)
+Evaluation at episode 202, stage 0 (up_ramp): success 0%, distance -0.85 m, return 852.7
+Episodes 202/10000 | steps 45,569 | ETA 51.6 min (approximate)
+Episodes 252/10000 | steps 59,289 | ETA 50.8 min (approximate)
+Episodes 300/10000 | steps 73,208 | ETA 50.6 min (approximate)
+Evaluation at episode 302, stage 0 (up_ramp): success 0%, distance 1.16 m, return 1082.6
+Episodes 332/10000 | steps 81,921 | ETA 52.8 min (approximate)
+Episodes 378/10000 | steps 95,909 | ETA 52.5 min (approximate)
+Evaluation at episode 403, stage 0 (up_ramp): success 0%, distance 0.62 m, return 965.7
+Episodes 412/10000 | steps 104,829 | ETA 53.9 min (approximate)
+Episodes 466/10000 | steps 118,733 | ETA 52.5 min (approximate)
+Evaluation at episode 503, stage 0 (up_ramp): success 0%, distance 1.14 m, return 1116.1
+Episodes 503/10000 | steps 129,537 | ETA 54.0 min (approximate)
+Episodes 550/10000 | steps 143,363 | ETA 53.4 min (approximate)
+Episodes 599/10000 | steps 157,248 | ETA 52.7 min (approximate)
+Evaluation at episode 603, stage 0 (up_ramp): success 0%, distance 0.07 m, return 984.8
+Episodes 629/10000 | steps 165,650 | ETA 53.8 min (approximate)
+Episodes 678/10000 | steps 179,482 | ETA 53.1 min (approximate)
+Evaluation at episode 703, stage 0 (up_ramp): success 0%, distance -0.04 m, return 1058.6
+Episodes 704/10000 | steps 187,697 | ETA 54.3 min (approximate)
+Episodes 748/10000 | steps 201,615 | ETA 53.9 min (approximate)
+Episodes 792/10000 | steps 215,018 | ETA 53.6 min (approximate)
+Evaluation at episode 803, stage 0 (up_ramp): success 0%, distance 0.12 m, return 1153.6
+Episodes 815/10000 | steps 222,739 | ETA 54.8 min (approximate)
+Episodes 863/10000 | steps 236,400 | ETA 54.1 min (approximate)
+Evaluation at episode 903, stage 0 (up_ramp): success 0%, distance 0.56 m, return 1428.5
+Episodes 903/10000 | steps 248,321 | ETA 54.9 min (approximate)
+Episodes 953/10000 | steps 262,066 | ETA 54.1 min (approximate)
+Episodes 1003/10000 | steps 275,769 | ETA 53.4 min (approximate)
+Evaluation at episode 1004, stage 0 (up_ramp): success 0%, distance 0.58 m, return 707.3
+Episodes 1039/10000 | steps 285,150 | ETA 53.5 min (approximate)
+Episodes 1088/10000 | steps 298,630 | ETA 52.9 min (approximate)
+Evaluation at episode 1105, stage 0 (up_ramp): success 0%, distance 0.91 m, return 1255.1
+Episodes 1113/10000 | steps 305,982 | ETA 53.5 min (approximate)
+Episodes 1162/10000 | steps 319,378 | ETA 52.9 min (approximate)
+Episodes 1205/10000 | steps 331,475 | ETA 52.6 min (approximate)
+Evaluation at episode 1206, stage 0 (up_ramp): success 0%, distance 0.60 m, return 825.8
+Episodes 1231/10000 | steps 338,785 | ETA 53.1 min (approximate)
+Episodes 1288/10000 | steps 351,600 | ETA 52.1 min (approximate)
+Evaluation at episode 1307, stage 0 (up_ramp): success 0%, distance 1.11 m, return 523.1
+Episodes 1337/10000 | steps 361,547 | ETA 51.5 min (approximate)
+Episodes 1392/10000 | steps 374,552 | ETA 50.7 min (approximate)
+Evaluation at episode 1407, stage 0 (up_ramp): success 0%, distance 0.26 m, return 619.2
+Episodes 1425/10000 | steps 383,210 | ETA 50.9 min (approximate)
+Interrupted; saving latest checkpoint.
+Saved /Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Nick_Human_Feet_01/level_1/seed_0. Completed 1455 training episodes.

@@ -14,7 +14,11 @@ ENV_FRAME_SKIP = 5
 ENV_RESET_NOISE = 0.01
 ENV_GAIT_FREQUENCY_HZ = 1.4
 ENV_OBSERVATION_MODE = 'stock'
+# True: MultiInputPolicy, with a separate encoder for the track observations.
+# False: MlpPolicy on one flat observation. Checkpoints do not transfer between the two.
+ENV_MULTI_INPUT = False
 ENV_CONTROL_MODE = 'native'
+ENV_FOOT_SHAPE = 'stock'  # Original spherical feet; 'human' uses flat soles.
 # 'non_foot': original rule; 'above_waist': allow lower-body terrain/wall contact.
 ENV_FAILURE_CONTACT_MODE = 'non_foot'
 ENV_RESET_STYLE = 'state_noise'  # Perturb starting positions and velocities.
@@ -46,7 +50,7 @@ ENV_TERRAIN_MAX_HEIGHT = 2.0  # Tallest terrain any track may use (m).
 #   walls    side wall height in meters (0 = none); touching a wall counts as a fall
 # Choose one of: 'david', 'nick', 'teammate_2'.
 # Define the tracks for each teammate in environments.py.
-ENVIRONMENT_SET = 'corner'
+ENVIRONMENT_SET = 'nick'
 from pathlib import Path as _Path
 import runpy as _runpy
 from copy import deepcopy as _deepcopy
@@ -98,7 +102,7 @@ PPO_LEARNING_RATE = 3.56987e-05
 PPO_N_STEPS = 512
 PPO_BATCH_SIZE = 256
 PPO_N_EPOCHS = 5
-PPO_GAMMA = 0.95
+PPO_GAMMA = 0.98 #after a param search
 PPO_GAE_LAMBDA = 0.9
 PPO_CLIP_RANGE = 0.3
 PPO_ENT_COEF = 0.00238306

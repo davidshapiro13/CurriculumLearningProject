@@ -1,0 +1,2 @@
+Saved /Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Nick_Stage_MultiInput_Continuation_01/level_3/seed_0_video.mp4
+Selected episode: {'seed': 20000, 'stage': 0, 'track': 'obstacle', 'reward': 3820.8033423601696, 'steps': 693, 'distance': 11.32695326382141, 'success': True, 'end_reason': 'finish'}

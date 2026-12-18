@@ -1,0 +1,51 @@
+{
+  "phases": [
+    {
+      "name": "level_1",
+      "track": "up_ramp",
+      "initialize_from": "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Nick_Stage_MultiInput",
+      "episodes": 10000
+    },
+    {
+      "name": "level_2",
+      "track": "up_stairs",
+      "initialize_from": "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Nick_Stage_MultiInput_Continuation_01/level_1/seed_0",
+      "episodes": 10000
+    },
+    {
+      "name": "level_3",
+      "track": "obstacle",
+      "initialize_from": "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Nick_Stage_MultiInput_Continuation_01/level_2/seed_0",
+      "episodes": 10000
+    },
+    {
+      "name": "level_4",
+      "track": "s_curve",
+      "initialize_from": "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Nick_Stage_MultiInput_Continuation_01/level_3/seed_0",
+      "episodes": 10000
+    },
+    {
+      "name": "level_5",
+      "track": "down_ramp",
+      "initialize_from": "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Nick_Stage_MultiInput_Continuation_01/level_4/seed_0",
+      "episodes": 10000
+    },
+    {
+      "name": "level_6",
+      "track": "down_stairs",
+      "initialize_from": "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Nick_Stage_MultiInput_Continuation_01/level_5/seed_0",
+      "episodes": 10000
+    },
+    {
+      "name": "level_7",
+      "track": "s_curve_stair_block",
+      "initialize_from": "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Nick_Stage_MultiInput_Continuation_01/level_6/seed_0",
+      "episodes": 10000
+    }
+  ],
+  "seeds": [
+    0
+  ],
+  "source_run": "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Nick_Stage_MultiInput",
+  "progression": "10000 episodes per stage; best mean distance checkpoint transferred with PPO and normalization"
+}

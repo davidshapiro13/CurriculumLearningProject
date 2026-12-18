@@ -1,0 +1,443 @@
+Run: /Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Nick_Stage_MultiInput_Continuation_01/level_5/seed_0
+Training for exactly 10000 completed episodes.
+Evaluation at episode 0, stage 0 (down_ramp): success 45%, distance 5.96 m, return 1579.4
+Collecting first episode...
+Episodes 22/10000 | steps 5,649 | ETA 226.8 min (approximate)
+Episodes 44/10000 | steps 11,248 | ETA 169.7 min (approximate)
+Episodes 65/10000 | steps 16,897 | ETA 152.9 min (approximate)
+Episodes 85/10000 | steps 22,314 | ETA 145.9 min (approximate)
+Evaluation at episode 101, stage 0 (down_ramp): success 35%, distance 5.84 m, return 1509.0
+Episodes 101/10000 | steps 27,137 | ETA 168.2 min (approximate)
+Episodes 120/10000 | steps 33,027 | ETA 161.9 min (approximate)
+Episodes 142/10000 | steps 38,932 | ETA 153.9 min (approximate)
+Episodes 162/10000 | steps 44,865 | ETA 149.8 min (approximate)
+Episodes 182/10000 | steps 50,751 | ETA 146.6 min (approximate)
+Episodes 200/10000 | steps 55,875 | ETA 145.4 min (approximate)
+Evaluation at episode 201, stage 0 (down_ramp): success 30%, distance 5.51 m, return 1407.8
+Episodes 201/10000 | steps 56,321 | ETA 156.8 min (approximate)
+Episodes 220/10000 | steps 61,742 | ETA 154.1 min (approximate)
+Episodes 240/10000 | steps 67,463 | ETA 151.2 min (approximate)
+Episodes 259/10000 | steps 72,983 | ETA 149.2 min (approximate)
+Episodes 279/10000 | steps 78,584 | ETA 146.9 min (approximate)
+Episodes 297/10000 | steps 84,311 | ETA 145.9 min (approximate)
+Evaluation at episode 302, stage 0 (down_ramp): success 30%, distance 5.01 m, return 1378.1
+Episodes 302/10000 | steps 86,017 | ETA 153.4 min (approximate)
+Episodes 322/10000 | steps 91,631 | ETA 151.1 min (approximate)
+Episodes 342/10000 | steps 97,343 | ETA 149.0 min (approximate)
+Episodes 363/10000 | steps 103,055 | ETA 146.7 min (approximate)
+Episodes 382/10000 | steps 108,136 | ETA 145.5 min (approximate)
+Episodes 401/10000 | steps 113,588 | ETA 144.3 min (approximate)
+Evaluation at episode 402, stage 0 (down_ramp): success 25%, distance 3.11 m, return 1162.9
+Episodes 402/10000 | steps 113,784 | ETA 149.9 min (approximate)
+Episodes 419/10000 | steps 119,469 | ETA 149.3 min (approximate)
+Episodes 438/10000 | steps 125,234 | ETA 148.0 min (approximate)
+Episodes 457/10000 | steps 131,028 | ETA 146.7 min (approximate)
+Episodes 478/10000 | steps 136,713 | ETA 145.0 min (approximate)
+Episodes 499/10000 | steps 142,297 | ETA 143.3 min (approximate)
+Evaluation at episode 504, stage 0 (down_ramp): success 20%, distance 4.82 m, return 1375.6
+Episodes 504/10000 | steps 143,361 | ETA 147.4 min (approximate)
+Episodes 527/10000 | steps 148,937 | ETA 145.1 min (approximate)
+Episodes 545/10000 | steps 154,810 | ETA 144.4 min (approximate)
+Episodes 565/10000 | steps 160,546 | ETA 143.1 min (approximate)
+Episodes 583/10000 | steps 166,312 | ETA 142.5 min (approximate)
+Episodes 602/10000 | steps 172,196 | ETA 141.6 min (approximate)
+Evaluation at episode 605, stage 0 (down_ramp): success 25%, distance 3.47 m, return 1188.7
+Episodes 605/10000 | steps 173,057 | ETA 145.1 min (approximate)
+Episodes 624/10000 | steps 178,865 | ETA 144.1 min (approximate)
+Episodes 643/10000 | steps 184,636 | ETA 143.2 min (approximate)
+Episodes 662/10000 | steps 190,417 | ETA 142.3 min (approximate)
+Episodes 681/10000 | steps 196,144 | ETA 141.5 min (approximate)
+Episodes 699/10000 | steps 201,959 | ETA 140.9 min (approximate)
+Evaluation at episode 706, stage 0 (down_ramp): success 45%, distance 5.50 m, return 1684.1
+Episodes 706/10000 | steps 204,289 | ETA 144.2 min (approximate)
+Episodes 726/10000 | steps 210,159 | ETA 143.1 min (approximate)
+Episodes 742/10000 | steps 216,071 | ETA 142.9 min (approximate)
+Episodes 761/10000 | steps 221,876 | ETA 142.1 min (approximate)
+Episodes 780/10000 | steps 227,724 | ETA 141.3 min (approximate)
+Episodes 802/10000 | steps 233,456 | ETA 139.9 min (approximate)
+Evaluation at episode 807, stage 0 (down_ramp): success 20%, distance 4.99 m, return 1311.2
+Episodes 807/10000 | steps 235,009 | ETA 142.4 min (approximate)
+Episodes 830/10000 | steps 240,739 | ETA 140.9 min (approximate)
+Episodes 850/10000 | steps 246,581 | ETA 139.9 min (approximate)
+Episodes 873/10000 | steps 252,262 | ETA 138.5 min (approximate)
+Episodes 894/10000 | steps 257,925 | ETA 137.5 min (approximate)
+Evaluation at episode 907, stage 0 (down_ramp): success 50%, distance 6.27 m, return 1811.8
+Episodes 907/10000 | steps 262,145 | ETA 139.7 min (approximate)
+Episodes 927/10000 | steps 267,828 | ETA 138.8 min (approximate)
+Episodes 949/10000 | steps 273,676 | ETA 137.7 min (approximate)
+Episodes 969/10000 | steps 279,523 | ETA 136.8 min (approximate)
+Episodes 990/10000 | steps 285,379 | ETA 135.9 min (approximate)
+Evaluation at episode 1008, stage 0 (down_ramp): success 40%, distance 5.93 m, return 1594.0
+Episodes 1008/10000 | steps 290,305 | ETA 137.1 min (approximate)
+Episodes 1029/10000 | steps 295,943 | ETA 136.2 min (approximate)
+Episodes 1051/10000 | steps 301,631 | ETA 135.2 min (approximate)
+Episodes 1069/10000 | steps 307,509 | ETA 134.7 min (approximate)
+Episodes 1091/10000 | steps 313,272 | ETA 133.7 min (approximate)
+Evaluation at episode 1108, stage 0 (down_ramp): success 15%, distance 5.59 m, return 1278.3
+Episodes 1108/10000 | steps 317,953 | ETA 134.7 min (approximate)
+Episodes 1132/10000 | steps 323,554 | ETA 133.4 min (approximate)
+Episodes 1152/10000 | steps 329,343 | ETA 132.7 min (approximate)
+Episodes 1171/10000 | steps 335,290 | ETA 132.2 min (approximate)
+Episodes 1192/10000 | steps 341,049 | ETA 131.4 min (approximate)
+Evaluation at episode 1208, stage 0 (down_ramp): success 15%, distance 4.72 m, return 1163.3
+Episodes 1208/10000 | steps 345,601 | ETA 132.4 min (approximate)
+Episodes 1227/10000 | steps 350,871 | ETA 131.8 min (approximate)
+Episodes 1249/10000 | steps 356,641 | ETA 130.9 min (approximate)
+Episodes 1272/10000 | steps 362,391 | ETA 129.9 min (approximate)
+Episodes 1294/10000 | steps 368,098 | ETA 129.1 min (approximate)
+Evaluation at episode 1308, stage 0 (down_ramp): success 10%, distance 5.35 m, return 1239.6
+Episodes 1308/10000 | steps 372,225 | ETA 130.0 min (approximate)
+Episodes 1329/10000 | steps 377,968 | ETA 129.3 min (approximate)
+Episodes 1350/10000 | steps 383,741 | ETA 128.6 min (approximate)
+Episodes 1374/10000 | steps 389,468 | ETA 127.5 min (approximate)
+Episodes 1399/10000 | steps 395,042 | ETA 126.4 min (approximate)
+Evaluation at episode 1410, stage 0 (down_ramp): success 0%, distance 4.71 m, return 994.7
+Episodes 1410/10000 | steps 397,313 | ETA 127.0 min (approximate)
+Episodes 1434/10000 | steps 402,945 | ETA 126.1 min (approximate)
+Episodes 1456/10000 | steps 408,631 | ETA 125.3 min (approximate)
+Episodes 1481/10000 | steps 414,322 | ETA 124.3 min (approximate)
+Episodes 1503/10000 | steps 420,189 | ETA 123.5 min (approximate)
+Evaluation at episode 1511, stage 0 (down_ramp): success 15%, distance 5.53 m, return 1279.3
+Episodes 1511/10000 | steps 422,401 | ETA 124.5 min (approximate)
+Episodes 1533/10000 | steps 428,084 | ETA 123.8 min (approximate)
+Episodes 1554/10000 | steps 433,324 | ETA 123.1 min (approximate)
+Episodes 1576/10000 | steps 438,586 | ETA 122.4 min (approximate)
+Episodes 1599/10000 | steps 444,078 | ETA 121.7 min (approximate)
+Evaluation at episode 1611, stage 0 (down_ramp): success 0%, distance 4.63 m, return 986.9
+Episodes 1611/10000 | steps 446,977 | ETA 122.2 min (approximate)
+Episodes 1635/10000 | steps 452,672 | ETA 121.3 min (approximate)
+Episodes 1655/10000 | steps 458,135 | ETA 120.9 min (approximate)
+Episodes 1677/10000 | steps 463,592 | ETA 120.2 min (approximate)
+Episodes 1700/10000 | steps 469,097 | ETA 119.5 min (approximate)
+Evaluation at episode 1712, stage 0 (down_ramp): success 0%, distance 4.46 m, return 926.5
+Episodes 1712/10000 | steps 472,065 | ETA 120.0 min (approximate)
+Episodes 1734/10000 | steps 477,649 | ETA 119.4 min (approximate)
+Episodes 1758/10000 | steps 483,136 | ETA 118.6 min (approximate)
+Episodes 1780/10000 | steps 488,831 | ETA 118.0 min (approximate)
+Episodes 1801/10000 | steps 494,071 | ETA 117.4 min (approximate)
+Evaluation at episode 1812, stage 0 (down_ramp): success 10%, distance 5.13 m, return 1164.3
+Episodes 1812/10000 | steps 496,641 | ETA 118.0 min (approximate)
+Episodes 1834/10000 | steps 502,115 | ETA 117.4 min (approximate)
+Episodes 1856/10000 | steps 507,550 | ETA 116.8 min (approximate)
+Episodes 1877/10000 | steps 513,352 | ETA 116.3 min (approximate)
+Episodes 1900/10000 | steps 519,014 | ETA 115.6 min (approximate)
+Evaluation at episode 1912, stage 0 (down_ramp): success 30%, distance 5.95 m, return 1419.0
+Episodes 1912/10000 | steps 522,241 | ETA 116.3 min (approximate)
+Episodes 1936/10000 | steps 527,875 | ETA 115.5 min (approximate)
+Episodes 1962/10000 | steps 533,969 | ETA 114.7 min (approximate)
+Episodes 2005/10000 | steps 545,087 | ETA 112.6 min (approximate)
+Evaluation at episode 2012, stage 0 (down_ramp): success 30%, distance 5.74 m, return 1435.4
+Episodes 2028/10000 | steps 551,207 | ETA 112.0 min (approximate)
+Episodes 2071/10000 | steps 562,155 | ETA 110.0 min (approximate)
+Episodes 2112/10000 | steps 573,104 | ETA 108.3 min (approximate)
+Evaluation at episode 2113, stage 0 (down_ramp): success 20%, distance 5.34 m, return 1249.4
+Episodes 2136/10000 | steps 579,003 | ETA 107.7 min (approximate)
+Episodes 2178/10000 | steps 589,752 | ETA 105.9 min (approximate)
+Evaluation at episode 2214, stage 0 (down_ramp): success 5%, distance 4.69 m, return 939.2
+Episodes 2214/10000 | steps 599,041 | ETA 104.8 min (approximate)
+Episodes 2258/10000 | steps 609,418 | ETA 103.0 min (approximate)
+Episodes 2301/10000 | steps 619,980 | ETA 101.4 min (approximate)
+Evaluation at episode 2316, stage 0 (down_ramp): success 0%, distance 4.79 m, return 1026.5
+Episodes 2326/10000 | steps 626,192 | ETA 100.8 min (approximate)
+Episodes 2370/10000 | steps 636,618 | ETA 99.2 min (approximate)
+Episodes 2416/10000 | steps 646,927 | ETA 97.5 min (approximate)
+Evaluation at episode 2417, stage 0 (down_ramp): success 0%, distance 4.71 m, return 986.4
+Episodes 2447/10000 | steps 653,238 | ETA 96.6 min (approximate)
+Episodes 2493/10000 | steps 663,585 | ETA 95.0 min (approximate)
+Evaluation at episode 2517, stage 0 (down_ramp): success 0%, distance 4.91 m, return 1014.8
+Episodes 2523/10000 | steps 669,884 | ETA 94.2 min (approximate)
+Episodes 2569/10000 | steps 680,019 | ETA 92.7 min (approximate)
+Episodes 2614/10000 | steps 690,167 | ETA 91.3 min (approximate)
+Evaluation at episode 2617, stage 0 (down_ramp): success 0%, distance 4.84 m, return 1030.9
+Episodes 2642/10000 | steps 696,249 | ETA 90.7 min (approximate)
+Episodes 2688/10000 | steps 706,448 | ETA 89.2 min (approximate)
+Evaluation at episode 2718, stage 0 (down_ramp): success 0%, distance 5.12 m, return 1082.7
+Episodes 2718/10000 | steps 713,217 | ETA 88.6 min (approximate)
+Episodes 2763/10000 | steps 723,297 | ETA 87.3 min (approximate)
+Episodes 2809/10000 | steps 733,146 | ETA 86.0 min (approximate)
+Evaluation at episode 2818, stage 0 (down_ramp): success 0%, distance 4.81 m, return 989.4
+Episodes 2837/10000 | steps 739,391 | ETA 85.4 min (approximate)
+Episodes 2884/10000 | steps 749,553 | ETA 84.1 min (approximate)
+Evaluation at episode 2918, stage 0 (down_ramp): success 0%, distance 4.90 m, return 1032.6
+Episodes 2918/10000 | steps 757,249 | ETA 83.4 min (approximate)
+Episodes 2963/10000 | steps 767,572 | ETA 82.2 min (approximate)
+Episodes 3004/10000 | steps 777,952 | ETA 81.2 min (approximate)
+Evaluation at episode 3018, stage 0 (down_ramp): success 5%, distance 5.48 m, return 1200.2
+Episodes 3028/10000 | steps 783,690 | ETA 80.8 min (approximate)
+Episodes 3069/10000 | steps 794,113 | ETA 79.9 min (approximate)
+Episodes 3111/10000 | steps 804,596 | ETA 78.9 min (approximate)
+Evaluation at episode 3118, stage 0 (down_ramp): success 20%, distance 5.96 m, return 1347.1
+Episodes 3135/10000 | steps 810,442 | ETA 78.5 min (approximate)
+Episodes 3176/10000 | steps 820,971 | ETA 77.6 min (approximate)
+Episodes 3219/10000 | steps 831,415 | ETA 76.6 min (approximate)
+Evaluation at episode 3219, stage 0 (down_ramp): success 5%, distance 5.62 m, return 1213.4
+Episodes 3242/10000 | steps 837,238 | ETA 76.3 min (approximate)
+Episodes 3283/10000 | steps 847,747 | ETA 75.4 min (approximate)
+Evaluation at episode 3319, stage 0 (down_ramp): success 0%, distance 5.36 m, return 1156.2
+Episodes 3319/10000 | steps 857,089 | ETA 74.9 min (approximate)
+Episodes 3362/10000 | steps 867,644 | ETA 73.9 min (approximate)
+Episodes 3407/10000 | steps 878,231 | ETA 72.9 min (approximate)
+Evaluation at episode 3420, stage 0 (down_ramp): success 5%, distance 5.53 m, return 1178.7
+Episodes 3431/10000 | steps 884,365 | ETA 72.6 min (approximate)
+Episodes 3472/10000 | steps 895,065 | ETA 71.8 min (approximate)
+Episodes 3516/10000 | steps 905,629 | ETA 70.9 min (approximate)
+Evaluation at episode 3520, stage 0 (down_ramp): success 0%, distance 5.20 m, return 1081.2
+Episodes 3541/10000 | steps 911,950 | ETA 70.6 min (approximate)
+Episodes 3583/10000 | steps 922,640 | ETA 69.7 min (approximate)
+Evaluation at episode 3620, stage 0 (down_ramp): success 10%, distance 5.63 m, return 1226.0
+Episodes 3620/10000 | steps 932,353 | ETA 69.2 min (approximate)
+Episodes 3664/10000 | steps 942,986 | ETA 68.3 min (approximate)
+Episodes 3707/10000 | steps 953,636 | ETA 67.5 min (approximate)
+Evaluation at episode 3721, stage 0 (down_ramp): success 0%, distance 5.57 m, return 1202.2
+Episodes 3730/10000 | steps 959,780 | ETA 67.3 min (approximate)
+Episodes 3774/10000 | steps 970,416 | ETA 66.4 min (approximate)
+Episodes 3819/10000 | steps 980,930 | ETA 65.6 min (approximate)
+Evaluation at episode 3823, stage 0 (down_ramp): success 0%, distance 5.03 m, return 1028.3
+Episodes 3847/10000 | steps 987,187 | ETA 65.2 min (approximate)
+Episodes 3891/10000 | steps 997,639 | ETA 64.4 min (approximate)
+Evaluation at episode 3924, stage 0 (down_ramp): success 5%, distance 5.20 m, return 1192.5
+Episodes 3924/10000 | steps 1,005,569 | ETA 64.0 min (approximate)
+Episodes 3969/10000 | steps 1,016,086 | ETA 63.2 min (approximate)
+Episodes 4012/10000 | steps 1,026,501 | ETA 62.4 min (approximate)
+Evaluation at episode 4024, stage 0 (down_ramp): success 0%, distance 5.16 m, return 1122.6
+Episodes 4037/10000 | steps 1,032,609 | ETA 62.1 min (approximate)
+Episodes 4083/10000 | steps 1,043,000 | ETA 61.3 min (approximate)
+Evaluation at episode 4124, stage 0 (down_ramp): success 0%, distance 3.20 m, return 601.9
+Episodes 4124/10000 | steps 1,052,673 | ETA 60.7 min (approximate)
+Episodes 4170/10000 | steps 1,063,488 | ETA 60.0 min (approximate)
+Episodes 4214/10000 | steps 1,074,309 | ETA 59.2 min (approximate)
+Evaluation at episode 4224, stage 0 (down_ramp): success 0%, distance 5.21 m, return 1133.2
+Episodes 4237/10000 | steps 1,079,472 | ETA 59.0 min (approximate)
+Episodes 4282/10000 | steps 1,090,030 | ETA 58.3 min (approximate)
+Evaluation at episode 4325, stage 0 (down_ramp): success 5%, distance 5.47 m, return 1170.7
+Episodes 4325/10000 | steps 1,100,289 | ETA 57.7 min (approximate)
+Episodes 4369/10000 | steps 1,110,998 | ETA 57.0 min (approximate)
+Episodes 4416/10000 | steps 1,121,589 | ETA 56.2 min (approximate)
+Evaluation at episode 4426, stage 0 (down_ramp): success 0%, distance 4.48 m, return 963.8
+Episodes 4444/10000 | steps 1,128,125 | ETA 55.9 min (approximate)
+Episodes 4491/10000 | steps 1,138,731 | ETA 55.2 min (approximate)
+Evaluation at episode 4527, stage 0 (down_ramp): success 0%, distance 5.26 m, return 1069.0
+Episodes 4527/10000 | steps 1,147,393 | ETA 54.7 min (approximate)
+Episodes 4571/10000 | steps 1,158,320 | ETA 54.1 min (approximate)
+Episodes 4620/10000 | steps 1,168,982 | ETA 53.3 min (approximate)
+Evaluation at episode 4629, stage 0 (down_ramp): success 0%, distance 5.01 m, return 1008.1
+Episodes 4648/10000 | steps 1,175,503 | ETA 53.0 min (approximate)
+Episodes 4696/10000 | steps 1,186,171 | ETA 52.3 min (approximate)
+Evaluation at episode 4729, stage 0 (down_ramp): success 5%, distance 5.14 m, return 1092.3
+Episodes 4729/10000 | steps 1,193,985 | ETA 51.9 min (approximate)
+Episodes 4776/10000 | steps 1,204,857 | ETA 51.2 min (approximate)
+Episodes 4823/10000 | steps 1,215,660 | ETA 50.5 min (approximate)
+Evaluation at episode 4829, stage 0 (down_ramp): success 0%, distance 4.47 m, return 946.0
+Episodes 4851/10000 | steps 1,222,059 | ETA 50.2 min (approximate)
+Episodes 4896/10000 | steps 1,232,896 | ETA 49.6 min (approximate)
+Evaluation at episode 4930, stage 0 (down_ramp): success 0%, distance 4.82 m, return 1043.0
+Episodes 4930/10000 | steps 1,241,089 | ETA 49.2 min (approximate)
+Episodes 4974/10000 | steps 1,251,954 | ETA 48.6 min (approximate)
+Episodes 5017/10000 | steps 1,262,994 | ETA 48.0 min (approximate)
+Evaluation at episode 5030, stage 0 (down_ramp): success 5%, distance 5.37 m, return 1216.8
+Episodes 5042/10000 | steps 1,269,218 | ETA 47.8 min (approximate)
+Episodes 5085/10000 | steps 1,280,142 | ETA 47.2 min (approximate)
+Episodes 5129/10000 | steps 1,291,028 | ETA 46.6 min (approximate)
+Evaluation at episode 5130, stage 0 (down_ramp): success 0%, distance 5.12 m, return 1121.9
+Episodes 5156/10000 | steps 1,297,547 | ETA 46.4 min (approximate)
+Episodes 5202/10000 | steps 1,308,249 | ETA 45.8 min (approximate)
+Evaluation at episode 5231, stage 0 (down_ramp): success 0%, distance 4.97 m, return 1114.5
+Episodes 5231/10000 | steps 1,315,329 | ETA 45.5 min (approximate)
+Episodes 5278/10000 | steps 1,325,962 | ETA 44.8 min (approximate)
+Episodes 5327/10000 | steps 1,336,529 | ETA 44.2 min (approximate)
+Evaluation at episode 5332, stage 0 (down_ramp): success 0%, distance 3.94 m, return 878.6
+Episodes 5356/10000 | steps 1,343,205 | ETA 43.9 min (approximate)
+Episodes 5400/10000 | steps 1,354,010 | ETA 43.3 min (approximate)
+Evaluation at episode 5433, stage 0 (down_ramp): success 0%, distance 5.31 m, return 1191.4
+Episodes 5433/10000 | steps 1,362,433 | ETA 43.0 min (approximate)
+Episodes 5476/10000 | steps 1,373,369 | ETA 42.5 min (approximate)
+Episodes 5518/10000 | steps 1,384,381 | ETA 42.0 min (approximate)
+Evaluation at episode 5534, stage 0 (down_ramp): success 0%, distance 5.37 m, return 1239.3
+Episodes 5543/10000 | steps 1,390,741 | ETA 41.7 min (approximate)
+Episodes 5588/10000 | steps 1,401,628 | ETA 41.2 min (approximate)
+Episodes 5628/10000 | steps 1,412,699 | ETA 40.7 min (approximate)
+Evaluation at episode 5634, stage 0 (down_ramp): success 10%, distance 5.55 m, return 1294.3
+Episodes 5651/10000 | steps 1,418,785 | ETA 40.5 min (approximate)
+Episodes 5692/10000 | steps 1,429,667 | ETA 40.0 min (approximate)
+Episodes 5733/10000 | steps 1,440,692 | ETA 39.6 min (approximate)
+Evaluation at episode 5734, stage 0 (down_ramp): success 15%, distance 5.85 m, return 1356.6
+Episodes 5758/10000 | steps 1,446,704 | ETA 39.4 min (approximate)
+Episodes 5800/10000 | steps 1,457,696 | ETA 38.9 min (approximate)
+Evaluation at episode 5835, stage 0 (down_ramp): success 0%, distance 4.98 m, return 1127.5
+Episodes 5835/10000 | steps 1,466,369 | ETA 38.5 min (approximate)
+Episodes 5877/10000 | steps 1,477,101 | ETA 38.0 min (approximate)
+Episodes 5918/10000 | steps 1,487,852 | ETA 37.6 min (approximate)
+Evaluation at episode 5936, stage 0 (down_ramp): success 5%, distance 5.42 m, return 1300.6
+Episodes 5941/10000 | steps 1,493,909 | ETA 37.4 min (approximate)
+Episodes 5984/10000 | steps 1,504,563 | ETA 36.9 min (approximate)
+Episodes 6028/10000 | steps 1,515,420 | ETA 36.4 min (approximate)
+Evaluation at episode 6037, stage 0 (down_ramp): success 5%, distance 5.27 m, return 1269.7
+Episodes 6051/10000 | steps 1,521,187 | ETA 36.2 min (approximate)
+Episodes 6096/10000 | steps 1,531,996 | ETA 35.7 min (approximate)
+Evaluation at episode 6137, stage 0 (down_ramp): success 0%, distance 5.20 m, return 1161.0
+Episodes 6137/10000 | steps 1,541,633 | ETA 35.3 min (approximate)
+Episodes 6184/10000 | steps 1,552,408 | ETA 34.7 min (approximate)
+Episodes 6232/10000 | steps 1,563,100 | ETA 34.2 min (approximate)
+Evaluation at episode 6237, stage 0 (down_ramp): success 5%, distance 4.95 m, return 1058.8
+Episodes 6260/10000 | steps 1,569,621 | ETA 33.9 min (approximate)
+Episodes 6306/10000 | steps 1,580,333 | ETA 33.4 min (approximate)
+Evaluation at episode 6337, stage 0 (down_ramp): success 0%, distance 4.93 m, return 985.8
+Episodes 6337/10000 | steps 1,587,713 | ETA 33.1 min (approximate)
+Episodes 6384/10000 | steps 1,598,429 | ETA 32.6 min (approximate)
+Episodes 6431/10000 | steps 1,609,111 | ETA 32.1 min (approximate)
+Evaluation at episode 6438, stage 0 (down_ramp): success 0%, distance 5.02 m, return 1058.8
+Episodes 6460/10000 | steps 1,615,528 | ETA 31.8 min (approximate)
+Episodes 6507/10000 | steps 1,626,235 | ETA 31.3 min (approximate)
+Evaluation at episode 6539, stage 0 (down_ramp): success 0%, distance 4.59 m, return 942.2
+Episodes 6539/10000 | steps 1,633,793 | ETA 31.0 min (approximate)
+Episodes 6586/10000 | steps 1,644,379 | ETA 30.5 min (approximate)
+Episodes 6632/10000 | steps 1,654,933 | ETA 30.0 min (approximate)
+Evaluation at episode 6640, stage 0 (down_ramp): success 0%, distance 4.65 m, return 1020.1
+Episodes 6660/10000 | steps 1,661,285 | ETA 29.8 min (approximate)
+Episodes 6705/10000 | steps 1,671,980 | ETA 29.3 min (approximate)
+Evaluation at episode 6741, stage 0 (down_ramp): success 5%, distance 5.47 m, return 1191.6
+Episodes 6741/10000 | steps 1,680,897 | ETA 29.0 min (approximate)
+Episodes 6785/10000 | steps 1,691,649 | ETA 28.5 min (approximate)
+Episodes 6828/10000 | steps 1,702,482 | ETA 28.1 min (approximate)
+Evaluation at episode 6842, stage 0 (down_ramp): success 10%, distance 5.72 m, return 1238.5
+Episodes 6854/10000 | steps 1,708,790 | ETA 27.8 min (approximate)
+Episodes 6898/10000 | steps 1,719,463 | ETA 27.4 min (approximate)
+Episodes 6940/10000 | steps 1,730,157 | ETA 27.0 min (approximate)
+Evaluation at episode 6942, stage 0 (down_ramp): success 10%, distance 4.98 m, return 1167.1
+Episodes 6966/10000 | steps 1,736,520 | ETA 26.7 min (approximate)
+Episodes 7009/10000 | steps 1,747,219 | ETA 26.3 min (approximate)
+Evaluation at episode 7044, stage 0 (down_ramp): success 20%, distance 6.10 m, return 1387.8
+Episodes 7044/10000 | steps 1,755,649 | ETA 26.0 min (approximate)
+Episodes 7090/10000 | steps 1,766,282 | ETA 25.5 min (approximate)
+Episodes 7137/10000 | steps 1,776,792 | ETA 25.1 min (approximate)
+Evaluation at episode 7145, stage 0 (down_ramp): success 15%, distance 4.80 m, return 1109.0
+Episodes 7164/10000 | steps 1,783,220 | ETA 24.8 min (approximate)
+Episodes 7210/10000 | steps 1,793,849 | ETA 24.4 min (approximate)
+Evaluation at episode 7246, stage 0 (down_ramp): success 0%, distance 5.13 m, return 1146.0
+Episodes 7246/10000 | steps 1,802,753 | ETA 24.0 min (approximate)
+Episodes 7292/10000 | steps 1,813,346 | ETA 23.6 min (approximate)
+Episodes 7339/10000 | steps 1,823,993 | ETA 23.1 min (approximate)
+Evaluation at episode 7347, stage 0 (down_ramp): success 5%, distance 5.14 m, return 1103.1
+Episodes 7368/10000 | steps 1,830,314 | ETA 22.9 min (approximate)
+Episodes 7413/10000 | steps 1,840,970 | ETA 22.4 min (approximate)
+Evaluation at episode 7447, stage 0 (down_ramp): success 0%, distance 3.42 m, return 767.6
+Episodes 7447/10000 | steps 1,849,345 | ETA 22.1 min (approximate)
+Episodes 7491/10000 | steps 1,860,167 | ETA 21.7 min (approximate)
+Episodes 7534/10000 | steps 1,870,907 | ETA 21.3 min (approximate)
+Evaluation at episode 7549, stage 0 (down_ramp): success 10%, distance 5.25 m, return 1107.2
+Episodes 7559/10000 | steps 1,877,433 | ETA 21.1 min (approximate)
+Episodes 7604/10000 | steps 1,888,301 | ETA 20.7 min (approximate)
+Episodes 7648/10000 | steps 1,899,273 | ETA 20.2 min (approximate)
+Evaluation at episode 7649, stage 0 (down_ramp): success 0%, distance 4.94 m, return 997.8
+Episodes 7677/10000 | steps 1,905,889 | ETA 20.0 min (approximate)
+Episodes 7722/10000 | steps 1,916,671 | ETA 19.6 min (approximate)
+Evaluation at episode 7750, stage 0 (down_ramp): success 5%, distance 4.53 m, return 895.2
+Episodes 7751/10000 | steps 1,923,234 | ETA 19.3 min (approximate)
+Episodes 7798/10000 | steps 1,933,985 | ETA 18.9 min (approximate)
+Episodes 7844/10000 | steps 1,944,796 | ETA 18.4 min (approximate)
+Evaluation at episode 7850, stage 0 (down_ramp): success 0%, distance 4.32 m, return 895.5
+Episodes 7872/10000 | steps 1,951,398 | ETA 18.2 min (approximate)
+Episodes 7917/10000 | steps 1,962,394 | ETA 17.8 min (approximate)
+Evaluation at episode 7951, stage 0 (down_ramp): success 0%, distance 3.59 m, return 755.9
+Episodes 7951/10000 | steps 1,970,177 | ETA 17.5 min (approximate)
+Episodes 7996/10000 | steps 1,981,097 | ETA 17.1 min (approximate)
+Episodes 8040/10000 | steps 1,992,015 | ETA 16.7 min (approximate)
+Evaluation at episode 8052, stage 0 (down_ramp): success 5%, distance 4.89 m, return 1018.0
+Episodes 8067/10000 | steps 1,998,645 | ETA 16.4 min (approximate)
+Episodes 8110/10000 | steps 2,009,643 | ETA 16.0 min (approximate)
+Episodes 8150/10000 | steps 2,020,565 | ETA 15.7 min (approximate)
+Evaluation at episode 8153, stage 0 (down_ramp): success 0%, distance 4.39 m, return 936.7
+Episodes 8176/10000 | steps 2,027,362 | ETA 15.5 min (approximate)
+Episodes 8220/10000 | steps 2,038,144 | ETA 15.1 min (approximate)
+Evaluation at episode 8254, stage 0 (down_ramp): success 0%, distance 4.35 m, return 1003.6
+Episodes 8254/10000 | steps 2,045,953 | ETA 14.8 min (approximate)
+Episodes 8301/10000 | steps 2,056,763 | ETA 14.3 min (approximate)
+Episodes 8345/10000 | steps 2,067,677 | ETA 14.0 min (approximate)
+Evaluation at episode 8356, stage 0 (down_ramp): success 0%, distance 4.92 m, return 1136.0
+Episodes 8369/10000 | steps 2,074,107 | ETA 13.8 min (approximate)
+Episodes 8414/10000 | steps 2,085,053 | ETA 13.4 min (approximate)
+Evaluation at episode 8457, stage 0 (down_ramp): success 5%, distance 5.74 m, return 1237.3
+Episodes 8457/10000 | steps 2,095,617 | ETA 13.0 min (approximate)
+Episodes 8500/10000 | steps 2,106,751 | ETA 12.6 min (approximate)
+Episodes 8543/10000 | steps 2,117,776 | ETA 12.2 min (approximate)
+Evaluation at episode 8558, stage 0 (down_ramp): success 10%, distance 5.61 m, return 1203.7
+Episodes 8567/10000 | steps 2,124,187 | ETA 12.0 min (approximate)
+Episodes 8611/10000 | steps 2,135,241 | ETA 11.6 min (approximate)
+Episodes 8656/10000 | steps 2,146,146 | ETA 11.2 min (approximate)
+Evaluation at episode 8659, stage 0 (down_ramp): success 0%, distance 5.48 m, return 1113.3
+Episodes 8683/10000 | steps 2,152,573 | ETA 11.0 min (approximate)
+Episodes 8726/10000 | steps 2,163,586 | ETA 10.7 min (approximate)
+Evaluation at episode 8759, stage 0 (down_ramp): success 10%, distance 5.29 m, return 1196.7
+Episodes 8759/10000 | steps 2,171,905 | ETA 10.4 min (approximate)
+Episodes 8801/10000 | steps 2,183,056 | ETA 10.0 min (approximate)
+Episodes 8844/10000 | steps 2,194,176 | ETA 9.6 min (approximate)
+Evaluation at episode 8859, stage 0 (down_ramp): success 20%, distance 5.79 m, return 1335.9
+Episodes 8865/10000 | steps 2,200,154 | ETA 9.5 min (approximate)
+Episodes 8883/10000 | steps 2,204,956 | ETA 9.3 min (approximate)
+Episodes 8901/10000 | steps 2,210,007 | ETA 9.2 min (approximate)
+Episodes 8921/10000 | steps 2,215,554 | ETA 9.0 min (approximate)
+Episodes 8944/10000 | steps 2,221,205 | ETA 8.9 min (approximate)
+Evaluation at episode 8959, stage 0 (down_ramp): success 20%, distance 5.53 m, return 1221.1
+Episodes 8959/10000 | steps 2,225,153 | ETA 8.8 min (approximate)
+Episodes 8982/10000 | steps 2,230,975 | ETA 8.6 min (approximate)
+Episodes 9003/10000 | steps 2,236,865 | ETA 8.4 min (approximate)
+Episodes 9025/10000 | steps 2,242,703 | ETA 8.2 min (approximate)
+Episodes 9048/10000 | steps 2,248,514 | ETA 8.0 min (approximate)
+Evaluation at episode 9061, stage 0 (down_ramp): success 5%, distance 4.75 m, return 950.6
+Episodes 9061/10000 | steps 2,251,777 | ETA 7.9 min (approximate)
+Episodes 9082/10000 | steps 2,257,634 | ETA 7.8 min (approximate)
+Episodes 9106/10000 | steps 2,263,445 | ETA 7.6 min (approximate)
+Episodes 9130/10000 | steps 2,269,289 | ETA 7.4 min (approximate)
+Episodes 9154/10000 | steps 2,275,132 | ETA 7.2 min (approximate)
+Evaluation at episode 9161, stage 0 (down_ramp): success 5%, distance 5.02 m, return 991.7
+Episodes 9162/10000 | steps 2,276,937 | ETA 7.1 min (approximate)
+Episodes 9186/10000 | steps 2,282,776 | ETA 6.9 min (approximate)
+Episodes 9210/10000 | steps 2,288,562 | ETA 6.7 min (approximate)
+Episodes 9234/10000 | steps 2,294,338 | ETA 6.5 min (approximate)
+Episodes 9258/10000 | steps 2,300,068 | ETA 6.3 min (approximate)
+Evaluation at episode 9262, stage 0 (down_ramp): success 5%, distance 5.14 m, return 1048.6
+Episodes 9264/10000 | steps 2,301,609 | ETA 6.3 min (approximate)
+Episodes 9288/10000 | steps 2,307,410 | ETA 6.1 min (approximate)
+Episodes 9312/10000 | steps 2,313,218 | ETA 5.9 min (approximate)
+Episodes 9335/10000 | steps 2,319,099 | ETA 5.7 min (approximate)
+Episodes 9360/10000 | steps 2,324,910 | ETA 5.5 min (approximate)
+Evaluation at episode 9362, stage 0 (down_ramp): success 5%, distance 5.46 m, return 1088.8
+Episodes 9366/10000 | steps 2,326,358 | ETA 5.4 min (approximate)
+Episodes 9390/10000 | steps 2,332,079 | ETA 5.2 min (approximate)
+Episodes 9414/10000 | steps 2,337,793 | ETA 5.0 min (approximate)
+Episodes 9438/10000 | steps 2,343,567 | ETA 4.8 min (approximate)
+Episodes 9461/10000 | steps 2,349,447 | ETA 4.6 min (approximate)
+Evaluation at episode 9463, stage 0 (down_ramp): success 10%, distance 6.27 m, return 1266.4
+Episodes 9465/10000 | steps 2,350,712 | ETA 4.6 min (approximate)
+Episodes 9489/10000 | steps 2,356,489 | ETA 4.4 min (approximate)
+Episodes 9513/10000 | steps 2,362,235 | ETA 4.2 min (approximate)
+Episodes 9536/10000 | steps 2,368,054 | ETA 4.0 min (approximate)
+Episodes 9559/10000 | steps 2,373,953 | ETA 3.8 min (approximate)
+Evaluation at episode 9564, stage 0 (down_ramp): success 5%, distance 5.21 m, return 994.0
+Episodes 9566/10000 | steps 2,375,584 | ETA 3.8 min (approximate)
+Episodes 9592/10000 | steps 2,381,294 | ETA 3.5 min (approximate)
+Episodes 9617/10000 | steps 2,386,968 | ETA 3.3 min (approximate)
+Episodes 9641/10000 | steps 2,392,684 | ETA 3.1 min (approximate)
+Evaluation at episode 9665, stage 0 (down_ramp): success 0%, distance 4.50 m, return 841.2
+Episodes 9665/10000 | steps 2,398,209 | ETA 2.9 min (approximate)
+Episodes 9689/10000 | steps 2,403,961 | ETA 2.7 min (approximate)
+Episodes 9713/10000 | steps 2,409,765 | ETA 2.5 min (approximate)
+Episodes 9738/10000 | steps 2,415,496 | ETA 2.3 min (approximate)
+Episodes 9760/10000 | steps 2,421,277 | ETA 2.1 min (approximate)
+Evaluation at episode 9765, stage 0 (down_ramp): success 10%, distance 5.21 m, return 1155.8
+Episodes 9765/10000 | steps 2,422,785 | ETA 2.1 min (approximate)
+Episodes 9788/10000 | steps 2,428,496 | ETA 1.9 min (approximate)
+Episodes 9811/10000 | steps 2,434,260 | ETA 1.7 min (approximate)
+Episodes 9834/10000 | steps 2,439,722 | ETA 1.5 min (approximate)
+Episodes 9857/10000 | steps 2,445,524 | ETA 1.3 min (approximate)
+Evaluation at episode 9867, stage 0 (down_ramp): success 5%, distance 4.53 m, return 976.4
+Episodes 9867/10000 | steps 2,448,385 | ETA 1.2 min (approximate)
+Episodes 9891/10000 | steps 2,454,174 | ETA 1.0 min (approximate)
+Episodes 9915/10000 | steps 2,459,987 | ETA 0.7 min (approximate)
+Episodes 9938/10000 | steps 2,465,701 | ETA 0.5 min (approximate)
+Episodes 9961/10000 | steps 2,471,441 | ETA 0.3 min (approximate)
+Evaluation at episode 9968, stage 0 (down_ramp): success 25%, distance 5.49 m, return 1227.4
+Episodes 9968/10000 | steps 2,473,473 | ETA 0.3 min (approximate)
+Episodes 9991/10000 | steps 2,479,165 | ETA 0.1 min (approximate)
+Evaluation at episode 10000, stage 0 (down_ramp): success 10%, distance 5.39 m, return 1197.0
+Saved /Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Nick_Stage_MultiInput_Continuation_01/level_5/seed_0. Completed 10000 training episodes.

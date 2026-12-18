@@ -49,6 +49,7 @@ def train(episodes=None, config_path=DEFAULT_CONFIG, run=None, initialize_from=N
     activation = {'relu': torch.nn.ReLU, 'tanh': torch.nn.Tanh}[ppo.pop('activation', 'tanh')]
     ortho_init = ppo.pop('ortho_init', True)
     raw_env = DummyVecEnv([lambda: RunningEnv(config, model_path, reward_function=reward_fn)])
+
     if initialize_from is None:
         env = VecNormalize(raw_env, gamma=ppo['gamma'])
     else:
@@ -60,9 +61,17 @@ def train(episodes=None, config_path=DEFAULT_CONFIG, run=None, initialize_from=N
                     checkpoint_selection='distance' if best_by_distance else 'curriculum_score')
     curriculum = config['curriculum']
     stage_names = [stage.get('name', f'stage {index}') for index, stage in enumerate(curriculum['stages'])]
-    policy = PPO('MlpPolicy', env, seed=config['training']['seed'], device='cpu', verbose=0,
-                 policy_kwargs=dict(net_arch=dict(pi=hidden, vf=hidden), log_std_init=initial_std,
-                                    activation_fn=activation, ortho_init=ortho_init), **ppo)
+    
+    policy_name = 'MlpPolicy'
+    policy_kwargs = dict(net_arch=dict(pi=hidden, vf=hidden), log_std_init=initial_std,
+                         activation_fn=activation, ortho_init=ortho_init)
+    if config['environment'].get('multi_input', False):
+        from .extractors import BodyTrackExtractor
+        policy_name = 'MultiInputPolicy'
+        # Separate extractors keep the actor and critic independent, as with MlpPolicy.
+        policy_kwargs.update(features_extractor_class=BodyTrackExtractor, share_features_extractor=False)
+    policy = PPO(policy_name, env, seed=config['training']['seed'], device='cpu', verbose=0,
+                 policy_kwargs=policy_kwargs, **ppo)
     if initialize_from is not None:
         policy = PPO.load(initialize_from / 'best.zip', env=env, device='cpu')
         policy.set_random_seed(config['training']['seed'])

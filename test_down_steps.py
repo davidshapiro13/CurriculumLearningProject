@@ -24,7 +24,8 @@ class DownStepsTests(unittest.TestCase):
                 obs, _ = env.reset(seed=0)
                 base.reset(seed=0)
                 self.assertAlmostEqual(env.data.qpos[2] - base.data.qpos[2], .32)
-                self.assertTrue(np.isfinite(obs).all())
+                values = obs.values() if isinstance(obs, dict) else [obs]
+                self.assertTrue(all(np.isfinite(v).all() for v in values))
                 _, _, terminated, _, _ = env.step(np.zeros(env.action_space.shape))
                 self.assertFalse(terminated)
         finally:

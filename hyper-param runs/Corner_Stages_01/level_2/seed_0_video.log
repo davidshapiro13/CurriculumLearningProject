@@ -1,0 +1,2 @@
+Saved CurriculumLearningProject/Corner_Stages_01/level_2/seed_0_video.mp4
+Selected episode: {'seed': 20017, 'stage': 0, 'track': 'gentle_right', 'reward': 3688.2394845704157, 'steps': 688, 'distance': 16.488416143102526, 'success': False, 'end_reason': 'fall'}
