@@ -1,0 +1,18 @@
+Run: CurriculumLearningProject/Results_seeds_2_3/level_0/seed_2
+Training for exactly 10000 completed episodes.
+Evaluation at episode 0, stage 0 (straight): success 0%, distance -0.09 m, return -163.0
+Evaluation at episode 115, stage 0 (straight): success 0%, distance 0.09 m, return -117.5
+Evaluation at episode 226, stage 0 (straight): success 0%, distance 0.12 m, return -106.6
+Episodes 226/10000 | steps 6,145 | ETA 11.0 min (approximate)
+Evaluation at episode 336, stage 0 (straight): success 0%, distance 0.14 m, return -88.0
+Episodes 433/10000 | steps 13,279 | ETA 11.2 min (approximate)
+Evaluation at episode 444, stage 0 (straight): success 0%, distance 0.11 m, return -39.1
+Evaluation at episode 545, stage 0 (straight): success 0%, distance -0.03 m, return -25.9
+Episodes 550/10000 | steps 18,681 | ETA 13.0 min (approximate)
+Evaluation at episode 649, stage 0 (straight): success 0%, distance 0.01 m, return 8.8
+Episodes 649/10000 | steps 25,089 | ETA 14.6 min (approximate)
+Episodes 744/10000 | steps 32,534 | ETA 15.8 min (approximate)
+Evaluation at episode 754, stage 0 (straight): success 0%, distance -0.21 m, return 2.3
+Episodes 817/10000 | steps 38,538 | ETA 17.0 min (approximate)
+Evaluation at episode 859, stage 0 (straight): success 0%, distance 0.52 m, return 124.5
+Episodes 890/10000 | steps 44,720 | ETA 18.1 min (approximate)

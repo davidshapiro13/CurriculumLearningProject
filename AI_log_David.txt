@@ -6495,3 +6495,117 @@ tail -f Nick_Stage_MultiInput_Continuation_01/training.log
 
 -----------
 
+Prompt:
+
+So my teammates and I are each going to run 2 seeds on our seperate computers. How do we do this? Like we ned to all have different starting seeds right?
+
+Response:
+
+Yes—use **different training seeds across computers**. For three teammates, split them like this:
+
+| Person | `TRAIN_SEED` | Seeds run with `--seeds 2` |
+|---|---:|---|
+| You | `0` | 0, 1 |
+| Teammate 2 | `2` | 2, 3 |
+| Teammate 3 | `4` | 4, 5 |
+
+Each person sets their `TRAIN_SEED` in `config.py`, then prepares a **new output folder**. For example, from the project’s parent directory:
+
+```bash
+CurriculumLearningProject/.venv/bin/python \
+  -m CurriculumLearningProject.curriculum_experiment prepare \
+  --output CurriculumLearningProject/Results_seeds_0_1 \
+  --seeds 2 \
+  --episodes 10000 \
+  --baseline-episodes 80000
+
+CurriculumLearningProject/.venv/bin/python \
+  -m CurriculumLearningProject.curriculum_experiment run \
+  --output CurriculumLearningProject/Results_seeds_0_1
+```
+
+Change the output folder name for each person. The 80,000-episode baseline matches an eight-stage curriculum at 10,000 episodes per stage.
+
+For these to count as **six seeds of the same experiment**, everyone must use the same code, curriculum, reward, policy architecture, feet, and training budgets. Start each seed from scratch; within its curriculum, the runner transfers that seed’s policy between stages.
+
+Keep **evaluation seeds the same** across computers so everyone is tested on the same conditions. Only change `TRAIN_SEED`.
+
+If each teammate uses a different curriculum, report those as **separate experiments with two seeds each**, rather than pooling them as six seeds.
+
+---------------
+
+Prompt:
+
+So in this, I only change the TRAIN_SEED?
+
+Response:
+
+Yes—**`TRAIN_SEED` is the only seed setting you change**:
+
+- You: `TRAIN_SEED = 0`
+- Teammate 2: `TRAIN_SEED = 2`
+- Teammate 3: `TRAIN_SEED = 4`
+
+Everyone uses **`--seeds 2`** when preparing, which generates their starting seed and the next one.
+
+Keep evaluation/video seeds unchanged, use distinct output folders, and set `TRAIN_SEED` **before preparing**—prepared configs are already frozen.
+
+--------------
+
+Prompt:
+
+what if I wanted to run both seeds at once?
+
+Response:
+
+You can, but **the current full-curriculum runner runs seeds sequentially**. `--seeds 2` creates two seeds; it doesn’t run them simultaneously.
+
+With the current code:
+
+1. Set `TRAIN_SEED = 2` and prepare a folder with `--seeds 1`.
+2. Set `TRAIN_SEED = 3` and prepare a second folder with `--seeds 1`.
+3. Run each folder in a separate terminal.
+
+Preparing freezes the settings, so changing `TRAIN_SEED` afterward won’t affect the first folder.
+
+To run both concurrently **in one output folder**, the curriculum runner needs a parallel-worker option added. Don’t launch the existing runner twice against the same folder—it would target the same runs.
+
+-------------
+
+Prompt:
+
+shoudl I add two workers?
+
+Response:
+
+Yes—**two workers makes sense for running your two seeds simultaneously**, provided your computer has enough CPU and memory.
+
+Keep `TRAIN_TORCH_THREADS = 1` per training process. Each worker should train a different seed and preserve that seed’s checkpoint transfers between stages.
+
+The full-curriculum runner **doesn’t currently support `--workers 2`**, so that option needs to be implemented first. It may reduce total runtime, though not necessarily by half.
+
+--------------
+
+Prompt:
+
+how would I add the implementation for 2 workers?
+
+Response:
+
+Implemented **`--workers 2`** in the curriculum runner. All five checks passed, covering concurrency, checkpoint transfers, failure handling, and training/report generation.
+
+Prepare with `--seeds 2`, then run from the project’s parent folder:
+
+```bash
+CurriculumLearningProject/.venv/bin/python \
+  -m CurriculumLearningProject.curriculum_experiment run \
+  --output CurriculumLearningProject/YourResultsFolder \
+  --workers 2
+```
+
+Both seeds train simultaneously within each stage. The runner waits for both before advancing; videos and reports remain sequential.
+
+The default is still one worker. No new experiment was started.
+
+-----------
+
