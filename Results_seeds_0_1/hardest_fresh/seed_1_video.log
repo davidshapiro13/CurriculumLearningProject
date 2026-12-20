@@ -1,0 +1,2 @@
+Saved CurriculumLearningProject/Results_seeds_0_1/hardest_fresh/seed_1_video.mp4
+Selected episode: {'seed': 20012, 'stage': 0, 'track': 's_curve_stair_block', 'reward': 2192.8922715645363, 'steps': 536, 'distance': 3.096878386070368, 'success': False, 'end_reason': 'fall'}

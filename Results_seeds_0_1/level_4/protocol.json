@@ -1,0 +1,11 @@
+{
+  "seeds": [
+    0,
+    1
+  ],
+  "episodes": 10000,
+  "threshold": 0.8,
+  "tail_fraction": 0.1,
+  "threshold_rule": "first evaluation success >= threshold",
+  "source_config": "/Users/grant/RL/CurriculumLearningProject/Results_seeds_0_1/level_4_config.json"
+}

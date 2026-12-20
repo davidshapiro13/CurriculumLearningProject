@@ -1,0 +1,50 @@
+{
+  "protocol": {
+    "seeds": [
+      0,
+      1
+    ],
+    "episodes": 10000,
+    "threshold": 0.8,
+    "tail_fraction": 0.1,
+    "threshold_rule": "first evaluation success >= threshold",
+    "source_config": "/Users/grant/RL/CurriculumLearningProject/Results_seeds_0_1/level_6_config.json"
+  },
+  "seeds": [
+    {
+      "seed": 0,
+      "threshold_steps": 0,
+      "threshold_episodes": 0,
+      "tail_evaluations": 11,
+      "tail_success": 0.6454545454545455,
+      "tail_distance": 6.191916485923638,
+      "tail_reward": 1624.5691748537379
+    },
+    {
+      "seed": 1,
+      "threshold_steps": 571392,
+      "threshold_episodes": 2519,
+      "tail_evaluations": 11,
+      "tail_success": 0.7636363636363637,
+      "tail_distance": 6.430721900545707,
+      "tail_reward": 1690.2155489104136
+    }
+  ],
+  "reached_count": 2,
+  "mean_threshold_steps_reached_only": 285696.0,
+  "mean_threshold_steps_all_runs": 285696.0,
+  "asymptotic_estimate": {
+    "success": {
+      "mean": 0.7045454545454546,
+      "sample_sd": 0.08356716504931924
+    },
+    "distance": {
+      "mean": 6.311319193234672,
+      "sample_sd": 0.16886092806332967
+    },
+    "reward": {
+      "mean": 1657.3923618820759,
+      "sample_sd": 46.41899625578408
+    }
+  }
+}

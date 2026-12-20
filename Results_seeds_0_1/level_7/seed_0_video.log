@@ -1,0 +1,2 @@
+Saved CurriculumLearningProject/Results_seeds_0_1/level_7/seed_0_video.mp4
+Selected episode: {'seed': 20002, 'stage': 0, 'track': 's_curve_stair_block', 'reward': 2038.7531194074847, 'steps': 444, 'distance': 6.321145059524203, 'success': False, 'end_reason': 'fall'}

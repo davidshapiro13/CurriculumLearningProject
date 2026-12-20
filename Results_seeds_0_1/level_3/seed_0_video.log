@@ -1,0 +1,2 @@
+Saved CurriculumLearningProject/Results_seeds_0_1/level_3/seed_0_video.mp4
+Selected episode: {'seed': 20016, 'stage': 0, 'track': 'obstacle', 'reward': 4698.304971942399, 'steps': 825, 'distance': 10.913295017937452, 'success': True, 'end_reason': 'finish'}
