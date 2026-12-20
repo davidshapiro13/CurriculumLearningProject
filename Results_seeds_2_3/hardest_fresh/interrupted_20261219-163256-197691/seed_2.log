@@ -1,0 +1,62 @@
+Run: CurriculumLearningProject/Results_seeds_david_2_3/hardest_fresh/seed_2
+Training for exactly 80000 completed episodes.
+Evaluation at episode 0, stage 0 (s_curve_stair_block): success 0%, distance -0.09 m, return -160.9
+Evaluation at episode 115, stage 0 (s_curve_stair_block): success 0%, distance 0.11 m, return -108.6
+Evaluation at episode 226, stage 0 (s_curve_stair_block): success 0%, distance 0.12 m, return -108.3
+Episodes 226/80000 | steps 6,145 | ETA 89.5 min (approximate)
+Evaluation at episode 340, stage 0 (s_curve_stair_block): success 0%, distance 0.13 m, return -84.5
+Evaluation at episode 442, stage 0 (s_curve_stair_block): success 0%, distance 0.16 m, return -19.4
+Episodes 442/80000 | steps 13,313 | ETA 95.5 min (approximate)
+Evaluation at episode 544, stage 0 (s_curve_stair_block): success 0%, distance -0.08 m, return -27.0
+Episodes 578/80000 | steps 20,029 | ETA 107.3 min (approximate)
+Evaluation at episode 648, stage 0 (s_curve_stair_block): success 0%, distance -0.10 m, return -14.7
+Episodes 675/80000 | steps 26,530 | ETA 121.1 min (approximate)
+Evaluation at episode 749, stage 0 (s_curve_stair_block): success 0%, distance -0.10 m, return 5.4
+Episodes 757/80000 | steps 32,915 | ETA 134.1 min (approximate)
+Evaluation at episode 850, stage 0 (s_curve_stair_block): success 0%, distance 0.38 m, return 85.8
+Episodes 850/80000 | steps 40,449 | ETA 146.3 min (approximate)
+Episodes 941/80000 | steps 48,206 | ETA 153.0 min (approximate)
+Evaluation at episode 952, stage 0 (s_curve_stair_block): success 0%, distance 0.67 m, return 114.0
+Episodes 1009/80000 | steps 54,273 | ETA 162.1 min (approximate)
+Evaluation at episode 1054, stage 0 (s_curve_stair_block): success 0%, distance 0.67 m, return 94.4
+Episodes 1074/80000 | steps 60,408 | ETA 170.6 min (approximate)
+Evaluation at episode 1157, stage 0 (s_curve_stair_block): success 0%, distance 0.75 m, return 139.5
+Episodes 1157/80000 | steps 68,097 | ETA 178.6 min (approximate)
+Episodes 1241/80000 | steps 75,816 | ETA 182.2 min (approximate)
+Evaluation at episode 1259, stage 0 (s_curve_stair_block): success 0%, distance 0.65 m, return 130.5
+Episodes 1312/80000 | steps 82,017 | ETA 187.2 min (approximate)
+Evaluation at episode 1364, stage 0 (s_curve_stair_block): success 0%, distance 0.86 m, return 144.3
+Episodes 1373/80000 | steps 87,856 | ETA 193.1 min (approximate)
+Episodes 1448/80000 | steps 95,357 | ETA 196.5 min (approximate)
+Evaluation at episode 1467, stage 0 (s_curve_stair_block): success 0%, distance 0.86 m, return 175.2
+Episodes 1504/80000 | steps 101,029 | ETA 202.1 min (approximate)
+Evaluation at episode 1569, stage 0 (s_curve_stair_block): success 0%, distance 0.78 m, return 200.6
+Episodes 1569/80000 | steps 107,521 | ETA 208.6 min (approximate)
+Episodes 1631/80000 | steps 113,848 | ETA 212.5 min (approximate)
+Evaluation at episode 1669, stage 0 (s_curve_stair_block): success 0%, distance 0.79 m, return 212.0
+Episodes 1688/80000 | steps 119,626 | ETA 216.8 min (approximate)
+Episodes 1761/80000 | steps 127,415 | ETA 218.7 min (approximate)
+Evaluation at episode 1771, stage 0 (s_curve_stair_block): success 0%, distance 0.80 m, return 211.9
+Episodes 1816/80000 | steps 133,254 | ETA 222.7 min (approximate)
+Evaluation at episode 1872, stage 0 (s_curve_stair_block): success 0%, distance 0.70 m, return 207.9
+Episodes 1872/80000 | steps 139,265 | ETA 226.7 min (approximate)
+Episodes 1940/80000 | steps 146,659 | ETA 228.6 min (approximate)
+Evaluation at episode 1974, stage 0 (s_curve_stair_block): success 0%, distance 0.72 m, return 230.4
+Episodes 1985/80000 | steps 151,724 | ETA 233.1 min (approximate)
+Episodes 2054/80000 | steps 159,399 | ETA 234.6 min (approximate)
+Evaluation at episode 2076, stage 0 (s_curve_stair_block): success 0%, distance 0.79 m, return 258.9
+Episodes 2104/80000 | steps 164,916 | ETA 238.1 min (approximate)
+Episodes 2172/80000 | steps 172,354 | ETA 239.4 min (approximate)
+Evaluation at episode 2179, stage 0 (s_curve_stair_block): success 0%, distance 0.77 m, return 266.3
+Episodes 2220/80000 | steps 177,472 | ETA 242.9 min (approximate)
+Evaluation at episode 2281, stage 0 (s_curve_stair_block): success 0%, distance 0.79 m, return 274.5
+Episodes 2281/80000 | steps 184,321 | ETA 246.2 min (approximate)
+Episodes 2346/80000 | steps 191,686 | ETA 247.4 min (approximate)
+Evaluation at episode 2384, stage 0 (s_curve_stair_block): success 0%, distance 0.79 m, return 285.6
+Episodes 2390/80000 | steps 196,801 | ETA 250.9 min (approximate)
+Episodes 2455/80000 | steps 204,051 | ETA 251.9 min (approximate)
+Evaluation at episode 2484, stage 0 (s_curve_stair_block): success 0%, distance 0.62 m, return 305.9
+Episodes 2497/80000 | steps 208,921 | ETA 255.3 min (approximate)
+Episodes 2560/80000 | steps 216,457 | ETA 256.4 min (approximate)
+Interrupted; saving latest checkpoint.
+Saved CurriculumLearningProject/Results_seeds_david_2_3/hardest_fresh/seed_2. Completed 2581 training episodes.

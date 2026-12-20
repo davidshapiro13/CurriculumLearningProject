@@ -1,0 +1,2 @@
+Saved /Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Results_seeds_david_2_3/hardest_fresh/seed_3_video.mp4
+Selected episode: {'seed': 20016, 'stage': 0, 'track': 's_curve_stair_block', 'reward': 4778.4793958186165, 'steps': 816, 'distance': 11.028910782560043, 'success': True, 'end_reason': 'finish'}

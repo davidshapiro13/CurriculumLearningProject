@@ -1,0 +1,223 @@
+{
+  "training_episodes": 9910,
+  "training_steps": 5735936,
+  "stage": 0,
+  "track": "obstacle",
+  "metrics": {
+    "success": 1.0,
+    "distance": 11.516043991864851,
+    "reward": 3893.457166344303,
+    "steps": 628.6
+  },
+  "stage_metrics": {
+    "0": {
+      "success": 1.0,
+      "distance": 11.516043991864851,
+      "reward": 3893.457166344303,
+      "steps": 628.6
+    }
+  },
+  "episodes": [
+    {
+      "seed": 10000,
+      "stage": 0,
+      "track": "obstacle",
+      "reward": 3970.2369998075137,
+      "steps": 649,
+      "distance": 11.513154161280028,
+      "success": true,
+      "end_reason": "finish"
+    },
+    {
+      "seed": 10001,
+      "stage": 0,
+      "track": "obstacle",
+      "reward": 3901.27589848829,
+      "steps": 630,
+      "distance": 11.561566212304104,
+      "success": true,
+      "end_reason": "finish"
+    },
+    {
+      "seed": 10002,
+      "stage": 0,
+      "track": "obstacle",
+      "reward": 3853.721585556262,
+      "steps": 615,
+      "distance": 11.548463571428263,
+      "success": true,
+      "end_reason": "finish"
+    },
+    {
+      "seed": 10003,
+      "stage": 0,
+      "track": "obstacle",
+      "reward": 3874.56922518038,
+      "steps": 625,
+      "distance": 11.526275987795069,
+      "success": true,
+      "end_reason": "finish"
+    },
+    {
+      "seed": 10004,
+      "stage": 0,
+      "track": "obstacle",
+      "reward": 3864.6188577385205,
+      "steps": 622,
+      "distance": 11.53998058927343,
+      "success": true,
+      "end_reason": "finish"
+    },
+    {
+      "seed": 10005,
+      "stage": 0,
+      "track": "obstacle",
+      "reward": 3850.979532485212,
+      "steps": 619,
+      "distance": 11.6043544757569,
+      "success": true,
+      "end_reason": "finish"
+    },
+    {
+      "seed": 10006,
+      "stage": 0,
+      "track": "obstacle",
+      "reward": 3796.9562576649764,
+      "steps": 606,
+      "distance": 11.646999542942208,
+      "success": true,
+      "end_reason": "finish"
+    },
+    {
+      "seed": 10007,
+      "stage": 0,
+      "track": "obstacle",
+      "reward": 3907.474209170796,
+      "steps": 630,
+      "distance": 11.542434842637183,
+      "success": true,
+      "end_reason": "finish"
+    },
+    {
+      "seed": 10008,
+      "stage": 0,
+      "track": "obstacle",
+      "reward": 3861.6700884599545,
+      "steps": 619,
+      "distance": 11.446139331236878,
+      "success": true,
+      "end_reason": "finish"
+    },
+    {
+      "seed": 10009,
+      "stage": 0,
+      "track": "obstacle",
+      "reward": 3884.0555742334527,
+      "steps": 633,
+      "distance": 11.493538519479218,
+      "success": true,
+      "end_reason": "finish"
+    },
+    {
+      "seed": 10010,
+      "stage": 0,
+      "track": "obstacle",
+      "reward": 3898.443951247298,
+      "steps": 632,
+      "distance": 11.508717322211368,
+      "success": true,
+      "end_reason": "finish"
+    },
+    {
+      "seed": 10011,
+      "stage": 0,
+      "track": "obstacle",
+      "reward": 3947.9268979119283,
+      "steps": 637,
+      "distance": 11.554672376885955,
+      "success": true,
+      "end_reason": "finish"
+    },
+    {
+      "seed": 10012,
+      "stage": 0,
+      "track": "obstacle",
+      "reward": 3881.11907661794,
+      "steps": 621,
+      "distance": 11.52203076603753,
+      "success": true,
+      "end_reason": "finish"
+    },
+    {
+      "seed": 10013,
+      "stage": 0,
+      "track": "obstacle",
+      "reward": 3946.0486793229775,
+      "steps": 645,
+      "distance": 11.518535409049857,
+      "success": true,
+      "end_reason": "finish"
+    },
+    {
+      "seed": 10014,
+      "stage": 0,
+      "track": "obstacle",
+      "reward": 3920.9484395497657,
+      "steps": 633,
+      "distance": 11.514651701228228,
+      "success": true,
+      "end_reason": "finish"
+    },
+    {
+      "seed": 10015,
+      "stage": 0,
+      "track": "obstacle",
+      "reward": 3978.6340174703278,
+      "steps": 651,
+      "distance": 11.442916654670574,
+      "success": true,
+      "end_reason": "finish"
+    },
+    {
+      "seed": 10016,
+      "stage": 0,
+      "track": "obstacle",
+      "reward": 3863.3902567396667,
+      "steps": 626,
+      "distance": 11.402077119497248,
+      "success": true,
+      "end_reason": "finish"
+    },
+    {
+      "seed": 10017,
+      "stage": 0,
+      "track": "obstacle",
+      "reward": 3847.9454066490825,
+      "steps": 616,
+      "distance": 11.49596499252871,
+      "success": true,
+      "end_reason": "finish"
+    },
+    {
+      "seed": 10018,
+      "stage": 0,
+      "track": "obstacle",
+      "reward": 3875.7799364087873,
+      "steps": 626,
+      "distance": 11.397619631256182,
+      "success": true,
+      "end_reason": "finish"
+    },
+    {
+      "seed": 10019,
+      "stage": 0,
+      "track": "obstacle",
+      "reward": 3943.348436182923,
+      "steps": 637,
+      "distance": 11.540786629798065,
+      "success": true,
+      "end_reason": "finish"
+    }
+  ],
+  "earlier_episodes": []
+}

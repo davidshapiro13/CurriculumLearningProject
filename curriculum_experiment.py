@@ -162,14 +162,20 @@ def videos(output):
         raise RuntimeError(f'{failures} video export(s) failed; inspect the video logs.')
 
 
-def run(output, generate_videos=True, workers=1):
+def run(output, generate_videos=True, workers=1, baseline_workers=0):
     if not isinstance(workers, int) or workers < 1:
         raise ValueError('workers must be a positive integer')
+    if not isinstance(baseline_workers, int) or baseline_workers < 0:
+        raise ValueError('baseline_workers must be a nonnegative integer')
     protocol = json.loads((output / 'protocol.json').read_text())
     # Reject partial reruns before launching any work.
     if any((output / p['name'] / f'seed_{s}').exists() for p in protocol['phases'] for s in protocol['seeds']):
         raise ValueError('Run folders already exist. Prepare a new output directory; interrupted runs are not resumable.')
-    for phase in protocol['phases']:
+    baseline = next((p for p in protocol['phases'] if p['name'] == 'hardest_fresh'), None)
+    if baseline_workers and (baseline is None or baseline['transfer_from'] is not None):
+        raise ValueError('Parallel baseline requires an independent hardest_fresh phase')
+
+    def train_phase(phase, phase_workers):
         directory = output / phase['name']
         def train_seed(seed):
             command = [sys.executable, '-u', '-m', __package__, 'train',
@@ -187,17 +193,39 @@ def run(output, generate_videos=True, workers=1):
                 raise RuntimeError('Training interrupted; stopping curriculum')
         # Each task launches an independent Python training process. Finish all
         # seeds before advancing, so transfers always use the same seed's model.
-        if workers == 1:
+        if phase_workers == 1:
             for seed in protocol['seeds']:
                 train_seed(seed)
         else:
-            with ThreadPoolExecutor(max_workers=min(workers, len(protocol['seeds']))) as pool:
+            with ThreadPoolExecutor(max_workers=min(phase_workers, len(protocol['seeds']))) as pool:
                 list(pool.map(train_seed, protocol['seeds']))
+
+    def finish_phase(phase):
+        directory = output / phase['name']
         # Rendering and shared reports stay serial, after training completes.
         if generate_videos:
             for seed in protocol['seeds']:
                 make_video(directory, seed)
         report_phase(directory)
+
+    if baseline_workers:
+        # Baseline training is independent; keep all plotting/rendering on the
+        # main thread. These workers are additional to curriculum workers.
+        with ThreadPoolExecutor(max_workers=1) as background:
+            baseline_future = background.submit(train_phase, baseline, baseline_workers)
+            for phase in protocol['phases']:
+                if phase['name'] == 'hardest_fresh':
+                    continue
+                if baseline_future.done():
+                    baseline_future.result()  # Surface failures before another stage.
+                train_phase(phase, workers)
+                finish_phase(phase)
+            baseline_future.result()
+        finish_phase(baseline)
+    else:
+        for phase in protocol['phases']:
+            train_phase(phase, workers)
+            finish_phase(phase)
     comparison(output)
 
 
@@ -213,13 +241,18 @@ def main():
     parser.add_argument('--no-videos', action='store_true', help='Skip automatic video export during training')
     parser.add_argument('--workers', type=int, default=1,
                         help='Concurrent seed training processes per stage (default: 1)')
+    parser.add_argument('--baseline-workers', type=int, default=0,
+                        help='Additional baseline processes alongside the curriculum; 0 runs baseline afterward')
     args = parser.parse_args()
     if args.workers < 1:
         parser.error('--workers must be positive')
+    if args.baseline_workers < 0:
+        parser.error('--baseline-workers must be nonnegative')
     if args.command == 'prepare':
         prepare(args.output, args.config, args.episodes, args.seeds, args.threshold, args.baseline_episodes)
     elif args.command == 'run':
-        run(args.output, generate_videos=not args.no_videos, workers=args.workers)
+        run(args.output, generate_videos=not args.no_videos, workers=args.workers,
+            baseline_workers=args.baseline_workers)
     elif args.command == 'videos':
         videos(args.output)
     else:

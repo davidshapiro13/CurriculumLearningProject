@@ -1,0 +1,50 @@
+{
+  "protocol": {
+    "seeds": [
+      4,
+      5
+    ],
+    "episodes": 10000,
+    "threshold": 0.8,
+    "tail_fraction": 0.1,
+    "threshold_rule": "first evaluation success >= threshold",
+    "source_config": "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Results_seeds_david_4_5/level_0_config.json"
+  },
+  "seeds": [
+    {
+      "seed": 4,
+      "threshold_steps": null,
+      "threshold_episodes": null,
+      "tail_evaluations": 11,
+      "tail_success": 0.12727272727272726,
+      "tail_distance": 5.377732345438047,
+      "tail_reward": 1924.0805875296603
+    },
+    {
+      "seed": 5,
+      "threshold_steps": 897024,
+      "threshold_episodes": 7060,
+      "tail_evaluations": 11,
+      "tail_success": 0.8909090909090908,
+      "tail_distance": 10.818416122861022,
+      "tail_reward": 2829.1682416920708
+    }
+  ],
+  "reached_count": 1,
+  "mean_threshold_steps_reached_only": 897024.0,
+  "mean_threshold_steps_all_runs": null,
+  "asymptotic_estimate": {
+    "success": {
+      "mean": 0.509090909090909,
+      "sample_sd": 0.5399724510879089
+    },
+    "distance": {
+      "mean": 8.098074234149534,
+      "sample_sd": 3.8471443933074263
+    },
+    "reward": {
+      "mean": 2376.6244146108656,
+      "sample_sd": 639.9936178264652
+    }
+  }
+}

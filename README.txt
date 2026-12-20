@@ -16,6 +16,8 @@ python \
 python \
   -m <PROJECT_FOLDER>.curriculum_experiment run \
   --output <FOLDER_TO_SAVE_IN>
+  --workers <NUM_OF_SEEDS>
+  --baseline-workers <NUM_OF_SEEDS>
 
 In the <FOLDER_TO_SAVE_IN>, you will find data from each level's runs
 including a video of the run so you can see what it looked like.

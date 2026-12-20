@@ -10,6 +10,41 @@ from .settings import load_config
 
 
 class CurriculumExperimentTests(unittest.TestCase):
+    def test_baseline_overlaps_curriculum(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp)
+            phases = [dict(name='level_0', track='straight', transfer_from=None),
+                      dict(name='level_1', track='ramp', transfer_from='level_0'),
+                      dict(name='hardest_fresh', track='ramp', transfer_from=None)]
+            (output / 'protocol.json').write_text(json.dumps(dict(phases=phases, seeds=[4, 5])))
+            barrier = Barrier(4, timeout=10)
+
+            def fake_train(command, log, label):
+                folder = Path(command[command.index('--run') + 1])
+                phase = folder.parent.name
+                if phase in ('level_0', 'hardest_fresh'):
+                    self.assertNotIn('--initialize-from', command)
+                    barrier.wait()  # All four processes must overlap.
+                else:
+                    source = Path(command[command.index('--initialize-from') + 1])
+                    self.assertEqual(source, output / 'level_0' / folder.name)
+                    self.assertTrue((source / 'run.json').exists())
+                folder.mkdir(parents=True)
+                (folder / 'run.json').write_text(json.dumps(dict(status='completed')))
+                return 0
+
+            def check_report(folder):
+                for seed in (4, 5):
+                    self.assertTrue((folder / f'seed_{seed}' / 'run.json').exists())
+
+            with patch(__package__ + '.curriculum_experiment.run_logged', side_effect=fake_train) as train, \
+                 patch(__package__ + '.curriculum_experiment.report_phase', side_effect=check_report) as report, \
+                 patch(__package__ + '.curriculum_experiment.comparison') as comparison:
+                run(output, workers=2, baseline_workers=2, generate_videos=False)
+                self.assertEqual(train.call_count, 6)
+                self.assertEqual(report.call_count, 3)
+                comparison.assert_called_once_with(output)
+
     def test_parallel_seeds_transfer_and_reporting(self):
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp)

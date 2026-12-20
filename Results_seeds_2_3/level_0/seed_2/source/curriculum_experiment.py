@@ -1,5 +1,6 @@
 """Fixed-budget curriculum transfers versus fresh hardest-track training."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import copy
 import json
 import shutil
@@ -161,14 +162,16 @@ def videos(output):
         raise RuntimeError(f'{failures} video export(s) failed; inspect the video logs.')
 
 
-def run(output, generate_videos=True):
+def run(output, generate_videos=True, workers=1):
+    if not isinstance(workers, int) or workers < 1:
+        raise ValueError('workers must be a positive integer')
     protocol = json.loads((output / 'protocol.json').read_text())
     # Reject partial reruns before launching any work.
     if any((output / p['name'] / f'seed_{s}').exists() for p in protocol['phases'] for s in protocol['seeds']):
         raise ValueError('Run folders already exist. Prepare a new output directory; interrupted runs are not resumable.')
     for phase in protocol['phases']:
         directory = output / phase['name']
-        for seed in protocol['seeds']:
+        def train_seed(seed):
             command = [sys.executable, '-u', '-m', __package__, 'train',
                        '--config', str(directory / f'config_seed_{seed}.json'),
                        '--run', str(directory / f'seed_{seed}'), '--best-by-distance']
@@ -182,7 +185,17 @@ def run(output, generate_videos=True):
             manifest = json.loads((directory / f'seed_{seed}' / 'run.json').read_text())
             if manifest['status'] != 'completed':
                 raise RuntimeError('Training interrupted; stopping curriculum')
-            if generate_videos:
+        # Each task launches an independent Python training process. Finish all
+        # seeds before advancing, so transfers always use the same seed's model.
+        if workers == 1:
+            for seed in protocol['seeds']:
+                train_seed(seed)
+        else:
+            with ThreadPoolExecutor(max_workers=min(workers, len(protocol['seeds']))) as pool:
+                list(pool.map(train_seed, protocol['seeds']))
+        # Rendering and shared reports stay serial, after training completes.
+        if generate_videos:
+            for seed in protocol['seeds']:
                 make_video(directory, seed)
         report_phase(directory)
     comparison(output)
@@ -198,11 +211,15 @@ def main():
     parser.add_argument('--seeds', type=int, default=1)
     parser.add_argument('--threshold', type=float)
     parser.add_argument('--no-videos', action='store_true', help='Skip automatic video export during training')
+    parser.add_argument('--workers', type=int, default=1,
+                        help='Concurrent seed training processes per stage (default: 1)')
     args = parser.parse_args()
+    if args.workers < 1:
+        parser.error('--workers must be positive')
     if args.command == 'prepare':
         prepare(args.output, args.config, args.episodes, args.seeds, args.threshold, args.baseline_episodes)
     elif args.command == 'run':
-        run(args.output, generate_videos=not args.no_videos)
+        run(args.output, generate_videos=not args.no_videos, workers=args.workers)
     elif args.command == 'videos':
         videos(args.output)
     else:

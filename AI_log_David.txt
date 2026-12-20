@@ -6609,3 +6609,218 @@ The default is still one worker. No new experiment was started.
 
 -----------
 
+Prompt:
+
+/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/.venv/bin/python: can't open file '/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/\u2028-m': [Errno 2] No such file or directory
+
+Response:
+
+That error comes from an invisible Unicode line separator before `-m`. Use these **single-line commands** from the project’s parent directory.
+
+Ensure `TRAIN_SEED = 2` before preparing:
+
+```bash
+CurriculumLearningProject/.venv/bin/python -m CurriculumLearningProject.curriculum_experiment prepare --output CurriculumLearningProject/Results_seeds_david_2_3 --seeds 2 --episodes 10000 --baseline-episodes 80000
+```
+
+Then run both seeds concurrently:
+
+```bash
+CurriculumLearningProject/.venv/bin/python -m CurriculumLearningProject.curriculum_experiment run --output CurriculumLearningProject/Results_seeds_david_2_3 --workers 2
+```
+
+If preparation already succeeded, skip the first command.
+
+-------------
+
+Prompt:
+
+My computer is going to die soon. Am I able to continue the hardest run once I arrive where I'm going?
+
+Response:
+
+**Yes, if the computer sleeps rather than shuts down.** Close the lid before the battery dies, keep Terminal open, and plug in when you arrive. Training should continue when the computer wakes.
+
+If it shuts down, the current runner **doesn’t support automatic resume**. Saved checkpoints remain, but continuing from them would require a resume change.
+
+Both hardest-stage seeds are currently around **2,000 / 80,000 episodes**. If you need to shut down, press **Ctrl+C once** and wait for the checkpoint-save messages before powering off. Don’t let the battery run completely flat.
+
+-----------
+
+Prompt:
+
+So I don't want restarting the hardest once I get there. How would I do that.
+
+Response:
+
+To continue **without restarting the hardest stage**:
+
+1. **Close the lid now, before the battery dies.**
+2. Leave Terminal and the training process open—don’t press Ctrl+C or shut down.
+3. Plug in when you arrive, then open the lid.
+
+Sleep preserves the running processes, so they should continue where they paused. **If the battery fully drains or the computer restarts, this won’t work**; we’d need to add checkpoint-resume support.
+
+---------
+
+Prompt:
+
+I only have 8% and wont be able to plug in for 1.25 hours
+
+Response:
+
+I wouldn’t rely on 8% lasting the trip, even asleep.
+
+**Press Ctrl+C once now**, then wait for both seeds to print **“Interrupted; saving latest checkpoint”** and **“Saved…”** before shutting down.
+
+That preserves the trained policies and normalization. The current runner can’t resume them directly yet, but we can add checkpoint-resume support so you continue the remaining episodes instead of restarting from scratch. It won’t be an exact uninterrupted replay, because the in-progress episode and rollout may be lost.
+
+----------
+
+Pompt:
+
+Couldn'y I just syart the hardest again once I get there?
+
+Response:
+
+Yes—you can **restart just the hardest-stage baseline from scratch** when you arrive. Your completed curriculum stages stay saved.
+
+You’d lose only the roughly **2,000 episodes per seed** already spent on the 80,000-episode baseline.
+
+Stop with **Ctrl+C** now. When you arrive, we can archive the partial hardest-stage runs and launch just those two seeds again—the full curriculum command won’t do that automatically.
+
+-----------
+
+Prompt:
+
+[hardest_fresh / seed 2] Interrupted; saving latest checkpoint.
+[hardest_fresh / seed 2] Saved CurriculumLearningProject/Results_seeds_david_2_3/hardest_fresh/seed_2. Completed 2581 training episodes.
+[hardest_fresh / seed 3] Saved CurriculumLearningProject/Results_seeds_david_2_3/hardest_fresh/seed_3. Completed 2638 training episodes.
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.10/3.10.19_1/Frameworks/Python.framework/Versions/3.10/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/opt/homebrew/Cellar/python@3.10/3.10.19_1/Frameworks/Python.framework/Versions/3.10/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/curriculum_experiment.py", line 233, in <module>
+    main()
+  File "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/curriculum_experiment.py", line 222, in main
+    run(args.output, generate_videos=not args.no_videos, workers=args.workers)
+  File "/Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/curriculum_experiment.py", line 195, in run
+    list(pool.map(train_seed, protocol['seeds']))
+  File "/opt/homebrew/Cellar/python@3.10/3.10.19_1/Frameworks/Python.framework/Versions/3.10/lib/python3.10/concurrent/futures/_base.py", line 621, in result_iterator
+    yield _result_or_cancel(fs.pop())
+  File "/opt/homebrew/Cellar/python@3.10/3.10.19_1/Frameworks/Python.framework/Versions/3.10/lib/python3.10/concurrent/futures/_base.py", line 319, in _result_or_cancel
+    return fut.result(timeout)
+  File "/opt/homebrew/Cellar/python@3.10/3.10.19_1/Frameworks/Python.framework/Versions/3.10/lib/python3.10/concurrent/futures/_base.py", line 453, in result
+    self._condition.wait(timeout)
+  File "/opt/homebrew/Cellar/python@3.10/3.10.19_1/Frameworks/Python.framework/Versions/3.10/lib/python3.10/threading.py", line 320, in wait
+    waiter.acquire()
+KeyboardInterrupt
+
+Response:
+
+That’s the expected output from Ctrl+C. Both seeds saved successfully:
+
+- **Seed 2:** 2,581 episodes
+- **Seed 3:** 2,638 episodes
+
+The `KeyboardInterrupt` traceback just confirms you stopped the runner. You can shut down now; your completed curriculum stages and partial baseline checkpoints are saved.
+
+----------------
+
+Prompt:
+
+Ok, I'm plugged in, what do I run to do the hardest_fresh?
+
+Response:
+
+From the **parent folder of `CurriculumLearningProject`**, paste this single line:
+
+```bash
+CurriculumLearningProject/.venv/bin/python -u CurriculumLearningProject/Results_seeds_david_2_3/restart_hardest.py
+```
+
+It preserves the interrupted attempts and restarts **only `hardest_fresh`**, with seeds **2 and 3 running concurrently for 80,000 episodes each**. Completed curriculum stages remain untouched.
+
+-----------------
+
+Prompt:
+
+I need to run the 4 abd 5 seeds too now. If I change config to do that will it affect my current run?
+
+Response:
+
+**Changing `TRAIN_SEED` to `4` won’t affect your current run.** It uses the settings already saved in `Results_seeds_david_2_3`.
+
+For seeds **4 and 5**:
+
+1. Set `TRAIN_SEED = 4`.
+2. Prepare with `--seeds 2` into a **new folder**, such as `Results_seeds_david_4_5`.
+3. Run that folder with `--workers 2`.
+
+Keep the other settings identical so the results are comparable. Running both pairs simultaneously means **four training processes**, which may slow them down.
+
+-------------
+
+Prompt:
+
+I want to also run the baseline ones in parallel too to make it faster- how can we implement that?
+
+Response:
+
+Implemented **`--baseline-workers 2`**. All six tests passed.
+
+After preparing seeds 4 and 5 with `--seeds 2`, run:
+
+```bash
+CurriculumLearningProject/.venv/bin/python -m CurriculumLearningProject.curriculum_experiment run --output CurriculumLearningProject/Results_seeds_david_4_5 --workers 2 --baseline-workers 2
+```
+
+This runs **two curriculum seeds plus two fresh baseline seeds concurrently**, in the same results folder. Videos and comparison charts are generated automatically.
+
+Use this for a **prepared, unstarted experiment**. It won’t change your currently running experiment. If seeds 2 and 3 are still training, that means up to **six training processes total**, so the speedup depends on available CPU and memory.
+
+-----------
+
+Prompt:
+
+how do I prepare?
+
+Response:
+
+Set **`TRAIN_SEED = 4`** in `config.py`, keeping the other experiment settings unchanged.
+
+From the **parent folder of `CurriculumLearningProject`**, run this single line:
+
+```bash
+CurriculumLearningProject/.venv/bin/python -m CurriculumLearningProject.curriculum_experiment prepare --output CurriculumLearningProject/Results_seeds_david_4_5 --seeds 2 --episodes 10000 --baseline-episodes 80000
+```
+
+Then start both curriculum seeds and both baselines concurrently:
+
+```bash
+CurriculumLearningProject/.venv/bin/python -m CurriculumLearningProject.curriculum_experiment run --output CurriculumLearningProject/Results_seeds_david_4_5 --workers 2 --baseline-workers 2
+```
+
+Preparation saves your current settings for **seeds 4 and 5**. It won’t affect the existing seeds 2 and 3 run.
+
+----------
+
+Prompt:
+
+I'm trying to pull from Github. But it says From https://github.com/davidshapiro13/CurriculumLearningProject
+   a993f909..62b6511a  main       -> origin/main
+Updating a993f909..62b6511a
+error: Your local changes to the following files would be overwritten by merge:
+        .DS_Store
+        config.py
+Please commit your changes or stash them before you merge.
+Aborting
+
+Response:
+
+Pulled successfully. Your teammate’s seeds 0 and 1 results are now available.
+
+Your local changes are preserved, including **`TRAIN_SEED = 4`** and the parallel-baseline implementation. I also kept a backup stash of the two conflicting files. Nothing was pushed.
+
+---------

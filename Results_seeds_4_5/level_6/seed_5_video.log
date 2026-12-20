@@ -1,0 +1,2 @@
+Saved CurriculumLearningProject/Results_seeds_david_4_5/level_6/seed_5_video.mp4
+Selected episode: {'seed': 20019, 'stage': 0, 'track': 'down_stairs', 'reward': 1887.7308375464017, 'steps': 291, 'distance': 8.036331863732352, 'success': True, 'end_reason': 'finish'}
