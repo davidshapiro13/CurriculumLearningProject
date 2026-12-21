@@ -1,0 +1,90 @@
+{
+  "protocol": {
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "episodes": 10000,
+    "threshold": 0.8,
+    "tail_fraction": 0.1,
+    "threshold_rule": "first evaluation success >= threshold",
+    "source_config": "/Users/grant/RL/CurriculumLearningProject/Results_seeds_0_1/level_0_config.json"
+  },
+  "seeds": [
+    {
+      "seed": 0,
+      "threshold_steps": 1054208,
+      "threshold_episodes": 7546,
+      "tail_evaluations": 11,
+      "tail_success": 0.9681818181818183,
+      "tail_distance": 11.432898975341466,
+      "tail_reward": 3477.548835966244
+    },
+    {
+      "seed": 1,
+      "threshold_steps": 982016,
+      "threshold_episodes": 6593,
+      "tail_evaluations": 11,
+      "tail_success": 1.0,
+      "tail_distance": 11.942626839438155,
+      "tail_reward": 3109.4327551216106
+    },
+    {
+      "seed": 2,
+      "threshold_steps": 1042432,
+      "threshold_episodes": 7445,
+      "tail_evaluations": 11,
+      "tail_success": 1.0,
+      "tail_distance": 11.267241206602376,
+      "tail_reward": 4041.4324014628346
+    },
+    {
+      "seed": 3,
+      "threshold_steps": 957440,
+      "threshold_episodes": 7447,
+      "tail_evaluations": 11,
+      "tail_success": 0.9954545454545454,
+      "tail_distance": 11.846088581114556,
+      "tail_reward": 3177.8173342541254
+    },
+    {
+      "seed": 4,
+      "threshold_steps": null,
+      "threshold_episodes": null,
+      "tail_evaluations": 11,
+      "tail_success": 0.12727272727272726,
+      "tail_distance": 5.377732345438047,
+      "tail_reward": 1924.0805875296608
+    },
+    {
+      "seed": 5,
+      "threshold_steps": 897024,
+      "threshold_episodes": 7060,
+      "tail_evaluations": 11,
+      "tail_success": 0.890909090909091,
+      "tail_distance": 10.81841612286102,
+      "tail_reward": 2829.168241692071
+    }
+  ],
+  "reached_count": 5,
+  "mean_threshold_steps_reached_only": 986624.0,
+  "mean_threshold_steps_all_runs": null,
+  "asymptotic_estimate": {
+    "success": {
+      "mean": 0.8303030303030302,
+      "sample_sd": 0.34693065811873663
+    },
+    "distance": {
+      "mean": 10.447500678465937,
+      "sample_sd": 2.5169252636133788
+    },
+    "reward": {
+      "mean": 3093.2466926710913,
+      "sample_sd": 705.8109190734624
+    }
+  }
+}
