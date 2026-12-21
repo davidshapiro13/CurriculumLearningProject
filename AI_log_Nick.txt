@@ -46,3 +46,51 @@ python -m CurriculumLearningProject.hyperparameter_search run --no-videos
 ```
 
 Use `run` without `--no-videos` to export videos, or `videos` later to generate them. I did not run training; `git` was unavailable for a diff check.
+
+Prompt:
+
+I have in the folders named Results_seeds_ mutliple runs made from different calls to the curriculum_experiment.py with 10000 training episodes and 80000 baseline episodes. The only difference between the 3 folders is that they trained on different seeds as described in their config files and folder names. I would like to combine the contents of these files into the Results folder so that all 6 seeds can be evaluated together according to the curriculum_experiment evaluate command. List the steps necssary to make this possible and then enact these steps, changing the contents of as few files as possible and keeping the current state of the Results_seeds folders unchanged.
+
+Response:
+
+Merged seeds **0–5** into [Results](/home/nirad/Documents/Graduate%20School/Tufts/Classes/CS138%20Reinforcement%20Learning/Project/CurriculumLearningProject/Results). The three `Results_seeds_*` folders were left unchanged.
+
+Steps completed:
+
+1. Confirmed the three source protocols have matching phases, thresholds, and episode budgets.
+2. Combined their seed lists into `Results/protocol.json`.
+3. Copied each seed’s `run.json` and `evaluations.jsonl` into the matching phase folder, and added phase protocols listing all six seeds.
+4. Ran `python -m CurriculumLearningProject.curriculum_experiment report --output CurriculumLearningProject/Results` to regenerate phase summaries and comparison outputs.
+
+Verified that all nine phases report seeds 0–5 and that `comparison.json` contains 12 rows (six seeds for each of the two comparison methods).
+
+Prompt:
+
+Using the data available in the Results folder, construct additional graphs comparing the curriculum trained agent to the baseline agent. These should combine the results of different seeds and show the variance between runs. Include learning curves and time to threshold graphs with episodes / steps. Place any new generation code into curriculum_experiment integrated with the evaluate command, then rerun it so that the new graphs are generated in the Results folder.
+
+Response:
+
+Added and ran `evaluate` for `curriculum_experiment`. The two comparison graphs are in `Results`:
+
+- [Learning curves](/home/nirad/Documents/Graduate%20School/Tufts/Classes/CS138%20Reinforcement%20Learning/Project/CurriculumLearningProject/Results/comparison_learning_curves.png) shows final-stage success, distance, and reward by cumulative training episodes, with across-seed mean and ±1 sample SD.
+- [Time to threshold](/home/nirad/Documents/Graduate%20School/Tufts/Classes/CS138%20Reinforcement%20Learning/Project/CurriculumLearningProject/Results/comparison_time_to_threshold.png) shows threshold timing in cumulative episodes and environment steps. Each seed is shown; `x` marks runs that did not reach the threshold within budget.
+
+The comparison code is integrated into `curriculum_experiment.py`, and `evaluate` runs the same reporting flow as `report`. The graphs were regenerated from the six-seed data in `Results`.
+
+Prompt:
+
+Revert the time-to-threshold graph to not include episdoes to threshold. It should only display steps to threshold. The episodes to threshold graph will be removed entriely from the graph generation code in curriculum_experimt evalute.
+
+Response:
+
+Updated the time-to-threshold graph to show **environment steps only**. The episode-threshold plotting code is removed, and `evaluate` regenerated [comparison_time_to_threshold.png](/home/nirad/Documents/Graduate%20School/Tufts/Classes/CS138%20Reinforcement%20Learning/Project/CurriculumLearningProject/Results/comparison_time_to_threshold.png). The graph still shows individual seeds and reached-run mean ± SD where available.
+
+Prompt:
+
+The current asymptotic performance graph shows final 10% performance. Update the evaluate command to also generate a separate graph for first 10% performance so that the starting states of each agents training of the hartdest track is compared.
+
+Response:
+
+Added first-10% hardest-track performance to `evaluate` and regenerated the figures. The new graph compares curriculum and fresh-baseline seed results for success, distance, and reward, showing mean ± SD:
+
+[First 10% performance graph](/home/nirad/Documents/Graduate%20School/Tufts/Classes/CS138%20Reinforcement%20Learning/Project/CurriculumLearningProject/Results/comparison_initial_performance.png)

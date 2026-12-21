@@ -64,10 +64,12 @@ def comparison(output):
     for name, summary in zip(groups, summaries):
         for row in summary['seeds']:
             seed = row['seed']
-            prior_steps = sum(json.loads((output / p['name'] / f'seed_{seed}' / 'run.json').read_text())['training_steps']
-                              for p in phases[:-2]) if name != 'hardest_fresh' else 0
+            prior_runs = [json.loads((output / p['name'] / f'seed_{seed}' / 'run.json').read_text())
+                          for p in phases[:-2]] if name != 'hardest_fresh' else []
+            prior_steps = sum(run['training_steps'] for run in prior_runs)
             budget = json.loads((output / name / f'seed_{seed}' / 'run.json').read_text())['training_steps']
-            rows.append(dict(method=name, **row, pretraining_steps=prior_steps, hardest_training_steps=budget,
+            rows.append(dict(method=name, **row, pretraining_steps=prior_steps,
+                             hardest_training_steps=budget,
                              total_training_steps=prior_steps + budget,
                              total_threshold_steps=None if row['threshold_steps'] is None else prior_steps + row['threshold_steps']))
     (output / 'comparison.json').write_text(json.dumps(dict(protocol=protocol, results=rows), indent=2))
@@ -85,49 +87,116 @@ def comparison(output):
     fig.tight_layout()
     fig.savefig(output / 'comparison_asymptotic_performance.png', dpi=160)
     plt.close(fig)
-    fig, axes = plt.subplots(1, 2, figsize=(11, 5))
-    for ax, key, budget_key, title in zip(axes, ('threshold_steps', 'total_threshold_steps'),
-            ('hardest_training_steps', 'total_training_steps'), ('Hardest-level steps only', 'Including all curriculum pretraining')):
+    initial_values = {}
+    for name in groups:
+        phase_protocol = json.loads((output / name / 'protocol.json').read_text())
+        episode_limit = phase_protocol['episodes'] * phase_protocol['tail_fraction']
+        initial_values[name] = {}
+        for seed in protocol['seeds']:
+            records = [json.loads(line) for line in
+                       (output / name / f'seed_{seed}' / 'evaluations.jsonl').read_text().splitlines()]
+            initial = [record for record in records if record['training_episodes'] <= episode_limit]
+            if not initial:
+                raise ValueError(f'No evaluations in the first 10% for {name}, seed {seed}')
+            initial_values[name][seed] = {
+                metric: float(np.mean([record['metrics'][metric] for record in initial]))
+                for metric in ('success', 'distance', 'reward')
+            }
+    fig, axes = plt.subplots(1, 3, figsize=(12, 4))
+    for ax, metric in zip(axes, ('success', 'distance', 'reward')):
         for i, name in enumerate(groups):
-            selected = [r for r in rows if r['method'] == name]
-            reached = [r[key] for r in selected if r[key] is not None]
-            for row in selected:
-                value = row[key]
-                ax.scatter(i, row[budget_key] if value is None else value, marker='x' if value is None else 'o')
-                if value is None:
-                    ax.annotate(f'Seed {row["seed"]}: not reached', (i, row[budget_key]),
-                                xytext=(0, 7), textcoords='offset points', ha='center', fontsize=8)
-            if reached:
-                ax.scatter(i, np.mean(reached), marker='_', s=300, color='black')
-        ax.set_xticks([0, 1], labels)
-        ax.set_xlim(-.65, 1.65)
-        ax.margins(y=.25)
-        ax.set_title(title)
-        ax.set_ylabel('Environment steps')
-    fig.suptitle(f'Time to {protocol["threshold"]:.0%} success; black mark = reached-only mean')
+            values = [initial_values[name][seed][metric] for seed in protocol['seeds']]
+            positions = [i + (index - (len(values) - 1) / 2) * .045 for index in range(len(values))]
+            ax.scatter(positions, values, alpha=.8, label='Individual seeds' if i == 0 else None)
+            if len(values) > 1:
+                ax.errorbar(i, np.mean(values), yerr=np.std(values, ddof=1),
+                            fmt='ks', capsize=5, label='Mean ± SD' if i == 0 else None)
+        ax.set_xticks([0, 1], labels, fontsize=8)
+        ax.set_title(metric)
+        ax.set_xlim(-.5, 1.5)
+        ax.grid(axis='y', alpha=.2)
+    fig.suptitle('Hardest track: first 10% performance (dots = seeds; mean ± SD)')
+    axes[0].legend(fontsize=8)
+    fig.tight_layout()
+    fig.savefig(output / 'comparison_initial_performance.png', dpi=160)
+    plt.close(fig)
+    fig, ax = plt.subplots(figsize=(8, 5))
+    for i, name in enumerate(groups):
+        selected = [r for r in rows if r['method'] == name]
+        reached = [r['total_threshold_steps'] for r in selected if r['total_threshold_steps'] is not None]
+        for index, row in enumerate(selected):
+            value = row['total_threshold_steps']
+            cap = row['total_training_steps']
+            x_position = i + (index - (len(selected) - 1) / 2) * .045
+            ax.scatter(x_position, cap if value is None else value,
+                       marker='x' if value is None else 'o', alpha=.75)
+            if value is None:
+                ax.annotate(f'{row["seed"]}: not reached', (x_position, cap),
+                            xytext=(0, 7), textcoords='offset points', ha='center', fontsize=8)
+        if reached:
+            mean = np.mean(reached)
+            sd = np.std(reached, ddof=1) if len(reached) > 1 else 0
+            ax.errorbar(i, mean, yerr=sd, fmt='ks', capsize=5,
+                        label='Reached-run mean ± SD' if i == 0 else None)
+    ax.set_xticks([0, 1], labels)
+    ax.set_xlim(-.65, 1.65)
+    ax.margins(y=.25)
+    ax.set_ylabel('Environment steps to threshold')
+    ax.set_title(f'Time to {protocol["threshold"]:.0%} success (dots = seeds; x = not reached at budget)')
+    ax.grid(axis='y', alpha=.2)
     fig.tight_layout()
     fig.savefig(output / 'comparison_time_to_threshold.png', dpi=160)
     plt.close(fig)
     results = output / 'results'
     results.mkdir(exist_ok=True)
-    # Compare the same final track, including pretraining in the curriculum x-axis.
-    fig, axes = plt.subplots(3, 1, figsize=(10, 10), sharex=True)
-    for name, label in zip(groups, labels):
+    # Align final-stage curves by cumulative episodes and show across-seed mean ± SD.
+    histories = {}
+    for name in groups:
+        histories[name] = {}
         for seed in protocol['seeds']:
-            prior = sum(json.loads((output / p['name'] / f'seed_{seed}' / 'run.json').read_text())['completed_episodes']
-                        for p in phases[:-2]) if name != 'hardest_fresh' else 0
+            prior_runs = [json.loads((output / p['name'] / f'seed_{seed}' / 'run.json').read_text())
+                          for p in phases[:-2]] if name != 'hardest_fresh' else []
+            prior_episodes = sum(run['completed_episodes'] for run in prior_runs)
             history = [json.loads(line) for line in
                        (output / name / f'seed_{seed}' / 'evaluations.jsonl').read_text().splitlines()]
-            for ax, metric in zip(axes, ('success', 'distance', 'reward')):
-                ax.step([prior + r['training_episodes'] for r in history],
-                        [r['metrics'][metric] for r in history], where='post', label=f'{label}, seed {seed}')
-                ax.set_ylabel(dict(success='Success rate', distance='Distance (m)', reward='Episode reward')[metric])
+            histories[name][seed] = (prior_episodes, history)
+    grid = np.unique([prior + record['training_episodes']
+                      for method in histories.values() for prior, history in method.values()
+                      for record in history])
+    fig, axes = plt.subplots(3, 1, figsize=(10, 10), sharex=True)
+    metric_labels = {'success': 'Success rate', 'distance': 'Distance (m)', 'reward': 'Episode reward'}
+    for name, label in zip(groups, labels):
+        for ax, metric in zip(axes, ('success', 'distance', 'reward')):
+            aligned = []
+            for seed, (prior, history) in histories[name].items():
+                x = np.asarray([prior + record['training_episodes'] for record in history])
+                y = np.asarray([record['metrics'][metric] for record in history])
+                values = np.full(grid.shape, np.nan, dtype=float)
+                valid = (grid >= x[0]) & (grid <= x[-1])
+                positions = np.searchsorted(x, grid[valid], side='right') - 1
+                values[valid] = y[positions]
+                aligned.append(values)
+            values = np.asarray(aligned)
+            count = np.sum(np.isfinite(values), axis=0)
+            mean = np.full(grid.shape, np.nan, dtype=float)
+            sd = np.zeros_like(mean)
+            for column in np.flatnonzero(count > 0):
+                observed = values[np.isfinite(values[:, column]), column]
+                mean[column] = np.mean(observed)
+                if count[column] > 1:
+                    sd[column] = np.std(observed, ddof=1)
+            valid = count > 0
+            ax.step(grid[valid], mean[valid], where='post', label=label)
+            ax.fill_between(grid[valid], mean[valid] - sd[valid], mean[valid] + sd[valid],
+                            step='post', alpha=.2)
+            ax.set_ylabel(metric_labels[metric])
+            ax.grid(alpha=.2)
     axes[0].axhline(protocol['threshold'], color='red', linestyle='--', label='Success threshold')
     axes[0].legend()
-    axes[0].set_title('Final-stage evaluations (curriculum curve begins after pretraining)')
+    axes[0].set_title('Final-stage performance across seeds (mean ± 1 sample SD)')
     axes[-1].set_xlabel('Total training episodes, including curriculum pretraining')
     fig.tight_layout()
-    fig.savefig(results / 'comparison_learning_curves.png', dpi=160)
+    fig.savefig(output / 'comparison_learning_curves.png', dpi=160)
     plt.close(fig)
     for path in output.glob('comparison*'):
         if path.is_file():
@@ -231,7 +300,7 @@ def run(output, generate_videos=True, workers=1, baseline_workers=0):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=('prepare', 'run', 'report', 'videos'))
+    parser.add_argument('command', choices=('prepare', 'run', 'report', 'evaluate', 'videos'))
     parser.add_argument('--output', type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument('--config', type=Path, default=DEFAULT_CONFIG)
     parser.add_argument('--episodes', type=int, help='Training episodes per level and for the fresh baseline')
