@@ -6824,3 +6824,135 @@ Pulled successfully. Your teammate’s seeds 0 and 1 results are now available.
 Your local changes are preserved, including **`TRAIN_SEED = 4`** and the parallel-baseline implementation. I also kept a backup stash of the two conflicting files. Nothing was pushed.
 
 ---------
+
+Prompt:
+
+Please generate a video for the first 3 tries for each seed of level_0. Put them in a new folder Early_Falls_For_Video
+
+Response:
+
+Created **18 videos**—first three attempts for seeds **0–5**—in [Early_Falls_For_Video](</Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Early_Falls_For_Video>).
+
+Named `seed_0_try_1.mp4`, etc.
+
+These are recreated attempts: all match the original fall timing, with a maximum distance difference of just **0.03 mm**. Original runs are untouched.
+
+--------
+
+Prompt:
+
+do the same in another folder after 2000 episodes called Mid_Falls_For_Video
+
+Response:
+
+I’ll recreate episodes 2,001–2,003 for each seed in Mid_Falls_For_Video. Since there isn’t a saved checkpoint at episode 2,000, this requires replaying training first and will take substantially longer. I’ll compare the recreated episodes with the original logs and note any differences.
+
+Ran commands
+
+The replay jobs are running two seeds at a time. I’m recording only episodes 2,001–2,003; all replay data stays in Mid_Falls_For_Video, separate from your original results.
+
+Ran commands
+
+The first two seeds are still replaying training. Unlike the initial untrained attempts, these later episodes may diverge from the originals as small numerical differences affect learning. The videos will be labeled as recreations, with the original and replayed metrics saved alongside them.
+
+---------
+
+Prompt:
+
+Dorry, remove that work. Is there a checkpoint we can use instead - I dont want to rerun)
+
+Response:
+
+Stopped the replay jobs and removed `Mid_Falls_For_Video`. Your original runs and early videos are untouched.
+
+We can generate videos **without retraining** from these saved checkpoints:
+
+| Seed | Best checkpoint episode |
+|---|---:|
+| 0 | 8,246 |
+| 1 | 6,693 |
+| 2 | 7,946 |
+| 3 | 10,000 |
+| 4 | 9,965 |
+| 5 | 8,766 |
+
+Each seed also has its **final checkpoint at 10,000 episodes**. There’s no saved checkpoint around episode 2,000.
+
+Would you prefer three attempts from each seed’s **best** checkpoint or its **final** checkpoint?
+
+----------
+
+Prompt:
+
+Ok do 1 at 6,693
+
+Response:
+
+Created [the video](</Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Mid_Falls_For_Video/seed_1_checkpoint_6693.mp4>) using **seed 1’s checkpoint at episode 6,693**, without retraining.
+
+This rollout travels **12.02 m before falling**.
+
+----------
+
+Prompt:
+
+In results, for each level, can you rename the video files to tell use what episode thet are from?
+
+Response:
+
+Renamed all **36 available videos** in `Results_seeds_2_3` and `Results_seeds_4_5`, including the baselines.
+
+Names now identify the checkpoint episode, for example:
+`seed_2_checkpoint_episode_7946_video.mp4`
+
+Matching metadata and logs were renamed too. `Results` and `Results_seeds_0_1` contained no videos.
+
+---------
+
+Prompt:
+
+Now make a new folder that says seed_3_level_0_first_five and show the first five videos from that onefrom that
+
+Response:
+
+Do you mean **five new attempts using seed 3’s saved level 0 checkpoint**, without retraining, or the **first five original training episodes**?
+
+The original episodes weren’t recorded, so those would require recreating them.
+
+---------
+
+Prompt:
+
+First five original from seed 3 level 0
+
+Response:
+
+Created all five videos in [seed_3_level_0_first_five](</Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/seed_3_level_0_first_five>).
+
+These are recreated original attempts; **all five match the logged fall timing and distances within numerical tolerance**. Original results are untouched.
+
+
+---------
+
+Prompt:
+
+I want seed 1, try 4 and try 5 for level 0, you can add it to the early folder
+
+Response:
+
+I’ll recreate seed 1’s first five attempts so I can add tries 4 and 5 to Early_Falls_For_Video, then verify them against the original logs.
+
+--------
+
+Prompt:
+
+please complte the
+
+Response:
+
+Added **`seed_1_try_4.mp4`** and **`seed_1_try_5.mp4`** to [Early_Falls_For_Video](</Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/Early_Falls_For_Video>).
+
+Both videos are verified playable. They’re **recreations**, not exact original footage: try 4 differs slightly from the logs, while try 5 diverges more noticeably.
+
+-------------
+

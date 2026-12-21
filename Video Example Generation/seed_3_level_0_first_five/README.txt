@@ -1,0 +1,1 @@
+Five recreated videos of seed 3, level 0, training episodes 1–5. All five match the original logged episode lengths, fall outcomes and distances within numerical tolerance. These are reproductions using the original saved code, configuration and seed; no original episode recordings existed. Original experiment results were not modified.

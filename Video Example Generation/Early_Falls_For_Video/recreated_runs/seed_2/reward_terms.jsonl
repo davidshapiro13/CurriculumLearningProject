@@ -1,0 +1,3 @@
+{"episode": 1, "terms": {"forward": 5.785962724610228, "upright": 60.33236096339344, "heading": 49.054320051865716, "effort": -4.609314056330991, "contact": -6.412173645877977, "fall": -200.0, "wall_contact": 0.0, "finish": 0.0, "forward_reach": 0.0}}
+{"episode": 2, "terms": {"forward": 4.308040155181388, "upright": 62.55579544112079, "heading": 51.49244473198598, "effort": -3.4186461282403866, "contact": -13.800396785601295, "fall": -200.0, "wall_contact": 0.0, "finish": 0.0, "forward_reach": 0.0}}
+{"episode": 3, "terms": {"forward": 4.382158033820044, "upright": 50.000845855110626, "heading": 40.20567385394445, "effort": -2.6200729199419936, "contact": -8.580680765096018, "fall": -200.0, "wall_contact": 0.0, "finish": 0.0, "forward_reach": 0.0}}

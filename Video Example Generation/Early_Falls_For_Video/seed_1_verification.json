@@ -1,0 +1,74 @@
+[
+  {
+    "episode": 1,
+    "matches_logged_steps_distance_outcome": true,
+    "original": {
+      "episode": "1",
+      "stage": "0",
+      "track": "straight",
+      "steps": "76",
+      "distance": "0.641713521753261",
+      "success": "False",
+      "end_reason": "fall",
+      "reward": "29.124956846237183"
+    },
+    "recreated": {
+      "episode": "1",
+      "stage": "0",
+      "track": "straight",
+      "steps": "76",
+      "distance": "0.6417135238647921",
+      "success": "False",
+      "end_reason": "fall",
+      "reward": "29.124953985214233"
+    }
+  },
+  {
+    "episode": 2,
+    "matches_logged_steps_distance_outcome": true,
+    "original": {
+      "episode": "2",
+      "stage": "0",
+      "track": "straight",
+      "steps": "75",
+      "distance": "0.5936803224610845",
+      "success": "False",
+      "end_reason": "fall",
+      "reward": "-93.26664438343141"
+    },
+    "recreated": {
+      "episode": "2",
+      "stage": "0",
+      "track": "straight",
+      "steps": "75",
+      "distance": "0.5936814386157657",
+      "success": "False",
+      "end_reason": "fall",
+      "reward": "-93.26652936462779"
+    }
+  },
+  {
+    "episode": 3,
+    "matches_logged_steps_distance_outcome": false,
+    "original": {
+      "episode": "3",
+      "stage": "0",
+      "track": "straight",
+      "steps": "61",
+      "distance": "0.24015013098299343",
+      "success": "False",
+      "end_reason": "fall",
+      "reward": "-66.48954373598099"
+    },
+    "recreated": {
+      "episode": "3",
+      "stage": "0",
+      "track": "straight",
+      "steps": "61",
+      "distance": "0.24018037020569863",
+      "success": "False",
+      "end_reason": "fall",
+      "reward": "-66.48894017934799"
+    }
+  }
+]

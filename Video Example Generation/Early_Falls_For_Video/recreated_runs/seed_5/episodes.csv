@@ -1,0 +1,4 @@
+episode,stage,track,steps,distance,success,end_reason,reward
+1,0,straight,20,0.0010655669066864798,False,fall,-142.5788396000862
+2,0,straight,23,0.039814557317337795,False,fall,-141.48671612143517
+3,0,straight,20,0.0017582922856031434,False,fall,-144.20011299848557

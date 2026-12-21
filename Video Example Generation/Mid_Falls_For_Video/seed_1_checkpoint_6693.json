@@ -1,0 +1,25 @@
+{
+  "selected": {
+    "seed": 20000,
+    "stage": 0,
+    "track": "straight",
+    "reward": 2879.1670371446558,
+    "steps": 552,
+    "distance": 12.020820746924034,
+    "success": false,
+    "end_reason": "fall"
+  },
+  "candidates": [
+    {
+      "seed": 20000,
+      "stage": 0,
+      "track": "straight",
+      "reward": 2879.1670371446558,
+      "steps": 552,
+      "distance": 12.020820746924034,
+      "success": false,
+      "end_reason": "fall"
+    }
+  ],
+  "checkpoint": "best.zip"
+}

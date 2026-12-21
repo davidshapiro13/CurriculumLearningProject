@@ -1,3 +1,6 @@
+Going the Distance: Curriculum Learning with Bipedal Motion
+By Nicholas Adair, Grant Caile, & David Shapiro
+
 First run `python -m pip install -r requirements.txt` to load needed packages into the environment
 
 How to run the code:
@@ -21,3 +24,5 @@ python \
 
 In the <FOLDER_TO_SAVE_IN>, you will find data from each level's runs
 including a video of the run so you can see what it looked like.
+
+To preview the environment, you can run Preview.command which will generate images of your environment in the previews folder

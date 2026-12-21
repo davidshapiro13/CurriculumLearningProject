@@ -1,0 +1,1 @@
+seed_1_checkpoint_6693.mp4: one new deterministic level-0 rollout using Results_seeds_0_1/level_0/seed_1/best.zip and its saved normalization. Checkpoint selected at training episode 6693. Evaluation seed 20000. No retraining was performed. This is a rollout of that checkpoint, not footage of the original training episode 6693.
