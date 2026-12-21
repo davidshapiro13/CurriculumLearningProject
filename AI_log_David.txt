@@ -6956,3 +6956,39 @@ Both videos are verified playable. They’re **recreations**, not exact original
 
 -------------
 
+Prompt:
+
+When I did the reward search, was it only for level 0?
+
+Response:
+
+Yes—your **four-round reward search used only level 0**, the straight track.
+
+The script explicitly restricted training to the first stage and evaluated on stage 0. The selected reward weights were then used across the curriculum.
+
+So those weights were **tuned for straight-track performance**, not directly optimized for ramps, stairs, obstacles, or turns.
+
+------------
+
+Prompt:
+
+IS there a way for you to see what values were tested during the PPO search and the gamma search?
+
+Response:
+
+Yes—I found the completed **PPO grid search**:
+
+| Parameter | Values tested |
+|---|---|
+| Learning rate | `0.00001`, `0.00003`, `0.0001` |
+| Batch size | `256`, `512` |
+| Clip range | `0.1`, `0.2`, `0.3` |
+
+All **18 combinations** completed, using **seed 0 and 10,000 episodes each**. The recorded winner was learning rate **0.00003**, batch size **256**, clip range **0.1**.
+
+The full table is in [search_results.csv](</Users/davidshapiro/Desktop - Duck Duck Goose pro/Grad School/Year 2/Semester 1/Courses/Reinforcement Learning/Final Project/CurriculumLearningProject/searches/ppo_grid_search/search_results.csv>).
+
+For **gamma**, I haven’t found a dedicated search table. Saved run configurations contain **0.95, 0.99, 0.995, and 1.0**, but those span different experiments—not necessarily a controlled gamma search. The conversation log also mentions `0.90`, though that alone doesn’t confirm a completed run.
+
+------------
+
