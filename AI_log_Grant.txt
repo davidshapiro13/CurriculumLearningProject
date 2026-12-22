@@ -1,0 +1,196 @@
+
+
+
+Prompt:
+
+recreate this in grant trying stuff, run a hyperparameter search on just level one with diifferent gammas, the lowest one being the current
+
+Response:
+
+I created Experimenting/Grant_trying_stuff/gamma_sweep/ containing:
+- runner/: a copy of the exact code snapshot saved with the original run
+- base_config.json: the original run's config
+- sweep.py: a driver script that prepares one config per gamma, trains every gamma and seed with five runs in parallel, and produces per-gamma learning curves plus a combined comparison
+
+"Level one" was taken to mean level 0, the straight track.
+
+Setup:
+- Gammas: 0.95 (current), 0.97, 0.98, 0.99, 0.995.
+- Seeds: 2 per gamma, because a single run swung too much to compare reliably.
+- Everything else is identical to David_Stages_02/level_0 (gae_lambda 0.9, n_steps 512, the reward weights, 10,000 episodes), so gamma is the only variable.
+- The copied code's first evaluation matched the original run exactly (distance 0.17 m, return -130.1), so the gamma 0.95, seed 0 run recreates the original experiment. It isn't bit-for-bit identical, because it ran on a different machine.
+
+Results, for the last 10% of training (seed 0 / seed 1). "Evaluations >= 80%" counts how many of the roughly 100 evaluation checks per run reached 80% success.
+
+| Gamma | Evaluations >= 80% | Final success | Main end of episode |
+|---|---|---|---|
+| 0.95 (current) | 0 / 1 | 0% / 23% | falling |
+| 0.97 | 26 / 13 | 84% / 50% | finishing |
+| 0.98 | 42 / 22 | 95% / 65% | finishing |
+| 0.99 | 19 / 2 | 60% / 19% | seed 1 mostly timed out |
+| 0.995 | 0 / 0 | 0% / 0% | timing out (90% / 100%) |
+
+- The low gamma was a large part of why the agent wasn't keeping what it learned. At 0.95, one seed never succeeded and the other reached 80% only once, so the original run's success looks partly lucky.
+- 0.98 was best. Both seeds reached 80% by about episode 6,000, and seed 0 stayed near 100% for most of the rest of training.
+- 0.99 and 0.995 learned to stay upright and stop instead of finishing, which is the reward problem predicted above.
+- Training is still not fully stable. Even at 0.98, seed 1 dropped to 0-40% success several times late in training, which points to the small n_steps as the remaining cause.
+
+Prompt:
+
+but isnt this just on stage 1, why is it taking the same time as 5 full curiculums
+
+Response:
+
+It is only stage 1, but every level in David_Stages_02 was trained for the same fixed 10,000 episodes, so one stage-1 run is a full-size job: about 2.3M steps, or about 95 minutes at roughly 400 steps per second per run. The sweep is 10 of those runs (5 gammas × 2 seeds), about 23M steps in total.
+
+| | Steps |
+|---|---|
+| This sweep (10 × level_0) | ~23M |
+| Full curriculum, level_0 to level_7 | 22.7M |
+| Full curriculum plus hardest_fresh | 44.6M |
+
+So the sweep is about one full curriculum, not five. It finishes in a few hours only because five runs go in parallel. Ways to shorten it:
+- one seed instead of two, which halves the time but makes gamma effects harder to separate from luck
+- fewer episodes, which loses the end of training, where the forgetting question gets answered
+- dropping gamma 0.97
+
+I recommended keeping the full sweep.
+
+Prompt:
+
+look at these learning curves, why is it not keeping what is learning
+
+Response:
+
+The curves are for David_Stages_02/level_0, the straight track. Evaluation success jumps between 0% and 100% from one evaluation to the next. The training logs show that success during training (the stochastic policy) never went above about 21% in any 500-episode window, and 80% or more of training episodes still ended in a fall. So the agent never learned a reliable gait. The deterministic evaluation policy kept landing on a working gait and then losing it, because small weight updates flipped it between finishing and falling.
+
+Three settings in the config explain why it never consolidated:
+- gamma = 0.95 is too short-sighted. The agent effectively looks about 20 steps (0.3 s) ahead, but reaching the finish takes about 650-700 steps. A fall 100 steps away is weighted at 0.95^100 ≈ 0.006, so the agent can't connect balance mistakes to the falls they cause.
+- Finishing earns almost nothing. Each step pays about 5.5 reward, mostly for staying upright and facing forward; forward velocity contributes only about 1.4. The finish bonus of 100 is worth about 18 steps, and finishing ends the episode, so reaching the line is roughly neutral compared with standing still. In some evaluations most episodes timed out instead of finishing.
+- Updates are noisy. With n_steps = 512 and one environment, each PPO update learns from about one episode, usually a fall, and reuses it for 5 epochs with a clip range of 0.3.
+
+Suggested changes, in priority order: raise gamma to 0.99 (and gae_lambda to 0.95), increase n_steps to 2048, and make finishing worth more than surviving (a larger finish bonus or a smaller upright weight).
+
+Prompt:
+
+explain discounts rates impact on how far back the agent can look to learn
+
+Response:
+
+The agent maximizes the discounted return G = r0 + γ·r1 + γ²·r2 + ..., so gamma sets how much a later reward counts compared with one now. A rough rule is that the agent plans about 1/(1-γ) steps ahead: about 20 steps at 0.95 and about 100 steps at 0.99. Each step in this environment is about 0.015 s of simulation (frame_skip 5 × 0.003 s).
+
+| Steps ahead | Time | Weight at γ=0.95 | Weight at γ=0.99 |
+|---|---|---|---|
+| 20 | 0.3 s | 0.36 | 0.82 |
+| 50 | 0.75 s | 0.08 | 0.61 |
+| 100 | 1.5 s | 0.006 | 0.37 |
+| 200 | 3 s | ≈ 0 | 0.13 |
+| 650 (finish line) | 10 s | 0 | 0.0015 |
+
+A humanoid usually falls because of a balance mistake made a second or more before it hits the ground. At γ=0.95, the 200-point fall penalty is worth about 1 point 100 steps before the fall, so the agent only learns to avoid the last moment before falling, not the habits that cause it. At γ=0.99 the same fall still costs about 73 points from 100 steps away.
+
+There is a catch. Finishing ends the episode, so the agent gives up the reward it would have earned afterwards, roughly the per-step reward divided by (1-γ). That's about 110 at γ=0.95 but about 550 at γ=0.99, against a finish bonus of 100. Raising gamma alone could teach the agent to stay upright and then stop short of the line, so the gamma change and the reward change should be made together.
+
+Prompt:
+
+I want you to test some new curiculums with the gamma.98. One where you go through the curriculum many times instead of just once. So after some amount of episodes go to the next and repeat. the secound cariculum curiculum switch the order so curve comes after straight, then obstacle, then all the ramp ones, then evrything together. The third is one where you add more curciculums so the differences are more gentle. For example straight-gentle curve, s curve ot somehting like that for each. Have 14 curciclums for this. Ltily just run it the way it is now. Also for all of these curciulums make the scurve a sharper curve so the agent doesnt just find a straight line it can walk to get through it.
+
+Response:
+
+I first checked the geometry of the existing S-curve. A straight-line path from start to finish stays within 0.52 m of the centerline, well inside the 1.5 m walls, so the agent never has to turn. Even a 60° version still allows a straight line. The new sharp S-curve is a 90° turn, 1 m straight, then a -90° turn (radius 3, track length 12 m). Any straight line would have to pass 1.79 m off center, past the walls, so the agent has to turn. Every curriculum uses it.
+
+I created `Experimenting/Grant_trying_stuff/curriculum_variants/` with a snapshot of the runner code, the gamma 0.98 config, and a driver script `curricula.py` that defines the tracks and curricula, prepares one config per phase, runs all curricula in parallel with each phase starting from the previous phase's best checkpoint, and builds a comparison report (per-curriculum learning curves, final-track curves against total episodes, and a 100-episode final evaluation).
+
+| Curriculum | Order | Levels | Episodes per level |
+|---|---|---|---|
+| original | David's order, run once | 8 | 10,000 |
+| cyclic | David's order, repeated 4 times | 8 x 4 = 32 | 2,500 |
+| reordered | straight -> S-curve -> obstacle -> up ramps -> down ramps -> everything | 8 | 10,000 |
+| gentle | straight -> gentle / medium / sharp curve -> low (0.25) / full (0.5) obstacle -> ramps up 0.16 / 0.24 / 0.32 -> ramps down 0.16 / 0.24 / 0.32 -> curve with ramp -> everything | 14 | 5,714 |
+| fresh | Final track only, no curriculum | 1 | 80,000 |
+
+Choices made:
+- Same total budget. Every curriculum gets 80,000 episodes, the same as David's original, so the comparison is fair. Levels in the cyclic and gentle versions therefore get fewer episodes each.
+- The gentle curriculum uses the new order, since the example put the curves right after straight. It reuses the old S-curve as the "gentle curve" step.
+- The fresh run was added because the final track changed, so the old from-scratch result can no longer be compared against.
+- One seed (seed 0), like David_Stages_02. Single runs are noisy, so small differences should be read with that in mind.
+
+A 12-episode-per-phase smoke test of every curriculum ran end to end, and I confirmed that each phase loads the previous phase's checkpoint and that gamma stays 0.98. Rendered previews of all 14 tracks are in `track_previews/`. The full run is expected to take roughly 18-24 hours.
+
+Prompt:
+
+why is it taking so long?
+
+Response:
+
+Mostly because it's a lot of simulation done one step at a time:
+
+- Volume. Each curriculum is 80,000 episodes, and five run at once, so about 400,000 episodes in total. Episodes average around 440 steps and can reach 1,000 as agents stop falling. That comes to about 35 million physics steps per curriculum.
+- One CPU core per run. Each run simulates a single humanoid in a single environment, the same configuration as the gamma sweep, at about 430 steps per second. The machine has 10 cores, but no single run can use more than one.
+- Very frequent learning updates. PPO updates the network every 512 steps, with 5 passes over the data.
+- Evaluation. Every 100 training episodes, it runs 20 test episodes, adding roughly 20% more simulation.
+- It gets slower over time. Agents that survive longer play longer episodes, so each later episode costs more.
+
+How it could be faster next time:
+- Run several copies of the environment in parallel within each run, for a speed-up of about 4-8x. This changes how PPO collects data, so results would no longer be directly comparable to David's runs or the gamma sweep.
+- Evaluate less often, for example every 250 episodes, saving about 10-15%.
+- Use smaller budgets, such as 40k episodes per curriculum.
+
+I wouldn't change anything in the current run, since restarting would throw away the hours already done.
+
+Prompt:
+
+explain in detail how ppo from stable baselines3 works
+
+Response:
+
+PPO (Proximal Policy Optimization) is an on-policy actor-critic algorithm. It alternates between two phases: collecting a batch of experience with the current policy, then running a few epochs of gradient descent on that batch. A clipped objective prevents the policy from changing too much in one update. The explanation below follows stable-baselines3's implementation and uses the values from our level-0 config.
+
+1. The networks (MlpPolicy)
+
+- Actor: a neural network maps the (normalized) observation to the mean of a Gaussian distribution over the 17 motor commands. The standard deviation is not an output of the network. It is a separate learned parameter per action dimension, log_std, which does not depend on the state. We start it at log_std_init = -2, so std ≈ 0.135.
+- Critic: a separate network maps the observation to V(s), an estimate of the discounted return from that state.
+- With net_arch = dict(pi=[256, 256], vf=[256, 256]), the two networks share no hidden layers. We use ReLU activations and turn off orthogonal initialization (SB3's defaults are Tanh with orthogonal init).
+- During training, actions are sampled from the Gaussian. For evaluation (deterministic=True), the mean action is used. That is why our evaluation curves can differ so much from training success: they measure only the centre of the action distribution.
+- Sampled actions are clipped to the environment's action bounds before being sent to the simulator. The buffer stores the unclipped action, so log-probabilities stay consistent with the Gaussian.
+
+2. Observation and reward normalization (VecNormalize)
+
+- Observations are standardized with a running mean and variance, then clipped to ±10.
+- Rewards are divided by a running estimate of the standard deviation of the discounted return (computed with the same gamma) and clipped to ±10. They are scaled but not centred. This keeps value targets in a similar range whatever the reward weights are.
+- These running statistics keep updating during training. That is why the normalization file is saved alongside every checkpoint.
+
+3. Collecting a rollout
+
+- The policy acts for n_steps = 512 steps in each environment. We use a single environment, so each rollout holds 512 transitions. Episodes continue across rollout boundaries.
+- For each step the buffer stores the observation, action, normalized reward, whether an episode started, the critic's V(s), and the log-probability of the action under the policy that collected it (log π_old).
+- Time limits are handled specially. When an episode is truncated (it hits max_episode_steps instead of falling or finishing), SB3 adds γ·V(final observation) to the last reward. The return estimate then reflects that the agent could have continued, instead of treating the timeout like a terminal state.
+
+4. Advantages with GAE
+
+The advantage A_t measures how much better an action turned out than the critic expected. SB3 computes it with Generalized Advantage Estimation, working backwards through the rollout:
+
+    δ_t = r_t + γ·V(s_t+1)·(1 - done_t) - V(s_t)
+    A_t = δ_t + γ·λ·(1 - done_t)·A_t+1
+
+The return target for the critic is R_t = A_t + V(s_t). Gamma (0.95 originally, 0.98 in our best setting) controls how far ahead rewards count. Lambda (0.9) trades off bias and variance: λ = 0 uses only one-step TD errors (low variance, biased by critic errors), and λ = 1 uses full Monte Carlo returns (unbiased, high variance).
+
+5. The update
+
+The 512 transitions are shuffled and split into minibatches of batch_size = 256. The data is reused for n_epochs = 5 passes, which gives 10 gradient steps per rollout. For each minibatch:
+
+- Advantages are normalized to mean 0 and standard deviation 1 within the minibatch.
+- Probability ratio: ratio = exp(log π_new(a|s) - log π_old(a|s)).
+- Clipped policy loss: L_policy = -mean( min(ratio·A, clip(ratio, 1-ε, 1+ε)·A) ), with ε = clip_range = 0.3. If an action had a positive advantage, the objective stops rewarding increases in its probability once the ratio passes 1.3; with a negative advantage, it stops at 0.7. This is the "proximal" part: each update stays close to the policy that collected the data, which keeps it safe to reuse the same batch for several epochs.
+- Value loss: L_value = mean( (R_t - V(s_t))² ). SB3 does not clip the value function by default.
+- Entropy bonus: L_entropy = -mean(entropy of the Gaussian). This rewards keeping some exploration noise.
+- Total loss: L = L_policy + ent_coef·L_entropy + vf_coef·L_value, with ent_coef = 0.0024 and vf_coef = 0.43. Actor and critic are trained together by one Adam optimizer (learning rate 3.57e-5). Gradients are clipped to a global norm of max_grad_norm = 2.0.
+- SB3 can stop the epochs early if the approximate KL divergence between old and new policies exceeds target_kl, but that option is off by default and in our config.
+
+Once the epochs finish, the buffer is discarded and the next rollout is collected with the updated policy. PPO is on-policy, so old data cannot be reused after the policy has changed.
+
+6. What this means for our runs
+
+- The original level-0 run took 2.29M steps, which is about 4,475 rollouts. That is 22,370 optimizer epochs (the count in run.json) and about 44,750 gradient steps, each computed from only 256 transitions.
+- With one environment and n_steps = 512, a rollout usually holds only one or two episodes. Most of them end in a fall early in training, so each update rests on very little evidence. Combined with 5 epochs of reuse and a fairly wide clip range of 0.3, this makes successive policies jump around. This is one reason evaluation success swung between 0% and 100% even at gamma 0.98.
+- Increasing n_steps (for example to 2048) or running several environments in parallel would give each update more, and more varied, episodes. This is the natural next change after gamma.
