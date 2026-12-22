@@ -6992,3 +6992,23 @@ For **gamma**, I haven’t found a dedicated search table. Saved run configurati
 
 ------------
 
+Prompt:
+
+When I did my reward hyper-param search, did I do something different with the first round than the later ones?
+
+Response:
+
+**There was a setup change around that time:** the search originally used **one training seed per weight combination**, then you asked to change it to **four seeds per combination**, with results averaged.
+
+The updated setup used:
+
+- **10,000 episodes per seed**
+- **20 evaluation episodes per policy**
+- **Four workers**
+- **Level 0 only**
+- The **same frozen baseline for every round**, rather than carrying forward earlier winners
+
+However, the saved round manifests are missing locally, so I **can’t confirm whether you actually ran round 1 with one seed before switching**. The conversation log confirms the change, but not which version produced your round 1 results.
+
+------------
+
