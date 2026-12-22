@@ -7012,3 +7012,113 @@ However, the saved round manifests are missing locally, so I **can’t confirm w
 
 ------------
 
+Prompt:
+
+Does the readme have the needed info about what to install?
+
+Response:
+
+**Partly.** `README.txt` includes the dependency-install command:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+But it’s missing a few setup details:
+
+- The Python version used for the project.
+- How to create and activate a virtual environment.
+- Install packages **inside the project folder**, then run the module commands **from its parent folder**.
+- `Preview.command` is for **macOS**.
+
+There’s also a command-formatting error: the `run` example needs trailing `\` characters after the `--output` and `--workers` lines. Otherwise, those options execute as separate commands.
+
+The dependency list exists, but I haven’t verified a clean installation on another computer.
+
+-----------
+
+Prompt:
+
+what should I add?
+
+Response:
+
+Add this before “How to run the code”:
+
+````text
+Installation (macOS/Linux)
+
+This project was developed using Python 3.10.
+
+Open a terminal inside the CurriculumLearningProject folder, then run:
+
+python3.10 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+
+Before running the training commands, move to the parent folder:
+
+cd ..
+
+Keep the virtual environment activated. Use CurriculumLearningProject
+as <PROJECT_FOLDER> in the commands below.
+
+Video generation requires graphics/OpenGL support.
+Preview.command is a macOS launcher.
+````
+
+Also replace your `run` example with this corrected version:
+
+```bash
+python -m <PROJECT_FOLDER>.curriculum_experiment run \
+  --output <FOLDER_TO_SAVE_IN> \
+  --workers <NUM_OF_SEEDS> \
+  --baseline-workers <NUM_OF_SEEDS>
+```
+
+Add this explanation underneath:
+
+> Set `TRAIN_SEED` in `config.py` before preparing. `--seeds 2` uses that seed and the next integer. Preparation freezes the settings, so use a new output folder for each experiment. `--baseline-workers` adds workers alongside the curriculum workers; setting both worker options to 2 permits four simultaneous training processes.
+
+-----------
+
+Prompt:
+
+How about if I want them to run from inside the folder?
+
+Response:
+
+Yes—keep them inside `CurriculumLearningProject` and add its parent to Python’s import path.
+
+Use this setup in the README for **macOS/Linux**:
+
+```bash
+python3.10 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+
+export PYTHONPATH="$(dirname "$PWD")${PYTHONPATH:+:$PYTHONPATH}"
+```
+
+Then prepare and run **without using `cd ..`**:
+
+```bash
+python -m CurriculumLearningProject.curriculum_experiment prepare \
+  --output Results_seeds_0_1 \
+  --seeds 2 \
+  --episodes 10000 \
+  --baseline-episodes 80000
+
+python -m CurriculumLearningProject.curriculum_experiment run \
+  --output Results_seeds_0_1 \
+  --workers 2 \
+  --baseline-workers 2
+```
+
+The results folder will be created **inside the project**. Set `TRAIN_SEED` before preparing, and repeat the activation and `export PYTHONPATH` commands whenever opening a new terminal.
+
+--------
+
+
